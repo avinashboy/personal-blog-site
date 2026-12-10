@@ -4,6 +4,14 @@ The plan: [docs/plan.md](docs/plan.md) · The design: [docs/design.md](docs/desi
 
 Check command: `npm run check` (added by T00: lint, type checks, every test, the browser tests, `npm audit` and gitleaks).
 
+## Setup and commands
+- First time: `npm install`, `npx playwright install chromium`, copy `.env.example` to `.env` and fill it in, and have `gitleaks` on PATH (T03).
+- `npm run dev`: API on http://localhost:3000 and the React app on http://localhost:5173 (`/api` is proxied to the API).
+- Layout: npm workspaces `server/` (Express + Mongoose, run directly by Node 24's TypeScript support, no build step) and `client/` (React + Vite + Tailwind). One folder per feature in each.
+- Styles: `client/src/styles/app.css` holds the design tokens (as the Tailwind theme) and the shared classes; it is now the source for the look.
+- Tests: Vitest in each workspace (`*.test.ts(x)` next to the code; the API uses an in-memory MongoDB), Playwright in `e2e/` (starts its own API on port 3100 and web app on 5180).
+- Ignored scan findings: none.
+
 ## Rules every change follows
 - (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
 - (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.

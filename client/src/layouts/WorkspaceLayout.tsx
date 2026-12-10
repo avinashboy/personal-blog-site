@@ -1,0 +1,47 @@
+// Workspace frame for logged-in writer screens: rail (wordmark, new post, the screen's list, account) beside the main pane.
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Button, ButtonLink } from '../components/Button.tsx';
+
+interface Props {
+  title: string;
+  username: string;
+  onLogOut: () => void;
+  /** Rail content (tabs and post list). Without it the frame is solo: no rail, wordmark in the toolbar (My posts). */
+  rail?: ReactNode;
+  toolbar?: ReactNode;
+  children: ReactNode;
+}
+
+const plusIcon = (
+  <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+);
+
+export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, children }: Props) {
+  return (
+    <div className="workspace">
+      <div className={rail ? 'app' : 'app app-solo'}>
+        {rail && (
+          <nav className="rail" aria-label="Your posts">
+            <Link className="wordmark" to="/">Plainpost</Link>
+            <ButtonLink className="btn-new" to="/write/new">{plusIcon}New post</ButtonLink>
+            {rail}
+            <div className="rail-foot">
+              <span className="account">{username}</span>
+              <ButtonLink variant="plain" to="/settings">Settings</ButtonLink>
+              <Button variant="plain" onClick={onLogOut}>Log out</Button>
+            </div>
+          </nav>
+        )}
+        <main className="main">
+          <div className="toolbar">
+            {!rail && <Link className="wordmark" to="/">Plainpost</Link>}
+            <h1 className="toolbar-title">{title}</h1>
+            {toolbar}
+          </div>
+          <div className="main-body">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

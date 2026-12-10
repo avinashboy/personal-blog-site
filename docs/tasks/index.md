@@ -9,7 +9,7 @@ Milestones:
 
 | ID  | Title | Milestone | Type | Depends on | Status | Note |
 |-----|-------|-----------|------|------------|--------|------|
-| T00 | Set up the project | M0 | build | T01, T03 | todo |  |
+| T00 | Set up the project | M0 | build | T01, T03 | done |  |
 | T01 | Create the MongoDB Atlas database | M0 | you | none | done |  |
 | T02 | Create the Resend email account | M0 | you | none | done |  |
 | T03 | Install the secret scanner | M0 | you | none | done |  |

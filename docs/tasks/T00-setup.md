@@ -11,20 +11,20 @@ Layout: one repository with npm workspaces `server/` and `client/`, TypeScript i
 Git, Branches, Env vars, Secrets, CLAUDE.md, Dependency scanning, Secret scanning, Playwright, Databases
 
 ## Done when
-- [ ] (Git) The project is a git repository, with its first commit on the work branch, not on the main branch.
-- [ ] (Branches) Build work happens on a branch, not directly on the main branch.
-- [ ] (Env vars) Settings that differ per machine come from the environment, and the app starts from the example env file once its values are filled in. `.env.example` lists `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`; the API refuses to start, with a clear message, when a required one is missing.
-- [ ] (Secrets) The real env file is ignored by git, the app reads every key and password from the environment, and the example env file holds no real values.
-- [ ] (CLAUDE.md) CLAUDE.md exists, names the one check command, links to docs/plan.md, and lists the "Rules every change follows". The check command runs lint, type checks where the language has them, and every test, and it passes.
-- [ ] (Dependency scanning) The check command scans the project's packages for known security problems, and fails when it finds a serious one (`npm audit --audit-level=high`).
-- [ ] (Secret scanning) The check command scans the tracked files and the git history for keys and passwords, and fails when it finds one (gitleaks).
-- [ ] (Playwright) At least one test drives the real app the way a person would, and the check command runs it. Each run starts its own copy of the app and never reuses one that is already running.
-- [ ] (Databases) Data that must last is stored in a database and is still there after the app restarts: a test writes a record, reconnects, and reads it back.
-- [ ] `GET /api/health` returns 200; an unknown `/api/...` path returns 404 as JSON, never the React page.
-- [ ] The named values in `docs/design/design.css` (colours for light and dark, fonts, text sizes, spacing, radius) are brought into the app's own styles as the Tailwind theme, and the fonts load with their fallbacks.
-- [ ] The two page frames every screen shares are in place as React layouts: the site frame (header with wordmark, Log in / Sign up or My posts, footer) and the workspace frame (rail + main pane), following `docs/design/screens/_shell.html`.
-- [ ] Dark mode follows the device setting (`prefers-color-scheme`); there is no theme switch.
-- [ ] An axe accessibility scan runs inside the Playwright tests and reports no serious problems on the empty Home.
+- [x] (Git) The project is a git repository, with its first commit on the work branch, not on the main branch.
+- [x] (Branches) Build work happens on a branch, not directly on the main branch.
+- [x] (Env vars) Settings that differ per machine come from the environment, and the app starts from the example env file once its values are filled in. `.env.example` lists `MONGODB_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`; the API refuses to start, with a clear message, when a required one is missing.
+- [x] (Secrets) The real env file is ignored by git, the app reads every key and password from the environment, and the example env file holds no real values.
+- [x] (CLAUDE.md) CLAUDE.md exists, names the one check command, links to docs/plan.md, and lists the "Rules every change follows". The check command runs lint, type checks where the language has them, and every test, and it passes.
+- [x] (Dependency scanning) The check command scans the project's packages for known security problems, and fails when it finds a serious one (`npm audit --audit-level=high`).
+- [x] (Secret scanning) The check command scans the tracked files and the git history for keys and passwords, and fails when it finds one (gitleaks).
+- [x] (Playwright) At least one test drives the real app the way a person would, and the check command runs it. Each run starts its own copy of the app and never reuses one that is already running.
+- [x] (Databases) Data that must last is stored in a database and is still there after the app restarts: a test writes a record, reconnects, and reads it back.
+- [x] `GET /api/health` returns 200; an unknown `/api/...` path returns 404 as JSON, never the React page.
+- [x] The named values in `docs/design/design.css` (colours for light and dark, fonts, text sizes, spacing, radius) are brought into the app's own styles as the Tailwind theme, and the fonts load with their fallbacks.
+- [x] The two page frames every screen shares are in place as React layouts: the site frame (header with wordmark, Log in / Sign up or My posts, footer) and the workspace frame (rail + main pane), following `docs/design/screens/_shell.html`.
+- [x] Dark mode follows the device setting (`prefers-color-scheme`); there is no theme switch.
+- [x] An axe accessibility scan runs inside the Playwright tests and reports no serious problems on the empty Home.
 
 ## How to test
 - Code tests: env loading refuses to start without a required value; health route; 404 JSON for unknown API paths; database round trip.
