@@ -16,8 +16,8 @@ async function logIn(body: object) {
 }
 
 describe('review M1', () => {
-  // T24: the miss counter is read-then-write, so guesses sent at the same time each count as one miss.
-  it.fails('locks the email after 10 wrong passwords sent at the same time', async () => {
+  // T24: the miss counter was read-then-write, so guesses sent at the same time each counted as one miss.
+  it('locks the email after 10 wrong passwords sent at the same time', async () => {
     await signUp({ username: 'sara', email: 'sara@example.com', password: 'right password' });
     const guesses = Array.from({ length: 10 }, (_, i) => logIn({ email: 'sara@example.com', password: `guess ${i}` }));
     await Promise.all(guesses);

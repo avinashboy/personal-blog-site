@@ -34,12 +34,19 @@ export async function createUser(data: { username: string; email: string; passwo
   return user.toObject<UserDoc>();
 }
 
-// shortcut: read-then-write, so parallel guesses can each count as one miss; switch to an atomic update if that matters.
-export async function setLoginCounters(
+/** Applies a login-counter update pipeline in one atomic step, so parallel requests can't overwrite each other. */
+export async function updateLoginCounters(id: mongoose.Types.ObjectId, pipeline: mongoose.PipelineStage[]): Promise<void> {
+  await User.updateOne({ _id: id }, pipeline, { updatePipeline: true });
+}
+
+/** Sets the login counters only if the user also matches `condition`, atomically. True when it was set. */
+export async function setLoginCountersIf(
   id: mongoose.Types.ObjectId,
+  condition: mongoose.QueryFilter<UserDoc>,
   counters: { failedLogins: number; failedLoginsSince: Date | null; lockUntil: Date | null },
-): Promise<void> {
-  await User.updateOne({ _id: id }, { $set: counters });
+): Promise<boolean> {
+  const { matchedCount } = await User.updateOne({ _id: id, ...condition }, { $set: counters });
+  return matchedCount > 0;
 }
 
 /** True when a MongoDB unique-index error was caused by the given field. */

@@ -11,10 +11,10 @@ The review of milestone 1 (T06) found that the 5-miss lock can be skipped. `logI
 - The existing lock tests (fake clock, release after 15 minutes, clear on success) still pass.
 
 ## Done when
-- [ ] 10 wrong passwords sent at the same time lock the email; the right password then gets 429.
-- [ ] The "shortcut: read-then-write" comment is gone along with the shortcut.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "locks the email after 10 wrong passwords sent at the same time" (server/src/auth/review-m1.test.ts) is removed, and the test passes.
+- [x] 10 wrong passwords sent at the same time lock the email; the right password then gets 429.
+- [x] The "shortcut: read-then-write" comment is gone along with the shortcut.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "locks the email after 10 wrong passwords sent at the same time" (server/src/auth/review-m1.test.ts) is removed, and the test passes.
 
 ## Blocks
 Brute force, Regression tests
