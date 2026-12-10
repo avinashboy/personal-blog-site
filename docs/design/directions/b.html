@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plainpost: Editor, direction B "Ledger"</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<script>
+  // Default theme follows the device until the mockup switch is used.
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+/* ---------- Tokens: every colour, size and space is defined once ---------- */
+:root {
+  --rail: #F1F1F1; --surface: #FFFFFF; --surface-2: #FAFAFA;
+  --ink: #111111; --ink-2: #444444; --ink-3: #737373;
+  --line: #E2E2E2; --selected: #E2E2E2; --on-ink: #FFFFFF; --focus: #111111;
+
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --font-read: "Source Serif 4", Georgia, serif;
+
+  --text-meta: 12px;        /* list dates, status */
+  --text-ui: 14px;          /* UI, list titles, editor text */
+  --text-field-phone: 16px; /* form fields on phones (no iOS zoom) */
+  --text-body: 18px;        /* preview body, editor title */
+  --text-title: 28px;       /* preview title */
+  --leading-ui: 1.4; --leading-body: 1.6; --leading-title: 1.2;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --radius: 4px; --border: 1px;
+  --rail-w: 264px; --toolbar-h: 44px; --control-h: 32px; --touch: 44px;
+  --glyph: 10px; --icon: 16px; --measure: 36em; --mockup-h: 40px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --rail: #121212; --surface: #191919; --surface-2: #1F1F1F;
+  --ink: #F0F0F0; --ink-2: #BDBDBD; --ink-3: #8A8A8A;
+  --line: #2B2B2B; --selected: #2B2B2B; --on-ink: #111111; --focus: #F0F0F0;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: var(--text-ui)/var(--leading-ui) var(--font-ui); }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: var(--icon); height: var(--icon); flex: none; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: var(--control-h); padding: 0 var(--s-3);
+  border: var(--border) solid var(--line); border-radius: var(--radius); background: var(--surface); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.btn:hover { background: var(--selected); }
+.btn:active { border-color: var(--ink-3); }
+.btn-plain { background: transparent; border-color: transparent; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.btn-primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.seg { display: inline-flex; gap: 2px; padding: 2px; border: var(--border) solid var(--line); border-radius: var(--radius); }
+.seg button { border: 0; border-radius: var(--radius); background: transparent; color: var(--ink-2); padding: var(--s-1) var(--s-2); cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--selected); color: var(--ink); font-weight: 600; }
+
+/* ---------- Status marker (signature) ---------- */
+.status { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
+.status-glyph { width: var(--glyph); height: var(--glyph); flex: none; }
+
+/* ---------- Mockup-only switch ---------- */
+.mockup-bar { height: var(--mockup-h); display: flex; justify-content: flex-end; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2);
+  border-bottom: var(--border) dashed var(--ink-3); font-size: var(--text-meta); color: var(--ink-3); }
+
+/* ---------- Screen layout ---------- */
+.screen { container-type: inline-size; height: calc(100vh - var(--mockup-h)); }
+.app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr) minmax(0, 1fr); height: 100%; }
+
+/* Rail */
+.rail { display: flex; flex-direction: column; min-height: 0; padding: var(--s-4) var(--s-3) var(--s-3); background: var(--rail); border-right: var(--border) solid var(--line); }
+.wordmark { margin: 0 0 var(--s-4); padding: 0 var(--s-2); font-weight: 600; letter-spacing: -0.01em; }
+.rail .btn-new { width: 100%; }
+.tabs { display: flex; gap: var(--s-4); margin: var(--s-4) 0 var(--s-2); padding: 0 var(--s-2); border-bottom: var(--border) solid var(--line); }
+.tab { margin-bottom: -1px; padding: var(--s-2) 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-3); cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+.post-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.post-row { display: block; padding: var(--s-2); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+.post-row:hover { background: color-mix(in srgb, var(--selected) 55%, transparent); }
+.post-row[aria-current="page"] { background: var(--selected); }
+.post-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.post-title.is-untitled { color: var(--ink-3); }
+.post-meta { display: flex; gap: var(--s-2); margin-top: var(--s-1); font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.post-meta .status { color: var(--ink-2); }
+.rail-foot { display: flex; align-items: center; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--border) solid var(--line); }
+.account { margin-right: auto; padding-left: var(--s-2); font-weight: 500; }
+.rail-foot .btn { padding: 0 var(--s-2); color: var(--ink-2); font-weight: 400; }
+.empty { flex: 1; padding: var(--s-6) var(--s-2); }
+.empty h3 { margin: 0 0 var(--s-1); font-size: var(--text-ui); font-weight: 600; }
+.empty p { margin: 0 0 var(--s-4); color: var(--ink-2); }
+
+/* Editor pane */
+.pane-editor { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border-right: var(--border) solid var(--line); }
+.toolbar { display: flex; align-items: center; gap: var(--s-2); flex: none; height: var(--toolbar-h); padding: 0 var(--s-3) 0 var(--s-5); border-bottom: var(--border) solid var(--line); }
+.status-line { margin: 0 auto 0 0; font-size: var(--text-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.toolbar-actions { display: flex; gap: var(--s-1); }
+.btn-posts, .view-toggle { display: none; }
+.editor-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--s-5) var(--s-5) var(--s-3); }
+.field-title { width: 100%; resize: none; field-sizing: content; padding: var(--s-1) 0; border: 0; background: transparent; font-size: var(--text-body); font-weight: 600; line-height: 1.3; }
+.slug-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-1); margin: var(--s-1) 0 var(--s-4); padding-bottom: var(--s-4); border-bottom: var(--border) solid var(--line); color: var(--ink-3); }
+.field-slug { flex: 1; min-width: 10em; padding: 2px var(--s-2); border: var(--border) solid var(--line); border-radius: var(--radius); background: transparent; color: var(--ink-2); }
+.field-slug:hover { border-color: var(--ink-3); }
+.field-md { flex: 1; min-height: 0; padding: 0; border: 0; resize: none; background: transparent; font: var(--text-ui)/var(--leading-body) var(--font-mono); }
+.editor-foot { display: flex; justify-content: space-between; gap: var(--s-2); padding-top: var(--s-2); font-size: var(--text-meta); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Preview pane */
+.preview { min-width: 0; overflow: auto; padding: var(--s-4) var(--s-6) var(--s-6); background: var(--surface-2); }
+.preview-label { margin: 0 0 var(--s-6); font-size: var(--text-meta); font-weight: 400; color: var(--ink-3); }
+.prose { max-width: var(--measure); margin: 0 auto; font: var(--text-body)/var(--leading-body) var(--font-read); }
+.prose-title { margin: 0 0 var(--s-2); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 600; letter-spacing: -0.01em; }
+.prose-byline { margin: 0 0 var(--s-6); font: var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--ink-3); }
+.prose p, .prose ul, .prose blockquote, .prose pre { margin: 0 0 var(--s-4); }
+.prose h4 { margin: var(--s-6) 0 var(--s-2); font-size: var(--text-body); line-height: var(--leading-title); }
+.prose ul { padding-left: var(--s-5); }
+.prose blockquote { padding-left: var(--s-4); border-left: 2px solid var(--ink-3); color: var(--ink-2); font-style: italic; margin-left: 0; }
+.prose pre { overflow-x: auto; padding: var(--s-3) var(--s-4); border: var(--border) solid var(--line); border-radius: var(--radius); background: var(--surface); font: var(--text-ui)/var(--leading-body) var(--font-mono); }
+.prose a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---------- Phone: same markup, narrower container ---------- */
+@container (max-width: 767px) {
+  .app { display: flex; flex-direction: column; }
+  .rail { display: none; }
+  .pane-editor { flex: 1; border-right: 0; }
+  .toolbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "posts actions" "status toggle"; height: auto; padding: var(--s-2) var(--s-4); gap: var(--s-2) var(--s-3); }
+  .btn-posts { display: inline-flex; grid-area: posts; justify-self: start; }
+  .toolbar-actions { grid-area: actions; justify-self: end; }
+  .status-line { grid-area: status; align-self: center; white-space: nowrap; }
+  .view-toggle { display: inline-flex; grid-area: toggle; justify-self: end; }
+  .btn, .view-toggle button { height: var(--touch); }
+  .view-toggle button { padding: 0 var(--s-4); }
+  .editor-body { padding: var(--s-4); }
+  .field-slug, .field-md { font-size: var(--text-field-phone); }
+  .preview { display: none; padding: var(--s-5) var(--s-4); }
+  .preview-label { display: none; }
+  .is-preview .pane-editor { flex: none; }
+  .is-preview .editor-body { display: none; }
+  .is-preview .preview { display: block; flex: 1; }
+}
+
+/* ---------- State pieces (mockup scaffolding) ---------- */
+.states { padding: var(--s-6) var(--s-4); background: var(--rail); border-top: var(--border) solid var(--line); }
+.states > h2 { margin: 0 0 var(--s-5); font-size: var(--text-body); }
+.state-list { display: flex; flex-wrap: wrap; gap: var(--s-6); align-items: flex-start; }
+.state { margin: 0; max-width: 100%; }
+.state figcaption { margin-bottom: var(--s-2); font-weight: 500; }
+.frame { border: var(--border) solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.frame-rail { width: var(--rail-w); height: 480px; }
+.frame-rail .rail { height: 100%; border-right: 0; }
+.frame-phone { width: 375px; max-width: 100%; height: 680px; }
+.frame-phone .screen { height: 100%; }
+</style>
+</head>
+<body>
+
+<!-- Status glyphs: filled = Published, empty = Draft, half = Hidden by staff. Always shown with the word. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="st-published" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="currentColor"/></symbol>
+  <symbol id="st-draft" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+  <symbol id="st-hidden" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M5 1.5a3.5 3.5 0 0 1 0 7z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10" stroke="currentColor" stroke-width="1.5" fill="none"/></symbol>
+</svg>
+
+<div class="mockup-bar">
+  <span>Mockup only, not part of the app:</span>
+  <div class="seg" role="group" aria-label="Light / Dark">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </div>
+</div>
+
+<!-- ================= Main state: Editor /write/:id ================= -->
+<div class="screen">
+  <div class="app">
+    <nav class="rail" aria-label="Your posts">
+      <p class="wordmark">Plainpost</p>
+      <button class="btn btn-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New post</button>
+      <div class="tabs" role="tablist" aria-label="Post lists">
+        <button class="tab" role="tab" aria-selected="true">Posts</button>
+        <button class="tab" role="tab" aria-selected="false">Trash</button>
+      </div>
+      <ul class="post-list">
+        <li><a class="post-row" href="#" aria-current="page"><span class="post-title">What a year of walking to work taught me about attention</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-draft"/></svg>Draft</span><time>Dec 10</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">Why I stopped reading the news before 10 a.m.</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-published"/></svg>Published</span><time>Nov 28</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">The case for boring tools</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-published"/></svg>Published</span><time>Nov 14</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">Notes from rebuilding my grandmother's kitchen table, one evening at a time, over three long Swedish winters</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-published"/></svg>Published</span><time>Oct 30</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">Ten things my landlord would rather you didn't know</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-hidden"/></svg>Hidden by staff</span><time>Oct 12</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title is-untitled">Untitled</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-draft"/></svg>Draft</span><time>Oct 3</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">Learning Swedish at 34</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-published"/></svg>Published</span><time>Sep 19</time></span></a></li>
+        <li><a class="post-row" href="#"><span class="post-title">A short defence of the paper calendar</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-draft"/></svg>Draft</span><time>Sep 2</time></span></a></li>
+      </ul>
+      <div class="rail-foot">
+        <span class="account">sara-lind</span>
+        <button class="btn btn-plain" type="button">Settings</button>
+        <button class="btn btn-plain" type="button">Log out</button>
+      </div>
+    </nav>
+
+    <main class="pane-editor">
+      <h1 class="sr-only">Edit post</h1>
+      <div class="toolbar">
+        <button class="btn btn-posts" type="button"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Posts</button>
+        <p class="status-line"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-draft"/></svg>Draft</span> · Saved 2 min ago</p>
+        <div class="seg view-toggle" role="group" aria-label="View">
+          <button type="button" aria-pressed="true">Write</button>
+          <button type="button" aria-pressed="false">Preview</button>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-plain" type="button">Save draft</button>
+          <button class="btn btn-primary" type="button">Publish</button>
+        </div>
+      </div>
+      <div class="editor-body">
+        <label class="sr-only" for="title">Title</label>
+        <textarea class="field-title" id="title" rows="1" maxlength="200">What a year of walking to work taught me about attention</textarea>
+        <div class="slug-line">
+          <label class="sr-only" for="slug">Slug</label>
+          <span class="slug-prefix" aria-hidden="true">yourdomain.com/@sara-lind/</span>
+          <input class="field-slug" id="slug" value="year-of-walking-to-work" spellcheck="false">
+        </div>
+        <label class="sr-only" for="md">Post text in Markdown</label>
+        <textarea class="field-md" id="md" maxlength="100000" aria-describedby="count">I started walking to work last January for a boring reason: the 4 bus was late eleven mornings in a row. It is 3.2 kilometres from my flat to the office, about 38 minutes at my pace. I assumed I would give up by March.
+
+I didn't. Somewhere around week six, the walk stopped being a commute and became the only part of the day when nobody could reach me.
+
+## What changed
+
+The first thing I noticed was how often I reached for my phone. Not to do anything, just to check that it was still there.
+
+> Attention is the rarest and purest form of generosity.
+> Simone Weil
+
+I doubt Weil had pedestrian crossings in mind, but the idea held. The walk gave my attention somewhere to go that wasn't a screen.
+
+A few rules I ended up keeping:
+
+- No headphones for the first ten minutes.
+- Take the long way past the canal on Fridays.
+- If an idea arrives, say it out loud once instead of writing it down.
+- Never walk faster to "save time".
+
+By autumn I was logging each walk in a plain text file, one line a day:
+
+```
+2026-10-14  38 min  rain   the Weil quote again
+2026-10-15  41 min  clear  canal route, saw the heron
+```
+
+That's all. No app, no streaks. If you want the research behind the feeling, [Sophie Leroy's paper on attention residue](https://doi.org/10.1016/j.obhdp.2009.04.002) is a good place to start.</textarea>
+        <div class="editor-foot">
+          <span>Markdown</span>
+          <span id="count">4,812 / 100,000 characters</span>
+        </div>
+      </div>
+    </main>
+
+    <section class="preview" aria-labelledby="preview-h">
+      <h2 class="preview-label" id="preview-h">Preview</h2>
+      <article class="prose">
+        <h3 class="prose-title">What a year of walking to work taught me about attention</h3>
+        <p class="prose-byline">sara-lind · Draft, not published yet</p>
+        <p>I started walking to work last January for a boring reason: the 4 bus was late eleven mornings in a row. It is 3.2 kilometres from my flat to the office, about 38 minutes at my pace. I assumed I would give up by March.</p>
+        <p>I didn't. Somewhere around week six, the walk stopped being a commute and became the only part of the day when nobody could reach me.</p>
+        <h4>What changed</h4>
+        <p>The first thing I noticed was how often I reached for my phone. Not to do anything, just to check that it was still there.</p>
+        <blockquote><p>Attention is the rarest and purest form of generosity.<br>Simone Weil</p></blockquote>
+        <p>I doubt Weil had pedestrian crossings in mind, but the idea held. The walk gave my attention somewhere to go that wasn't a screen.</p>
+        <p>A few rules I ended up keeping:</p>
+        <ul>
+          <li>No headphones for the first ten minutes.</li>
+          <li>Take the long way past the canal on Fridays.</li>
+          <li>If an idea arrives, say it out loud once instead of writing it down.</li>
+          <li>Never walk faster to “save time”.</li>
+        </ul>
+        <p>By autumn I was logging each walk in a plain text file, one line a day:</p>
+        <pre><code>2026-10-14  38 min  rain   the Weil quote again
+2026-10-15  41 min  clear  canal route, saw the heron</code></pre>
+        <p>That's all. No app, no streaks. If you want the research behind the feeling, <a href="https://doi.org/10.1016/j.obhdp.2009.04.002" rel="nofollow ugc noopener">Sophie Leroy's paper on attention residue</a> is a good place to start.</p>
+      </article>
+    </section>
+  </div>
+</div>
+
+<!-- ================= Other states: only what differs ================= -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states</h2>
+  <div class="state-list">
+
+    <figure class="state">
+      <figcaption>State: post list is empty</figcaption>
+      <div class="frame frame-rail">
+        <nav class="rail" aria-label="Your posts (empty)">
+          <p class="wordmark">Plainpost</p>
+          <button class="btn btn-new" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New post</button>
+          <div class="tabs" role="tablist" aria-label="Post lists">
+            <button class="tab" role="tab" aria-selected="true">Posts</button>
+            <button class="tab" role="tab" aria-selected="false">Trash</button>
+          </div>
+          <div class="empty">
+            <h3>No posts yet</h3>
+            <p>Your drafts and published posts are listed here, newest first.</p>
+            <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New post</button>
+          </div>
+          <div class="rail-foot">
+            <span class="account">sara-lind</span>
+            <button class="btn btn-plain" type="button">Settings</button>
+            <button class="btn btn-plain" type="button">Log out</button>
+          </div>
+        </nav>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: phone, 375 px. Post list behind “Posts”, Preview selected</figcaption>
+      <div class="frame frame-phone">
+        <div class="screen is-preview">
+          <div class="app">
+            <div class="pane-editor">
+              <div class="toolbar">
+                <button class="btn btn-posts" type="button"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Posts</button>
+                <p class="status-line"><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-draft"/></svg>Draft</span> · Saved 2 min ago</p>
+                <div class="seg view-toggle" role="group" aria-label="View">
+                  <button type="button" aria-pressed="false">Write</button>
+                  <button type="button" aria-pressed="true">Preview</button>
+                </div>
+                <div class="toolbar-actions">
+                  <button class="btn btn-plain" type="button">Save draft</button>
+                  <button class="btn btn-primary" type="button">Publish</button>
+                </div>
+              </div>
+            </div>
+            <div class="preview">
+              <article class="prose">
+                <h3 class="prose-title">What a year of walking to work taught me about attention</h3>
+                <p class="prose-byline">sara-lind · Draft, not published yet</p>
+                <p>I started walking to work last January for a boring reason: the 4 bus was late eleven mornings in a row. It is 3.2 kilometres from my flat to the office, about 38 minutes at my pace.</p>
+                <h4>What changed</h4>
+                <p>The first thing I noticed was how often I reached for my phone. Not to do anything, just to check that it was still there.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+
+<script>
+  // Mockup-only theme switch.
+  const root = document.documentElement;
+  const themeButtons = document.querySelectorAll('[data-set-theme]');
+  const syncTheme = () => themeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setTheme === root.dataset.theme)));
+  themeButtons.forEach(b => b.addEventListener('click', () => { root.dataset.theme = b.dataset.setTheme; syncTheme(); }));
+  syncTheme();
+</script>
+</body>
+</html>

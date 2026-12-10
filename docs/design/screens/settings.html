@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Plainpost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../mockup.css">
+<script src="../mockup.js"></script>
+</head>
+<body>
+
+<!-- MOCKUP ONLY -->
+<div class="mockup-bar">
+  <span>Mockup · Settings /settings · <a href="../index.html">All screens</a></span>
+  <span class="seg" role="group" aria-label="Theme (mockup only)">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </span>
+</div>
+
+<!-- ===== Settings /settings ===== -->
+<div class="workspace">
+  <div class="app">
+    <nav class="rail" aria-label="Your posts">
+      <a class="wordmark" href="home.html">Plainpost</a>
+      <a class="btn btn-new" href="editor.html">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        New post
+      </a>
+      <div class="tabs" role="tablist" aria-label="Post lists">
+        <a class="tab" role="tab" aria-selected="true" href="dashboard.html">Posts</a>
+        <a class="tab" role="tab" aria-selected="false" href="dashboard.html#trash">Trash</a>
+      </div>
+      <ul class="post-list">
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">What a year of walking to work taught me about attention</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Draft</span><time datetime="2026-12-10">Dec 10</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">Why I stopped reading the news before 10 a.m.</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg>Published</span><time datetime="2026-11-28">Nov 28</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">The case for boring tools</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg>Published</span><time datetime="2026-11-14">Nov 14</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">Notes from rebuilding my grandmother's kitchen table, one evening at a time, over three long Swedish winters</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg>Published</span><time datetime="2026-10-30">Oct 30</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">Ten things my landlord would rather you didn't know</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1a4 4 0 0 1 0 8z" fill="currentColor"/></svg>Hidden by staff</span><time datetime="2026-10-12">Oct 12</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title is-untitled">Untitled</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Draft</span><time datetime="2026-10-03">Oct 3</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">Learning Swedish at 34</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Draft</span><time datetime="2026-09-19">Sep 19</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">A short defence of the paper calendar</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Draft</span><time datetime="2026-09-02">Sep 2</time></span>
+        </a></li>
+      </ul>
+      <div class="rail-foot">
+        <span class="account">sara-lind</span>
+        <a class="btn btn-plain" href="settings.html">Settings</a>
+        <button class="btn btn-plain" type="button">Log out</button>
+      </div>
+    </nav>
+    <main class="main">
+      <div class="toolbar">
+        <button class="btn btn-posts" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>Posts</button>
+        <h1 class="toolbar-title">Settings</h1>
+      </div>
+      <div class="main-body">
+        <section class="section" aria-labelledby="acc-h">
+          <h2 id="acc-h">Account</h2>
+          <p>Changing your username or email isn't possible yet.</p>
+          <div class="form">
+            <div class="field"><span class="label">Username</span><span>sara-lind <span class="muted">· plainpost.app/@sara-lind</span></span></div>
+            <div class="field"><span class="label">Email</span><span>sara.lind@fastmail.com</span></div>
+          </div>
+        </section>
+        <section class="section" aria-labelledby="pw-h">
+          <h2 id="pw-h">Change password</h2>
+          <p>You'll stay logged in here; other browsers are logged out.</p>
+          <form class="form">
+          <div class="field">
+            <label class="label" for="pw-current">Current password</label>
+            <input class="input" id="pw-current" type="password" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label class="label" for="pw-new">New password</label>
+            <input class="input" id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-new-hint">
+            <span class="hint" id="pw-new-hint">8 to 72 characters</span>
+          </div>
+            <div><button class="btn btn-primary" type="submit">Change password</button></div>
+          </form>
+        </section>
+        <section class="section" aria-labelledby="del-h">
+          <h2 id="del-h">Delete account</h2>
+          <p>This removes your account and all your posts, drafts and trash included, for good. Your username becomes free for someone else. It can't be undone.</p>
+          <form class="form">
+          <div class="field">
+            <label class="label" for="pw-del">Your password</label>
+            <input class="input" id="pw-del" type="password" autocomplete="current-password">
+          </div>
+            <div><button class="btn btn-danger" type="submit"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Delete my account</button></div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MOCKUP ONLY: other states, only the part that changes -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states</h2>
+  <div class="state-list">
+
+    <figure class="state">
+      <figcaption>State: wrong current password</figcaption>
+      <div class="frame frame-w">
+        <div class="form">
+          <div class="field">
+            <label class="label" for="pw-current-a">Current password</label>
+            <input class="input" id="pw-current-a" type="password" autocomplete="current-password" aria-describedby="pw-current-a-err" aria-invalid="true">
+            <span class="field-error" id="pw-current-a-err"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6v4M8 11.5v1.5" stroke="currentColor" stroke-width="1.5"/></svg>That's not your current password.</span>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="state">
+      <figcaption>State: password changed</figcaption>
+      <div class="frame frame-w">
+        <div class="notice" role="status">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          <p><span class="msg-title">Password changed.</span> Other browsers are logged out; you're still logged in here.</p>
+        </div>
+      </div>
+    </figure>
+    <figure class="state">
+      <figcaption>State: delete-account confirm (after typing the password)</figcaption>
+      <div class="frame frame-w">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="del-dlg-h">
+          <h2 id="del-dlg-h">Delete your account for good?</h2>
+          <p>sara-lind and all 11 posts, including the 3 in the trash, are deleted now. Nobody can bring them back, not even staff.</p>
+          <div class="dialog-actions">
+            <button class="btn btn-plain" type="button">Cancel</button>
+            <button class="btn btn-danger" type="button"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Delete my account</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+</body>
+</html>

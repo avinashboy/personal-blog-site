@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three directions — Editor</title>
+<style>
+  :root { --bg:#ECECEC; --card:#FFFFFF; --ink:#141414; --ink-2:#555; --line:#D0D0D0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  header { padding:24px 32px 8px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  header p { margin:0; color:var(--ink-2); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:24px; padding:24px 32px 48px; }
+  article { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; display:flex; flex-direction:column; }
+  .frame { height:560px; overflow:hidden; border-bottom:1px solid var(--line); }
+  /* show a 1440px-wide page scaled down to fit the card */
+  iframe { width:1440px; height:1600px; border:0; transform:scale(.33); transform-origin:0 0; }
+  .meta { padding:16px 20px 20px; }
+  h2 { font-size:17px; margin:0 0 4px; }
+  .meta p { margin:0 0 12px; color:var(--ink-2); }
+  a { color:var(--ink); font-weight:600; }
+  a:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three directions for the Editor</h1>
+  <p>Greyscale only, light and dark. Open each one full size to try its Light / Dark switch and phone width.</p>
+</header>
+<div class="grid">
+  <article>
+    <div class="frame"><iframe src="a.html" title="Direction A preview" tabindex="-1"></iframe></div>
+    <div class="meta">
+      <h2>A — Graphite &amp; Proof sheet</h2>
+      <p>White paper sheets on a grey desk; the preview is set like a printed proof. Calm, medium density.</p>
+      <a href="a.html">Open A full size</a>
+    </div>
+  </article>
+  <article>
+    <div class="frame"><iframe src="b.html" title="Direction B preview" tabindex="-1"></iframe></div>
+    <div class="meta">
+      <h2>B — Ledger</h2>
+      <p>A notebook-style workspace: all your posts in a sidebar beside the editor. Compact, tool-like.</p>
+      <a href="b.html">Open B full size</a>
+    </div>
+  </article>
+  <article>
+    <div class="frame"><iframe src="c.html" title="Direction C preview" tabindex="-1"></iframe></div>
+    <div class="meta">
+      <h2>C — Ink &amp; Margin</h2>
+      <p>Highest contrast, big type, airy; one quiet status line at the bottom says everything.</p>
+      <a href="c.html">Open C full size</a>
+    </div>
+  </article>
+</div>
+</body>
+</html>

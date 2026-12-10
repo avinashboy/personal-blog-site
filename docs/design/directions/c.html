@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor mockup — Direction C: Ink &amp; Margin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<script>
+  // Default theme follows the device; the mockup switch overrides it.
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+  /* ---------- Named values (map to Tailwind theme tokens) ---------- */
+  :root {
+    --bg: #FFFFFF;      /* preview, page */
+    --bg-2: #F4F4F4;    /* the "margin": Markdown pane, status line */
+    --ink: #000000;     /* title, primary button */
+    --ink-2: #3D3D3D;   /* body text */
+    --ink-3: #6B6B6B;   /* meta, labels */
+    --line: #DCDCDC;
+    --on-ink: #FFFFFF;
+    --focus: #000000;
+
+    --font-read: "Newsreader", Georgia, serif;
+    --font-ui: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+    --text-status: 13px;
+    --text-ui: 15px;
+    --text-field-phone: 16px;
+    --text-body: 20px;
+    --text-heading: 28px; /* h2 inside the preview */
+    --text-title: 44px;
+    --leading-body: 1.7;
+    --measure: 64ch;
+
+    --space-1: 8px;
+    --space-2: 16px;
+    --space-3: 24px;
+    --space-4: 40px;
+    --space-5: 64px;
+
+    --radius-pill: 999px;
+    --topbar-h: 56px;
+    --status-h: 32px;
+    --touch: 44px;
+    --btn-h: 40px;
+    --pane-margin-w: 42%;
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --bg-2: #141414;
+    --ink: #FFFFFF;
+    --ink-2: #CFCFCF;
+    --ink-3: #8F8F8F;
+    --line: #262626;
+    --on-ink: #000000;
+    --focus: #FFFFFF;
+  }
+
+  /* ---------- Base ---------- */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink-2); font: var(--text-ui)/1.5 var(--font-ui); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  svg { flex: none; }
+
+  /* ---------- Buttons ---------- */
+  .btn { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--btn-h); padding: 0 var(--space-2);
+         border: 0; border-radius: var(--radius-pill); font: inherit; color: var(--ink); background: transparent;
+         cursor: pointer; text-decoration: none; }
+  .btn:hover { background: var(--bg-2); }
+  .btn:active { background: var(--line); }
+  .btn-primary { background: var(--ink); color: var(--on-ink); font-weight: 700; padding: 0 var(--space-3); }
+  .btn-primary:hover { background: var(--ink-2); }
+  .btn-primary:active { background: var(--ink-3); }
+  .btn-primary:disabled { background: var(--line); color: var(--ink-3); cursor: not-allowed; }
+
+  /* ---------- Editor screen ---------- */
+  .frame { container-type: inline-size; }
+  .editor { display: grid; grid-template-rows: var(--topbar-h) 1fr var(--status-h); height: 100vh; min-height: 560px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-2); }
+  .topbar-actions { display: flex; gap: var(--space-1); }
+  .panes { display: grid; grid-template-columns: var(--pane-margin-w) 1fr; min-height: 0; }
+  .pane-margin { background: var(--bg-2); display: flex; flex-direction: column; gap: var(--space-3);
+                 padding: var(--space-4); min-height: 0; overflow: auto; }
+  .field { display: grid; gap: var(--space-1); }
+  .field-label { color: var(--ink-3); }
+  .input { width: 100%; padding: var(--space-1) 0; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+           font: inherit; color: var(--ink); }
+  .input:focus-visible { outline: none; border-bottom: 2px solid var(--focus); }
+  .slug { display: flex; align-items: baseline; color: var(--ink-3); border-bottom: 1px solid var(--line); min-width: 0; }
+  .slug:focus-within { border-bottom: 2px solid var(--focus); }
+  .slug > span { white-space: nowrap; flex-shrink: 0; }
+  .slug .input { border: 0; min-width: 0; flex: 1; }
+  .slug .input:focus-visible { border: 0; }
+  .markdown { flex: 1; min-height: 360px; width: 100%; resize: none; border: 0; padding: 0; background: transparent;
+              font: var(--text-ui)/1.7 var(--font-mono); color: var(--ink-2); }
+  .markdown:focus-visible { outline: none; }
+
+  .preview { overflow: auto; padding: var(--space-5) var(--space-4); }
+  .preview-inner { font-size: var(--text-body); max-width: var(--measure); margin-inline: auto; } /* 64ch measured at body size */
+  .preview-title { font: 600 var(--text-title)/1.15 var(--font-read); font-optical-sizing: auto; color: var(--ink);
+                   letter-spacing: -0.01em; margin-top: 0; margin-bottom: var(--space-2); text-wrap: balance; }
+  .preview-meta { font-size: var(--text-ui); color: var(--ink-3); margin-bottom: var(--space-4); }
+  .prose { font: var(--text-body)/var(--leading-body) var(--font-read); color: var(--ink-2); }
+  .prose h2 { font: 600 var(--text-heading)/1.3 var(--font-read); color: var(--ink); margin: var(--space-4) 0 var(--space-2); }
+  .prose p, .prose ul, .prose pre, .prose blockquote { margin: 0 0 var(--space-3); }
+  .prose blockquote { padding-left: var(--space-3); border-left: 2px solid var(--ink); font-style: italic; color: var(--ink); }
+  .prose blockquote p { margin: 0; }
+  .prose a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .prose pre { background: var(--bg-2); padding: var(--space-2); overflow-x: auto;
+               font: var(--text-ui)/1.6 var(--font-mono); }
+
+  .toggle { display: none; }
+
+  /* Signature: the status line */
+  .statusline { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2);
+                padding: 0 var(--space-2); background: var(--bg-2); color: var(--ink-3);
+                font-size: var(--text-status); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .statusline > * { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+  .statusline > :last-child { justify-content: flex-end; }
+  .statusline strong { color: var(--ink); font-weight: 700; }
+
+  /* ---------- Phone: the same component in a narrow container ---------- */
+  @container (max-width: 720px) {
+    .editor { grid-template-rows: var(--topbar-h) var(--touch) 1fr var(--status-h); }
+    .topbar { padding: 0 var(--space-1); }
+    .btn { height: var(--touch); }
+    .btn-text-wide { display: none; }
+    .toggle { display: flex; margin: 0 var(--space-2); background: var(--bg-2); border-radius: var(--radius-pill); padding: calc(var(--space-1) / 2); }
+    .toggle button { flex: 1; border: 0; border-radius: var(--radius-pill); background: transparent; font: inherit; color: var(--ink-3); }
+    .toggle [aria-pressed="true"] { background: var(--bg); color: var(--ink); font-weight: 700; }
+    .panes { grid-template-columns: 1fr; margin-top: var(--space-1); }
+    .preview { display: none; }
+    .pane-margin { padding: var(--space-3) var(--space-2); }
+    .input, .markdown { font-size: var(--text-field-phone); }
+    .statusline { grid-template-columns: 1fr auto; }
+    .status-length { display: none !important; }
+    .unit-wide, .lead-wide { display: none; }
+  }
+
+  /* ---------- Mockup-only chrome (not part of the app) ---------- */
+  .mockup-band { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+                 padding: var(--space-1) var(--space-2); border-bottom: 1px dashed var(--line); color: var(--ink-3); }
+  .mockup-switch { font-size: var(--text-status); white-space: nowrap; }
+  .states { padding: var(--space-5) var(--space-2); display: grid; gap: var(--space-5); max-width: 1200px; margin: 0 auto; }
+  .state h2 { font: 700 var(--text-ui)/1.5 var(--font-ui); color: var(--ink); margin: 0 0 var(--space-1); }
+  .state p { margin: 0 0 var(--space-2); color: var(--ink-3); }
+  .state-box { border: 1px dashed var(--line); }
+  .stack { display: grid; gap: var(--space-2); }
+  .states > *, .stack > * { min-width: 0; }
+  .phone { width: 375px; max-width: 100%; height: 667px; border: 1px dashed var(--line); }
+  .phone .editor { height: 100%; min-height: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn, .toggle button { transition: background-color 120ms; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mockup-band">
+  <span>Mockup · Direction C, Ink &amp; Margin · Editor <code>/write/:id</code></span>
+  <button class="btn mockup-switch" type="button" aria-label="Switch light or dark theme (mockup only)"
+          onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
+    Light / Dark <span style="color:var(--ink-3)">(mockup only)</span>
+  </button>
+</div>
+
+<!-- ================= Main state: Editor, draft, saved ================= -->
+<div class="frame">
+<main class="editor" aria-label="Editor">
+  <header class="topbar">
+    <a class="btn" href="#">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      My posts
+    </a>
+    <div class="topbar-actions">
+      <button class="btn" type="button">Save draft</button>
+      <button class="btn btn-primary" type="button">Publish</button>
+    </div>
+  </header>
+
+  <div class="toggle" role="group" aria-label="View">
+    <button type="button" aria-pressed="true">Write</button>
+    <button type="button" aria-pressed="false">Preview</button>
+  </div>
+
+  <div class="panes">
+    <section class="pane-margin" aria-label="Write">
+      <div class="field">
+        <label class="field-label" for="title">Title</label>
+        <input class="input" id="title" value="What a year of walking to work taught me about attention" maxlength="200">
+      </div>
+      <div class="field">
+        <label class="field-label" for="slug">Link</label>
+        <div class="slug"><span aria-hidden="true">yourdomain.com/@sara-lind/</span><input class="input" id="slug" value="a-year-of-walking-to-work" aria-describedby="slug-full"></div>
+        <span id="slug-full" class="sr-only">Full address: yourdomain.com/@sara-lind/a-year-of-walking-to-work</span>
+      </div>
+      <label class="sr-only" for="md">Post text, Markdown</label>
+<textarea class="markdown" id="md" spellcheck="true">Last January my bike was stolen from outside the library, and instead of buying another one I started walking. It is 3.4 kilometres from my flat to the office, about forty minutes each way. I told myself it was temporary.
+
+Twelve months later I still walk, and the walk has changed how I think about where my attention goes.
+
+## The first month was boring
+
+For the first few weeks I filled every minute. Podcasts, calls to my sister, voice notes to myself. I arrived at work having *consumed* forty minutes of something and remembered almost none of it.
+
+> Attention is the rarest and purest form of generosity.
+> — Simone Weil
+
+## What I noticed once I stopped filling the time
+
+- The same heron stands by the lock gate most mornings.
+- I solve more work problems on the bridge than at my desk.
+- Forty minutes is long enough to get bored, and boredom is where the good ideas start.
+
+## A small habit that stuck
+
+I keep a plain text file of things I thought about on the way. Each line starts with the date:
+
+```
+2026-03-14  ask Jonas about the release checklist
+2026-03-15  the heron again. two of them today
+```
+
+If you want the science behind it, read about the [default mode network](https://en.wikipedia.org/wiki/Default_mode_network).</textarea>
+    </section>
+
+    <article class="preview" aria-label="Preview"><div class="preview-inner">
+      <h1 class="preview-title">What a year of walking to work taught me about attention</h1>
+      <p class="preview-meta">Sara Lind · Draft, not published yet</p>
+      <div class="prose">
+        <p>Last January my bike was stolen from outside the library, and instead of buying another one I started walking. It is 3.4 kilometres from my flat to the office, about forty minutes each way. I told myself it was temporary.</p>
+        <p>Twelve months later I still walk, and the walk has changed how I think about where my attention goes.</p>
+        <h2>The first month was boring</h2>
+        <p>For the first few weeks I filled every minute. Podcasts, calls to my sister, voice notes to myself. I arrived at work having <em>consumed</em> forty minutes of something and remembered almost none of it.</p>
+        <blockquote><p>Attention is the rarest and purest form of generosity.<br>— Simone Weil</p></blockquote>
+        <h2>What I noticed once I stopped filling the time</h2>
+        <ul>
+          <li>The same heron stands by the lock gate most mornings.</li>
+          <li>I solve more work problems on the bridge than at my desk.</li>
+          <li>Forty minutes is long enough to get bored, and boredom is where the good ideas start.</li>
+        </ul>
+        <h2>A small habit that stuck</h2>
+        <p>I keep a plain text file of things I thought about on the way. Each line starts with the date:</p>
+        <pre><code>2026-03-14  ask Jonas about the release checklist
+2026-03-15  the heron again. two of them today</code></pre>
+        <p>If you want the science behind it, read about the <a href="https://en.wikipedia.org/wiki/Default_mode_network" rel="nofollow ugc noopener">default mode network</a>.</p>
+      </div>
+    </div></article>
+  </div>
+
+  <footer class="statusline" role="status" aria-label="Post status">
+    <span>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <strong>Draft</strong> · Saved 2 min ago
+    </span>
+    <span class="status-length">812 words · 4 min read</span>
+    <span>4,812 / 100,000<span class="unit-wide">&nbsp;characters</span></span>
+  </footer>
+</main>
+</div>
+
+<!-- ================= Other states: only what differs ================= -->
+<div class="states">
+
+  <section class="state">
+    <h2>State: Publish blocked</h2>
+    <p>Publish turns grey and the status line says why, in words, with an icon. Save draft still works.</p>
+    <div class="stack">
+      <div class="state-box frame">
+        <div class="topbar" style="height:var(--topbar-h);justify-content:flex-end">
+          <div class="topbar-actions">
+            <button class="btn" type="button">Save draft</button>
+            <button class="btn btn-primary" type="button" disabled aria-describedby="why-1">Publish</button>
+          </div>
+        </div>
+        <div class="statusline" style="height:var(--status-h)" role="status">
+          <span id="why-1">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="lead-wide"><strong>Untitled draft</strong> ·</span> Add a title to publish
+          </span>
+          <span class="status-length">812 words · 4 min read</span>
+          <span>4,812 / 100,000<span class="unit-wide">&nbsp;characters</span></span>
+        </div>
+      </div>
+      <div class="state-box frame">
+        <div class="statusline" style="height:var(--status-h)" role="status">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4.5M8 11v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span class="lead-wide"><strong>Too long to publish</strong> ·</span> Cut 214 characters
+          </span>
+          <span class="status-length">17,406 words · 70 min read</span>
+          <span><strong>100,214 / 100,000</strong><span class="unit-wide">&nbsp;characters</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="state">
+    <h2>State: Phone, 375 px</h2>
+    <p>One pane at a time with a Write / Preview toggle. Labels shrink to fit; the word count moves out of the status line.</p>
+    <div class="phone frame">
+      <div class="editor">
+        <div class="topbar">
+          <a class="btn" href="#">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            My posts
+          </a>
+          <div class="topbar-actions">
+            <button class="btn" type="button">Save<span class="btn-text-wide"> draft</span></button>
+            <button class="btn btn-primary" type="button">Publish</button>
+          </div>
+        </div>
+        <div class="toggle" role="group" aria-label="View">
+          <button type="button" aria-pressed="true">Write</button>
+          <button type="button" aria-pressed="false">Preview</button>
+        </div>
+        <div class="panes">
+          <div class="pane-margin">
+            <div class="field">
+              <label class="field-label" for="p-title">Title</label>
+              <input class="input" id="p-title" value="What a year of walking to work taught me about attention">
+            </div>
+            <div class="field">
+              <label class="field-label" for="p-slug">Link</label>
+              <div class="slug"><span aria-hidden="true">…/@sara-lind/</span><input class="input" id="p-slug" value="a-year-of-walking-to-work"></div>
+            </div>
+            <label class="sr-only" for="p-md">Post text, Markdown</label>
+<textarea class="markdown" id="p-md" style="min-height:0">Last January my bike was stolen from outside the library, and instead of buying another one I started walking.
+
+## The first month was boring
+
+> Attention is the rarest and purest form of generosity.</textarea>
+          </div>
+        </div>
+        <div class="statusline" role="status">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <strong>Draft</strong> · Saved 2 min ago
+          </span>
+          <span class="status-length">812 words</span>
+          <span>4,812 / 100,000</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

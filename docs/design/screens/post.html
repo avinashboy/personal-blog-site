@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a year of walking to work taught me about attention — Plainpost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../mockup.css">
+<script src="../mockup.js"></script>
+</head>
+<body>
+
+<!-- MOCKUP ONLY -->
+<div class="mockup-bar">
+  <span>Mockup · Post page <code>/@sara-lind/what-a-year-of-walking-to-work-taught-me-about-attention</code> · <a href="../index.html">All screens</a></span>
+  <span class="seg" role="group" aria-label="Theme (mockup only)">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </span>
+</div>
+
+<div class="site">
+  <header class="site-header">
+    <a class="wordmark" href="home.html">Plainpost</a>
+    <a class="btn btn-plain" href="login.html">Log in</a>
+    <a class="btn" href="login.html">Sign up</a>
+  </header>
+  <main class="site-main is-reading">
+    <article class="prose">
+      <h1 class="prose-title">What a year of walking to work taught me about attention</h1>
+      <p class="prose-byline"><a class="link" href="home.html">sara-lind</a> · <time datetime="2026-12-03">December 3, 2026</time></p>
+
+      <p>I started walking to work last January for a boring reason: the 4 bus was late eleven mornings in a row. It is 3.2 kilometres from my flat to the office, about 38 minutes at my pace. I assumed I would give up by March.</p>
+      <p>I didn't. Somewhere around week six, the walk stopped being a commute and became the only part of the day when nobody could reach me.</p>
+
+      <h2>What changed</h2>
+      <p>The first thing I noticed was how often I reached for my phone. Not to do anything, just to check that it was still there.</p>
+      <blockquote><p>Attention is the rarest and purest form of generosity.<br>Simone Weil</p></blockquote>
+      <p>I doubt Weil had pedestrian crossings in mind, but the idea held. The walk gave my attention somewhere to go that wasn't a screen.</p>
+      <p><a href="https://example.org/sara-lind/canal-path-november.jpg" rel="nofollow ugc noopener">The canal path at 8 a.m. in November fog</a></p>
+
+      <h2>A few rules I ended up keeping</h2>
+      <ul>
+        <li>No headphones for the first ten minutes.</li>
+        <li>Take the long way past the canal on Fridays.</li>
+        <li>If an idea arrives, say it out loud once instead of writing it down.</li>
+        <li>Never walk faster to “save time”.</li>
+      </ul>
+
+      <h2>The numbers, for anyone who likes numbers</h2>
+      <p>By autumn I was logging each walk in a plain text file, one line a day:</p>
+      <pre><code>2026-10-14  38 min  rain   the Weil quote again
+2026-10-15  41 min  clear  canal route, saw the heron</code></pre>
+      <p>Added up by season, it looks like this:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Season</th><th align="right">Walks</th><th align="right">Average</th><th align="right">Phone checks</th></tr></thead>
+          <tbody>
+            <tr><td>Winter</td><td class="num" align="right">58</td><td class="num" align="right">39 min</td><td class="num" align="right">6 per walk</td></tr>
+            <tr><td>Spring</td><td class="num" align="right">61</td><td class="num" align="right">37 min</td><td class="num" align="right">3 per walk</td></tr>
+            <tr><td>Summer</td><td class="num" align="right">49</td><td class="num" align="right">36 min</td><td class="num" align="right">2 per walk</td></tr>
+            <tr><td>Autumn</td><td class="num" align="right">55</td><td class="num" align="right">40 min</td><td class="num" align="right">1 per walk</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>That's all. No app, no streaks. If you want the research behind the feeling, <a href="https://doi.org/10.1016/j.obhdp.2009.04.002" rel="nofollow ugc noopener">Sophie Leroy's paper on attention residue</a> is a good place to start.</p>
+    </article>
+    <div class="prose">
+      <p><a class="btn" href="home.html">More from sara-lind</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">Plainpost · Text only, written by people.</footer>
+</div>
+
+<!-- ================= Other states: only what differs ================= -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states</h2>
+  <div class="state-list">
+
+    <figure class="state">
+      <figcaption>State: not found (missing, draft, trashed, hidden or suspended writer: same page, never says why)</figcaption>
+      <div class="frame frame-w">
+        <h1 class="page-title">This page doesn't exist</h1>
+        <p class="page-lede">The link may be wrong, or the post is no longer here.</p>
+        <a class="btn btn-primary" href="home.html">Go to the home page</a>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: loading (static bars, no shimmer)</figcaption>
+      <div class="frame frame-w" aria-busy="true">
+        <p class="sr-only">Loading post</p>
+        <span class="skeleton" style="width: 80%; height: var(--s-5)"></span>
+        <span class="skeleton" style="width: 35%; margin-bottom: var(--s-6)"></span>
+        <span class="skeleton"></span>
+        <span class="skeleton"></span>
+        <span class="skeleton" style="width: 90%"></span>
+        <span class="skeleton" style="width: 60%"></span>
+      </div>
+    </figure>
+
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Shared frames. Copy the frame your screen needs; do not change it.
+     FRAME 1 "workspace": logged-in writer screens (My posts, Editor, Settings).
+     FRAME 2 "site": public and account screens (Home, Writer page, Post page, Log in, Sign up, Forgot/Reset, Staff, Not found).
+     The mockup bar at the top is mockup-only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared frames — Plainpost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../mockup.css">
+<script src="../mockup.js"></script>
+</head>
+<body>
+
+<!-- MOCKUP ONLY -->
+<div class="mockup-bar">
+  <span>Mockup · Shared frames · <a href="../index.html">All screens</a></span>
+  <span class="seg" role="group" aria-label="Theme (mockup only)">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </span>
+</div>
+
+<!-- Status glyphs, used everywhere a post status appears (always with the word):
+  Published:        <svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg>
+  Draft:            <svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+  Hidden by staff:  <svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1a4 4 0 0 1 0 8z" fill="currentColor"/></svg>
+-->
+
+<!-- ===== FRAME 1: workspace ===== -->
+<div class="workspace">
+  <div class="app">
+    <nav class="rail" aria-label="Your posts">
+      <a class="wordmark" href="home.html">Plainpost</a>
+      <a class="btn btn-new" href="editor.html">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        New post
+      </a>
+      <div class="tabs" role="tablist" aria-label="Post lists">
+        <a class="tab" role="tab" aria-selected="true" href="dashboard.html">Posts</a>
+        <a class="tab" role="tab" aria-selected="false" href="dashboard.html#trash">Trash</a>
+      </div>
+      <ul class="post-list">
+        <li><a class="post-row" href="editor.html" aria-current="page">
+          <span class="post-title">What a year of walking to work taught me about attention</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>Draft</span><time datetime="2026-12-10">Dec 10</time></span>
+        </a></li>
+        <li><a class="post-row" href="editor.html">
+          <span class="post-title">Why I stopped reading the news before 10 a.m.</span>
+          <span class="post-meta"><span class="status"><svg class="status-glyph" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg>Published</span><time datetime="2026-11-28">Nov 28</time></span>
+        </a></li>
+        <!-- …more rows: same markup -->
+      </ul>
+      <div class="rail-foot">
+        <span class="account">sara-lind</span>
+        <a class="btn btn-plain" href="settings.html">Settings</a>
+        <button class="btn btn-plain" type="button">Log out</button>
+      </div>
+    </nav>
+    <main class="main">
+      <div class="toolbar">
+        <button class="btn btn-posts" type="button">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          Posts
+        </button>
+        <h1 class="toolbar-title">Screen title</h1>
+      </div>
+      <div class="main-body"><!-- screen content --></div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== FRAME 2: site ===== -->
+<div class="site">
+  <header class="site-header">
+    <a class="wordmark" href="home.html">Plainpost</a>
+    <!-- Logged out: -->
+    <a class="btn btn-plain" href="login.html">Log in</a>
+    <a class="btn" href="login.html">Sign up</a>
+    <!-- Logged in instead: <a class="btn" href="dashboard.html">My posts</a> -->
+  </header>
+  <main class="site-main"><!-- screen content --></main>
+  <footer class="site-footer">Plainpost · Text only, written by people.</footer>
+</div>
+
+</body>
+</html>

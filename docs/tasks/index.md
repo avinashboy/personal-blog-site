@@ -1,0 +1,34 @@
+# Tasks
+
+Milestones:
+- **M0: Project set up**: the app starts with the shared look, and `npm run check` runs lint, tests and both scans.
+- **M1: Accounts**: sign up, log in and log out, with the 5-miss lock and safe return after login.
+- **M2: Write and publish**: write a draft with live preview, publish, update and unpublish it, and read it on the post page, Home and the writer page.
+- **M3: Trash, reset and settings**: trash and restore, reset a forgotten password by email, change your password, delete your account.
+- **M4: Staff tools**: find and suspend accounts, hide posts, and a review of the whole app.
+
+| ID  | Title | Milestone | Type | Depends on | Status | Note |
+|-----|-------|-----------|------|------------|--------|------|
+| T00 | Set up the project | M0 | build | T01, T03 | todo |  |
+| T01 | Create the MongoDB Atlas database | M0 | you | none | done |  |
+| T02 | Create the Resend email account | M0 | you | none | done |  |
+| T03 | Install the secret scanner | M0 | you | none | done |  |
+| T04 | Visitors can sign up | M1 | build | T00 | todo |  |
+| T05 | Writers can log in and log out | M1 | build | T04 | todo |  |
+| T06 | Review milestone 1 | M1 | review | T04, T05 | todo |  |
+| T07 | Writers can write and save drafts | M2 | build | T05 | todo |  |
+| T08 | The editor shows a safe live preview | M2 | build | T07 | todo |  |
+| T09 | Writers manage posts and publish them | M2 | build | T08 | todo |  |
+| T10 | Anyone can read a published post | M2 | build | T08 | todo |  |
+| T11 | Visitors browse the home page and writer pages | M2 | build | T10 | todo |  |
+| T12 | Review milestone 2 | M2 | review | T07, T08, T09, T10, T11 | todo |  |
+| T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | todo |  |
+| T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | todo | waits on T02 |
+| T15 | Writers can change their password and delete their account | M3 | build | T13 | todo |  |
+| T16 | Review milestone 3 | M3 | review | T13, T14, T15 | todo |  |
+| T17 | Staff can find and suspend accounts | M4 | build | T11 | todo |  |
+| T18 | Staff can hide and unhide posts | M4 | build | T17 | todo |  |
+| T19 | Make your account the admin | M4 | you | T17 | todo |  |
+| T20 | Review milestone 4 | M4 | review | T17, T18, T19 | todo |  |
+| T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | todo |  |
+| T22 | Before going live: domain and hosting | M4 | you | T21 | todo | only before going live; not needed for the build |

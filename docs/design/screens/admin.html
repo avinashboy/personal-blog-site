@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff — Plainpost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../mockup.css">
+<script src="../mockup.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <!-- Account status: Active = check, Suspended = barred circle. Always with the word. -->
+  <symbol id="st-active" viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3L8.5 2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="st-suspended" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2.2 7.8l5.6-5.6" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <!-- Post status glyphs from _shell.html -->
+  <symbol id="st-published" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></symbol>
+  <symbol id="st-hidden" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1a4 4 0 0 1 0 8z" fill="currentColor"/></symbol>
+</svg>
+
+<!-- MOCKUP ONLY -->
+<div class="mockup-bar">
+  <span>Mockup · Staff <code>/admin</code> · <a href="../index.html">All screens</a></span>
+  <span class="seg" role="group" aria-label="Theme (mockup only)">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </span>
+</div>
+
+<div class="site">
+  <header class="site-header">
+    <a class="wordmark" href="home.html">Plainpost</a>
+    <a class="btn" href="dashboard.html">My posts</a>
+  </header>
+  <main class="site-main is-wide">
+    <h1 class="page-title">Staff</h1>
+    <p class="page-lede">Hide a post or suspend an account. Staff never see drafts or trash.</p>
+
+    <div class="tabs" role="tablist" aria-label="Staff lists">
+      <a class="tab" role="tab" aria-selected="true" href="admin.html">Accounts</a>
+      <a class="tab" role="tab" aria-selected="false" href="admin.html#posts">Posts</a>
+    </div>
+
+    <form class="table-tools" role="search">
+      <div class="field">
+        <label class="label" for="find">Find by username or email</label>
+        <input class="input" id="find" name="q" type="search" autocomplete="off" aria-describedby="find-hint">
+        <div class="hint" id="find-hint">Matches the start of a username or email. Press Enter to search.</div>
+      </div>
+    </form>
+
+    <table class="table">
+      <caption class="sr-only">Accounts, newest first</caption>
+      <thead>
+        <tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col" class="num">Posts</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Action</span></th></tr>
+      </thead>
+      <tbody>
+          <tr>
+            <td><a class="link" href="home.html">lukas-meier</a></td>
+            <td class="wrap">lukas.meier@posteo.de</td>
+            <td>Writer</td>
+            <td class="num">0 posts</td>
+            <td><time datetime="2026-12-10">Dec 10, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account lukas-meier">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">priya-nair</a></td>
+            <td class="wrap">priya.nair@gmail.com</td>
+            <td>Writer</td>
+            <td class="num">2 posts</td>
+            <td><time datetime="2026-12-09">Dec 9, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account priya-nair">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">tomas-okafor</a></td>
+            <td class="wrap">tomas.okafor@proton.me</td>
+            <td>Writer</td>
+            <td class="num">14 posts</td>
+            <td><time datetime="2026-12-07">Dec 7, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account tomas-okafor">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">anna_kowalska</a></td>
+            <td class="wrap">anna.kowalska.writes.longform.essays@university-of-warsaw-alumni.edu.pl</td>
+            <td>Writer</td>
+            <td class="num">3 posts</td>
+            <td><time datetime="2026-12-04">Dec 4, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account anna_kowalska">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">ines-alvarez</a></td>
+            <td class="wrap">ines.alvarez@sapo.pt</td>
+            <td>Writer</td>
+            <td class="num">27 posts</td>
+            <td><time datetime="2026-11-30">Nov 30, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account ines-alvarez">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">cheapwatches-24</a></td>
+            <td class="wrap">deals24@mailbox.top</td>
+            <td>Writer</td>
+            <td class="num">112 posts</td>
+            <td><time datetime="2026-11-29">Nov 29, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-suspended"/></svg>Suspended</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Unsuspend account cheapwatches-24">Unsuspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">mei-chen</a></td>
+            <td class="wrap">mei.chen@outlook.com</td>
+            <td>Writer</td>
+            <td class="num">41 posts</td>
+            <td><time datetime="2026-11-21">Nov 21, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account mei-chen">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">jonas-berg</a></td>
+            <td class="wrap">jonas@berg.dev</td>
+            <td>Writer</td>
+            <td class="num">8 posts</td>
+            <td><time datetime="2026-11-18">Nov 18, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account jonas-berg">Suspend account</button></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">plainpost-staff</a></td>
+            <td class="wrap">staff@plainpost.app</td>
+            <td>Admin</td>
+            <td class="num">1 post</td>
+            <td><time datetime="2026-10-02">Oct 2, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><span class="muted">Admins can't be suspended</span></td>
+          </tr>
+          <tr>
+            <td><a class="link" href="home.html">sara-lind</a></td>
+            <td class="wrap">sara.lind@fastmail.com</td>
+            <td>Writer</td>
+            <td class="num">63 posts</td>
+            <td><time datetime="2026-09-14">Sep 14, 2026</time></td>
+            <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-active"/></svg>Active</span></td>
+            <td class="actions"><button class="btn" type="button" aria-label="Suspend account sara-lind">Suspend account</button></td>
+          </tr>
+        <!-- …40 more rows on this page: same markup -->
+      </tbody>
+    </table>
+
+    <nav class="pager" aria-label="Pages">
+      <span class="num">Showing 1–50 of 1,284</span>
+      <span>
+        <a class="btn" aria-disabled="true">Newer</a>
+        <a class="btn" href="admin.html?page=2">Older</a>
+      </span>
+    </nav>
+  </main>
+  <footer class="site-footer">Plainpost · Text only, written by people.</footer>
+</div>
+
+<!-- ================= Other states: only what differs ================= -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states</h2>
+  <div class="state-list">
+
+    <figure class="state" id="posts">
+      <figcaption>State: Posts tab, filtered by writer</figcaption>
+      <div class="frame frame-w" style="container-type: inline-size"><!-- mockup only: lets the frame use the phone table layout when narrow -->
+        <div class="tabs" role="tablist" aria-label="Staff lists">
+          <a class="tab" role="tab" aria-selected="false" href="admin.html">Accounts</a>
+          <a class="tab" role="tab" aria-selected="true" href="admin.html#posts">Posts</a>
+        </div>
+        <form class="table-tools" role="search">
+          <div class="field">
+            <label class="label" for="writer">Filter by writer username</label>
+            <input class="input" id="writer" name="writer" type="search" value="mei-chen" autocomplete="off">
+          </div>
+        </form>
+        <table class="table">
+          <caption class="sr-only">Published posts by mei-chen, newest first</caption>
+          <thead><tr><th scope="col">Title</th><th scope="col">Writer</th><th scope="col">Published</th><th scope="col">Status</th><th scope="col" class="actions"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="wrap"><a class="link" href="post.html">Notes from a month of cooking only with what the corner shop sells</a></td>
+              <td>mei-chen</td>
+              <td><time datetime="2026-12-08">Dec 8, 2026</time></td>
+              <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-published"/></svg>Published</span></td>
+              <td class="actions"><button class="btn" type="button">Hide post</button></td>
+            </tr>
+            <tr>
+              <td class="wrap">Ten free things to do in Glasgow when it won't stop raining</td>
+              <td>mei-chen</td>
+              <td><time datetime="2026-11-26">Nov 26, 2026</time></td>
+              <td><span class="status"><svg class="status-glyph" aria-hidden="true"><use href="#st-hidden"/></svg>Hidden by staff</span></td>
+              <td class="actions"><button class="btn" type="button">Unhide post</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span class="num">Showing 1–41 of 41</span></div>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: no accounts match the search</figcaption>
+      <div class="frame frame-w">
+        <div class="field">
+          <label class="label" for="find-empty">Find by username or email</label>
+          <input class="input" id="find-empty" type="search" value="tomas.ok@">
+        </div>
+        <div class="empty">
+          <h3>No accounts start with “tomas.ok@”</h3>
+          <p>Search matches the start of a username or email. Check the spelling or try fewer characters.</p>
+          <button class="btn" type="button">Clear search</button>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: confirm suspending an account</figcaption>
+      <div class="frame frame-w">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sus-h" aria-describedby="sus-p">
+          <h2 id="sus-h">Suspend tomas-okafor?</h2>
+          <p id="sus-p">They'll be logged out at once, can't log in, and their posts will show Not found.</p>
+          <div class="dialog-actions">
+            <button class="btn" type="button">Cancel</button>
+            <button class="btn btn-danger" type="button">Suspend account</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+  </div>
+</section>
+</body>
+</html>

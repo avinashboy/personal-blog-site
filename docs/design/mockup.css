@@ -1,0 +1,14 @@
+/* Mockup-only scaffolding. Never brought into the app. */
+.mockup-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3);
+  border-bottom: var(--border) dashed var(--ink-3); font-size: var(--text-meta); color: var(--ink-3); background: var(--rail); }
+.mockup-bar a { color: var(--ink-2); }
+.states { padding: var(--s-6) var(--s-4); background: var(--rail); border-top: 2px dashed var(--ink-3); }
+.states > h2 { margin: 0 0 var(--s-5); font-size: var(--text-body); }
+.state-list { display: flex; flex-wrap: wrap; gap: var(--s-6); align-items: flex-start; }
+.state { margin: 0; min-width: 0; max-width: 100%; }
+.state figcaption { margin-bottom: var(--s-2); font-weight: 500; }
+.frame { border: var(--border) solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); padding: var(--s-4); }
+.frame.flush { padding: 0; }
+.frame-w { width: 560px; max-width: 100%; }
+.frame-rail { width: var(--rail-w); height: 420px; padding: 0; }
+.frame-rail .rail { position: static; height: 100%; border-right: 0; }

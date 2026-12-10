@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor — Direction A: Graphite &amp; Proof sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens: every colour, size and space is defined once here ---------- */
+:root {
+  --canvas: #E7E7E5; --surface: #FFFFFF; --ink: #151515; --ink-2: #4A4A4A; --ink-3: #7A7A7A;
+  --line: #D2D2D0; --on-ink: #FFFFFF; --focus: #151515;
+  --sheet-shadow: 0 1px 2px rgba(0,0,0,.06);
+  --hover: rgba(0,0,0,.05); --press: rgba(0,0,0,.10);
+
+  --font-read: "Literata", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+
+  --text-meta: 13px; --text-ui: 15px; --text-body: 19px; --text-title: 34px;
+  --text-field-phone: 16px; --text-title-phone: 28px; /* phone inputs never below 16px, avoids iOS zoom */
+  --lh-body: 1.65; --lh-ui: 1.4; --lh-mono: 1.6; --lh-title: 1.2;
+  --measure: 62ch;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --radius-control: 6px; --radius-sheet: 2px;
+  --topbar-h: 48px; --control-h: 32px; --touch-h: 44px; --editor-min-h: 560px; --editor-min-h-phone: 420px;
+  --focus-ring: 2px solid var(--focus); --focus-offset: 2px;
+}
+:root[data-theme="dark"] {
+  --canvas: #0D0D0D; --surface: #1B1B1B; --ink: #ECECEC; --ink-2: #B4B4B4; --ink-3: #858585;
+  --line: #303030; --on-ink: #0D0D0D; --focus: #ECECEC;
+  --sheet-shadow: none; --hover: rgba(255,255,255,.06); --press: rgba(255,255,255,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0D0D0D; --surface: #1B1B1B; --ink: #ECECEC; --ink-2: #B4B4B4; --ink-3: #858585;
+    --line: #303030; --on-ink: #0D0D0D; --focus: #ECECEC;
+    --sheet-shadow: none; --hover: rgba(255,255,255,.06); --press: rgba(255,255,255,.12);
+  }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: var(--text-ui)/var(--lh-ui) var(--font-ui); }
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--control-h); padding: 0 var(--s-3);
+  border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--ink);
+  font: 500 var(--text-ui)/1 var(--font-ui); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn:active { background: var(--press); }
+.btn-plain { border-color: var(--line); }
+.btn-primary { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.btn-primary:hover { background: var(--ink-2); }
+.btn-primary:active { background: var(--ink-3); }
+.btn-ghost { padding: 0 var(--s-2); color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: background-color .12s; } }
+
+/* ---------- Top bar ---------- */
+.topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-4);
+  height: var(--topbar-h); padding: 0 var(--s-5); }
+.topbar-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }
+.status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--ink-2); font-size: var(--text-meta); }
+.status strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- Write / Preview toggle (phone only) ---------- */
+.view-toggle { display: none; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; padding: var(--s-1); gap: var(--s-1);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.segmented button { min-height: var(--touch-h); border: 0; border-radius: var(--s-1); background: transparent;
+  color: var(--ink-2); font: 500 var(--text-ui)/1 var(--font-ui); cursor: pointer; }
+.segmented button:hover { background: var(--hover); }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+
+/* ---------- Workspace: two paper sheets on the desk ---------- */
+.workspace { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; padding: 0 var(--s-5) var(--s-5); }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sheet); box-shadow: var(--sheet-shadow); }
+
+/* Editor sheet */
+.editor { display: flex; flex-direction: column; }
+.editor-head { padding: var(--s-6) var(--s-6) var(--s-4); border-bottom: 1px solid var(--line); }
+.field-label { display: block; margin-bottom: var(--s-1); color: var(--ink-3); font-size: var(--text-meta); }
+.title-input { width: 100%; padding: 0; border: 0; resize: none; background: transparent; color: var(--ink);
+  font: 600 var(--text-body)/var(--lh-ui) var(--font-read); field-sizing: content; }
+.slug-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) 0; margin-top: var(--s-4);
+  font: var(--text-meta)/var(--lh-ui) var(--font-mono); color: var(--ink-3); }
+.slug-input { flex: 1 1 12ch; min-width: 0; padding: var(--s-1) var(--s-2); border: 1px solid var(--line);
+  border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; }
+.slug-hint { flex-basis: 100%; margin-top: var(--s-1); font-family: var(--font-ui); }
+.md-input { display: block; width: 100%; min-height: var(--editor-min-h); padding: var(--s-5) var(--s-6); border: 0; resize: vertical;
+  background: transparent; color: var(--ink); font: var(--text-ui)/var(--lh-mono) var(--font-mono); tab-size: 2; }
+.editor-foot { display: flex; justify-content: space-between; align-items: center; padding: var(--s-3) var(--s-6);
+  border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--text-meta); }
+.counter { font-variant-numeric: tabular-nums; }
+
+/* Preview sheet: the proof */
+.proof { padding: var(--s-7) var(--s-6); font: var(--text-body)/var(--lh-body) var(--font-read); }
+.proof-page { max-width: var(--measure); margin: 0 auto; } /* ch measured at body size */
+.proof-label { margin: 0 0 var(--s-7); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line);
+  color: var(--ink-3); font: 400 var(--text-meta)/var(--lh-ui) var(--font-ui); }
+.post { font: var(--text-body)/var(--lh-body) var(--font-read); color: var(--ink); }
+.post h1 { margin: 0 0 var(--s-3); font-size: var(--text-title); line-height: var(--lh-title); font-weight: 700; text-wrap: balance; }
+.post-meta { margin: 0 0 var(--s-6); color: var(--ink-2); font: var(--text-meta)/var(--lh-ui) var(--font-ui); }
+.post h2 { margin: var(--s-6) 0 var(--s-2); font-size: var(--text-body); font-weight: 700; }
+.post p, .post ul, .post pre, .post blockquote { margin: 0 0 var(--s-4); }
+.post ul { padding-left: var(--s-5); }
+.post blockquote { padding-left: var(--s-4); border-left: 2px solid var(--ink-3); font-style: italic; color: var(--ink-2); }
+.post blockquote footer { font-style: normal; font-size: var(--text-meta); font-family: var(--font-ui); }
+.post pre { overflow-x: auto; padding: var(--s-3) var(--s-4); background: var(--canvas); border-radius: var(--radius-sheet);
+  font: var(--text-meta)/var(--lh-mono) var(--font-mono); }
+.post a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---------- Save failed message ---------- */
+.notice { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border: 1px solid var(--ink); border-radius: var(--radius-control); }
+.notice .icon { margin-top: 2px; }
+.notice-text { flex: 1; }
+.notice-text strong { display: block; font-weight: 600; }
+.notice-text span { color: var(--ink-2); }
+
+/* ---------- Mockup-only chrome (not part of the app) ---------- */
+.mock-switch { display: flex; justify-content: flex-end; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-5);
+  border-bottom: 1px dashed var(--ink-3); color: var(--ink-3); font-size: var(--text-meta); }
+.mock-switch .btn { min-height: var(--control-h); font-size: var(--text-meta); }
+.mock-switch .btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.states { padding: var(--s-7) var(--s-5); border-top: 1px dashed var(--ink-3); }
+.states h2 { margin: 0 0 var(--s-5); font-size: var(--text-ui); }
+.state { margin-bottom: var(--s-7); }
+.state-caption { margin: 0 0 var(--s-3); color: var(--ink-3); font-size: var(--text-meta); }
+.state-note { margin: var(--s-2) 0 0; color: var(--ink-3); font-size: var(--text-meta); }
+.phone-frame { width: 375px; max-width: 100%; padding: var(--s-3) var(--s-4) var(--s-4); background: var(--canvas);
+  border: 1px solid var(--line); border-radius: var(--radius-sheet); }
+.phone-frame .view-toggle { display: block; margin-top: var(--s-3); }
+.phone-frame .topbar { height: auto; padding: 0; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-3); }
+.phone-frame .topbar .status { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+.phone-frame .btn { min-height: var(--touch-h); }
+
+/* ---------- Phone ---------- */
+@media (max-width: 899px) {
+  .topbar { height: auto; padding: var(--s-3) var(--s-4) 0; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-3); }
+  .topbar .status { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .btn { min-height: var(--touch-h); }
+  .view-toggle { display: block; padding: var(--s-3) var(--s-4); }
+  .workspace { grid-template-columns: 1fr; padding: 0 var(--s-4) var(--s-4); }
+  .workspace .proof { display: none; } /* Preview shows when the toggle is on Preview */
+  .editor-head, .md-input, .editor-foot { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .editor-head { padding-top: var(--s-5); }
+  .title-input, .slug-input, .md-input { font-size: var(--text-field-phone); }
+  .md-input { min-height: var(--editor-min-h-phone); }
+  .post h1 { font-size: var(--text-title-phone); }
+  .states { padding: var(--s-6) var(--s-4); }
+  .mock-switch { padding: var(--s-2) var(--s-4); }
+}
+</style>
+</head>
+<body>
+
+<div class="mock-switch" role="group" aria-label="Mockup only: colour mode">
+  <span>Mockup only</span>
+  <button class="btn btn-plain" type="button" data-set-theme="light" aria-pressed="false">Light</button>
+  <span aria-hidden="true">/</span>
+  <button class="btn btn-plain" type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+</div>
+
+<!-- ================= Main state: Editor /write/:id ================= -->
+<header class="topbar">
+  <a class="btn btn-ghost" href="#">
+    <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+    My posts
+  </a>
+  <p class="status" role="status">
+    <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+    <span><strong>Draft</strong> · Saved 2 min ago</span>
+  </p>
+  <div class="topbar-actions">
+    <button class="btn btn-plain" type="button">Save draft</button>
+    <button class="btn btn-primary" type="button">Publish</button>
+  </div>
+</header>
+
+<div class="view-toggle">
+  <div class="segmented" role="group" aria-label="Editor view">
+    <button type="button" aria-pressed="true">Write</button>
+    <button type="button" aria-pressed="false">Preview</button>
+  </div>
+</div>
+
+<main class="workspace">
+  <h1 class="sr-only">Edit post</h1>
+
+  <section class="sheet editor" aria-label="Write">
+    <div class="editor-head">
+      <label class="field-label" for="title">Title</label>
+      <textarea class="title-input" id="title" rows="2" maxlength="200">What a year of walking to work taught me about attention</textarea>
+      <div class="slug-row">
+        <label for="slug">yourdomain.com/@sara-lind/</label>
+        <input class="slug-input" id="slug" value="what-a-year-of-walking-to-work-taught-me-about-attention" aria-describedby="slug-hint" spellcheck="false">
+        <span class="slug-hint" id="slug-hint">Lowercase letters, numbers and hyphens.</span>
+      </div>
+    </div>
+    <label class="sr-only" for="body">Post text, in Markdown</label>
+    <textarea class="md-input" id="body" spellcheck="true" aria-describedby="counter">Last January I sold the car and started walking to the studio: 3.4 km each way, about forty minutes. I expected to get fitter. I did not expect to get better at *noticing* things.
+
+For the first few weeks I filled every minute with podcasts. Then my headphones broke on a wet Tuesday in February, and I walked in silence for the first time in years.
+
+## What changed
+
+The walk became the only part of my day with nothing to do. No tabs, no feed, no one waiting for a reply.
+
+> Attention is the rarest and purest form of generosity.
+> — Simone Weil
+
+By spring I had a short list of habits that came straight from the pavement:
+
+- Leave the phone in the bag until the river bridge.
+- Take a different street every Friday.
+- Write down one thing I saw before I open the laptop.
+
+I even kept a tiny log. Every morning, one line:
+
+```
+2026-03-14  heron on the weir, 7:52
+2026-03-15  bakery switched to rye
+```
+
+If you want to try it, start smaller than you think. Mine began with [a single walk to the post office](https://yourdomain.com/@sara-lind/the-post-office-walk).</textarea>
+    <div class="editor-foot">
+      <span>Markdown</span>
+      <span class="counter" id="counter">4,812 / 100,000 <span class="sr-only">characters</span></span>
+    </div>
+  </section>
+
+  <section class="sheet proof" aria-labelledby="proof-label">
+    <div class="proof-page">
+    <p class="proof-label" id="proof-label">Proof — how readers will see it</p>
+    <article class="post">
+      <h1>What a year of walking to work taught me about attention</h1>
+      <p class="post-meta">sara-lind · Not published yet</p>
+      <p>Last January I sold the car and started walking to the studio: 3.4 km each way, about forty minutes. I expected to get fitter. I did not expect to get better at <em>noticing</em> things.</p>
+      <p>For the first few weeks I filled every minute with podcasts. Then my headphones broke on a wet Tuesday in February, and I walked in silence for the first time in years.</p>
+      <h2>What changed</h2>
+      <p>The walk became the only part of my day with nothing to do. No tabs, no feed, no one waiting for a reply.</p>
+      <blockquote><p>Attention is the rarest and purest form of generosity.</p><footer>— Simone Weil</footer></blockquote>
+      <p>By spring I had a short list of habits that came straight from the pavement:</p>
+      <ul>
+        <li>Leave the phone in the bag until the river bridge.</li>
+        <li>Take a different street every Friday.</li>
+        <li>Write down one thing I saw before I open the laptop.</li>
+      </ul>
+      <p>I even kept a tiny log. Every morning, one line:</p>
+      <pre><code>2026-03-14  heron on the weir, 7:52
+2026-03-15  bakery switched to rye</code></pre>
+      <p>If you want to try it, start smaller than you think. Mine began with <a href="#" rel="nofollow ugc noopener">a single walk to the post office</a>.</p>
+    </article>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Other states: only what differs ================= -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states (mockup only)</h2>
+
+  <div class="state">
+    <p class="state-caption">State: Save failed</p>
+    <p class="status" style="margin:0 0 var(--s-3)">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5v4M8 10.75v.5"/></svg>
+      <span><strong>Draft</strong> · Not saved</span>
+    </p>
+    <div class="notice" role="alert">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l12 12M5.5 5.6A3.5 3.5 0 0 0 4.5 12h7M11 6.6A3 3 0 0 1 13 12M7 4.6A3.5 3.5 0 0 1 11 6.6"/></svg>
+      <p class="notice-text" style="margin:0"><strong>Couldn't save — no connection.</strong><span>Your text is still here. Nothing you typed is lost.</span></p>
+      <button class="btn btn-plain" type="button">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"/></svg>
+        Retry save
+      </button>
+    </div>
+    <p class="state-note">Sits between the top bar and the sheets; status in the top bar changes as shown.</p>
+  </div>
+
+  <div class="state">
+    <p class="state-caption">State: Phone toolbar, 375 px, Preview selected</p>
+    <div class="phone-frame">
+      <div class="topbar">
+        <a class="btn btn-ghost" href="#">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
+          My posts
+        </a>
+        <div class="topbar-actions">
+          <button class="btn btn-plain" type="button">Save draft</button>
+          <button class="btn btn-primary" type="button">Publish</button>
+        </div>
+        <p class="status" style="margin:0">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+          <span><strong>Draft</strong> · Saved 2 min ago</span>
+        </p>
+      </div>
+      <div class="view-toggle">
+        <div class="segmented" role="group" aria-label="Editor view">
+          <button type="button" aria-pressed="false">Write</button>
+          <button type="button" aria-pressed="true">Preview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Mockup only: Light / Dark switch. Default follows the device setting.
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-set-theme]');
+  const show = t => buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)));
+  show(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  buttons.forEach(b => b.addEventListener('click', () => { root.dataset.theme = b.dataset.setTheme; show(b.dataset.setTheme); }));
+</script>
+</body>
+</html>

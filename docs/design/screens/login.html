@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in — Plainpost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="../mockup.css">
+<script src="../mockup.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-alert" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v4.5M8 10.5v1.5" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 4l6 5 6-5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<!-- MOCKUP ONLY -->
+<div class="mockup-bar">
+  <span>Mockup · Log in <code>/login</code> · <a href="../index.html">All screens</a></span>
+  <span class="seg" role="group" aria-label="Theme (mockup only)">
+    <button type="button" data-set-theme="light">Light</button>
+    <button type="button" data-set-theme="dark">Dark</button>
+  </span>
+</div>
+
+<div class="site">
+  <header class="site-header">
+    <a class="wordmark" href="home.html">Plainpost</a>
+    <a class="btn btn-plain" href="login.html">Log in</a>
+    <a class="btn" href="login.html">Sign up</a>
+  </header>
+  <main class="site-main is-form">
+    <h1 class="page-title">Log in</h1>
+    <p class="page-lede">Welcome back. Your drafts are where you left them.</p>
+    <form class="form" action="dashboard.html">
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" value="sara.lind@fastmail.com" required>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label class="label" for="password">Password</label>
+          <a class="link" href="#forgot">Forgot password?</a>
+        </div>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      <div class="muted">New here? <a class="link" href="#signup">Sign up</a></div>
+    </form>
+  </main>
+  <footer class="site-footer">Plainpost · Text only, written by people.</footer>
+</div>
+
+<!-- ================= Other states: only what differs ================= -->
+<section class="states" aria-labelledby="states-h">
+  <h2 id="states-h">Other states</h2>
+  <div class="state-list">
+
+    <figure class="state">
+      <figcaption>State: wrong email or password (shown above the form)</figcaption>
+      <div class="frame frame-w">
+        <div class="alert" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p>Email or password is wrong.</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: locked after 5 wrong passwords in 15 minutes</figcaption>
+      <div class="frame frame-w">
+        <div class="alert" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p>Too many wrong passwords. Try again in 15 minutes, or <a class="link" href="#forgot">reset your password</a>.</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="state">
+      <figcaption>State: suspended account (after the correct password)</figcaption>
+      <div class="frame frame-w">
+        <div class="alert" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+          <p>This account is suspended.</p>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="state" id="signup">
+      <figcaption>State: Sign up <code>/signup</code>, username taken</figcaption>
+      <div class="frame frame-w">
+        <h1 class="page-title">Sign up</h1>
+        <p class="page-lede">Write in Markdown, publish to a page anyone can read.</p>
+        <form class="form" action="dashboard.html">
+          <div class="field">
+            <label class="label" for="su-username">Username</label>
+            <input class="input" id="su-username" name="username" autocomplete="username" value="tomas-okafor" aria-invalid="true" aria-describedby="su-username-err su-username-hint">
+            <div class="field-error" id="su-username-err"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>This username is taken</div>
+            <div class="hint" id="su-username-hint">3–30 characters: lowercase letters, numbers, - and _</div>
+          </div>
+          <div class="field">
+            <label class="label" for="su-email">Email</label>
+            <input class="input" id="su-email" name="email" type="email" autocomplete="email" value="tomas.okafor@proton.me">
+          </div>
+          <div class="field">
+            <label class="label" for="su-password">Password</label>
+            <input class="input" id="su-password" name="password" type="password" autocomplete="new-password" aria-describedby="su-password-hint">
+            <div class="hint" id="su-password-hint">8 to 72 characters</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+          <div class="muted">Already have an account? <a class="link" href="login.html">Log in</a></div>
+        </form>
+      </div>
+    </figure>
+
+    <figure class="state" id="forgot">
+      <figcaption>State: Forgot password <code>/forgot-password</code>, after sending</figcaption>
+      <div class="frame frame-w">
+        <h1 class="page-title">Reset your password</h1>
+        <div class="notice" role="status">
+          <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+          <p>If an account uses that email, we've sent a reset link. It works once and expires in 1 hour.</p>
+        </div>
+        <p><a class="link" href="login.html">Back to log in</a></p>
+      </div>
+    </figure>
+
+  </div>
+</section>
+</body>
+</html>
