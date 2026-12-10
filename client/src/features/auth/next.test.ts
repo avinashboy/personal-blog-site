@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { loginPath, safeNext } from './next.ts';
+
+describe('safeNext', () => {
+  it.each([
+    ['https://evil.example', '/dashboard'],
+    ['//evil.example', '/dashboard'],
+    ['/\\evil.example', '/dashboard'],
+    ['javascript:alert(1)', '/dashboard'],
+    [null, '/dashboard'],
+    ['', '/dashboard'],
+    ['/write/new', '/write/new'],
+    ['/@sara/my-post?x=1', '/@sara/my-post?x=1'],
+  ])('%s goes to %s', (next, expected) => {
+    expect(safeNext(next)).toBe(expected);
+  });
+});
+
+describe('loginPath', () => {
+  it('keeps slashes readable and escapes the rest', () => {
+    expect(loginPath('/dashboard')).toBe('/login?next=/dashboard');
+    expect(loginPath('/write/new?a=1&b=2')).toBe('/login?next=/write/new%3Fa%3D1%26b%3D2');
+  });
+});

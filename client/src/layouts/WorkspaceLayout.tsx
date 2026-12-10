@@ -7,7 +7,7 @@ interface Props {
   title: string;
   username: string;
   onLogOut: () => void;
-  /** Rail content (tabs and post list). Without it the frame is solo: no rail, wordmark in the toolbar (My posts). */
+  /** Rail content (tabs and post list). Without it the frame is solo: no rail; wordmark, Settings and Log out in the toolbar (My posts). */
   rail?: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
@@ -37,7 +37,13 @@ export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, chil
           <div className="toolbar">
             {!rail && <Link className="wordmark" to="/">Plainpost</Link>}
             <h1 className="toolbar-title">{title}</h1>
-            {toolbar}
+            {rail ? toolbar : (
+              <div className="toolbar-actions">
+                <ButtonLink variant="plain" to="/settings">Settings</ButtonLink>
+                <Button variant="plain" onClick={onLogOut}>Log out</Button>
+                {toolbar}
+              </div>
+            )}
           </div>
           <div className="main-body">{children}</div>
         </main>

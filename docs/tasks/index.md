@@ -15,7 +15,7 @@ Milestones:
 | T03 | Install the secret scanner | M0 | you | none | done |  |
 | T23 | Keep secrets out of error logs | M1 | fix | T00 | done | from security review after M0 |
 | T04 | Visitors can sign up | M1 | build | T00, T23 | done |  |
-| T05 | Writers can log in and log out | M1 | build | T04 | todo |  |
+| T05 | Writers can log in and log out | M1 | build | T04 | done |  |
 | T06 | Review milestone 1 | M1 | review | T04, T05 | todo |  |
 | T07 | Writers can write and save drafts | M2 | build | T05 | todo |  |
 | T08 | The editor shows a safe live preview | M2 | build | T07 | todo |  |

@@ -34,6 +34,14 @@ export async function createUser(data: { username: string; email: string; passwo
   return user.toObject<UserDoc>();
 }
 
+// shortcut: read-then-write, so parallel guesses can each count as one miss; switch to an atomic update if that matters.
+export async function setLoginCounters(
+  id: mongoose.Types.ObjectId,
+  counters: { failedLogins: number; failedLoginsSince: Date | null; lockUntil: Date | null },
+): Promise<void> {
+  await User.updateOne({ _id: id }, { $set: counters });
+}
+
 /** True when a MongoDB unique-index error was caused by the given field. */
 export function isDuplicateKey(err: unknown, field: string): boolean {
   const e = err as { code?: number; keyPattern?: Record<string, unknown> } | null;

@@ -36,6 +36,12 @@ export const password = text(MESSAGES.passwordLength).min(8, MESSAGES.passwordLe
 // Unknown keys (role, suspended, ...) are dropped, so a request can't set them.
 export const signUpSchema = z.object({ username, email, password });
 
+// Login only checks shape and size: the rules above apply when the password is made.
+export const logInSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254),
+  password: z.string().max(200),
+});
+
 export type FieldErrors = Partial<Record<string, string>>;
 
 /** The first problem for each field, keyed by field name. */

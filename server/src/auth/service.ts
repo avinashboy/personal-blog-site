@@ -1,7 +1,10 @@
-// Account rules: sign up. Knows nothing about HTTP, so it can be tested on its own.
-import { signUpSchema, fieldErrors, MESSAGES, type FieldErrors } from './validation.ts';
-import { hashPassword } from './passwords.ts';
-import { createUser, emailExists, isDuplicateKey, toPublicUser, usernameExists, type PublicUser } from '../users/repository.ts';
+// Account rules: sign up and log in. Knows nothing about HTTP, so it can be tested on its own.
+import { signUpSchema, logInSchema, fieldErrors, MESSAGES, type FieldErrors } from './validation.ts';
+import { checkAgainstNothing, checkPassword, hashPassword } from './passwords.ts';
+import { afterFailedLogin, CLEARED, isLocked } from './lockout.ts';
+import {
+  createUser, emailExists, findUserByEmail, isDuplicateKey, setLoginCounters, toPublicUser, usernameExists, type PublicUser,
+} from '../users/repository.ts';
 
 export type SignUpResult =
   | { ok: true; user: PublicUser }
@@ -33,4 +36,24 @@ function takenFields(username: boolean, email: boolean): FieldErrors | null {
     ...(username && { username: MESSAGES.usernameTaken }),
     ...(email && { email: MESSAGES.emailTaken }),
   };
+}
+
+export type LogInResult = { ok: true; user: PublicUser } | { ok: false; reason: 'wrong' | 'locked' | 'suspended' };
+
+export async function logIn(input: unknown, now = new Date()): Promise<LogInResult> {
+  const parsed = logInSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: 'wrong' };
+  const user = await findUserByEmail(parsed.data.email);
+  if (!user) {
+    await checkAgainstNothing(parsed.data.password);
+    return { ok: false, reason: 'wrong' };
+  }
+  if (isLocked(user, now)) return { ok: false, reason: 'locked' };
+  if (!(await checkPassword(parsed.data.password, user.passwordHash))) {
+    await setLoginCounters(user._id, afterFailedLogin(user, now));
+    return { ok: false, reason: 'wrong' };
+  }
+  if (user.suspended) return { ok: false, reason: 'suspended' };
+  if (user.failedLogins > 0 || user.lockUntil) await setLoginCounters(user._id, CLEARED);
+  return { ok: true, user: toPublicUser(user) };
 }

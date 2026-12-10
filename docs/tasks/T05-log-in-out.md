@@ -9,13 +9,13 @@ Milestone: M1 · Type: build · Depends on: T04
 Brute force, Open redirect
 
 ## Done when
-- [ ] Correct details log in; the header shows My posts instead of Log in / Sign up.
-- [ ] Wrong email and wrong password give the same message and the same status code.
-- [ ] (Brute force) Repeated wrong passwords for one account, or from one source, are slowed down or locked out: the 6th attempt within 15 minutes is refused even with the right password, and works again after 15 minutes (tested with a fake clock).
-- [ ] A suspended account with the right password gets "This account is suspended." and no session.
-- [ ] (Open redirect) A redirect target outside the app's own addresses is ignored: `?next=https://evil.example` and `?next=//evil.example` both land on My posts; `?next=/write/new` is followed.
-- [ ] Log out ends the session on the server; the old cookie no longer works.
-- [ ] A visitor who opens `/dashboard` is sent to `/login?next=/dashboard`.
+- [x] Correct details log in; the header shows My posts instead of Log in / Sign up.
+- [x] Wrong email and wrong password give the same message and the same status code.
+- [x] (Brute force) Repeated wrong passwords for one account, or from one source, are slowed down or locked out: the 6th attempt within 15 minutes is refused even with the right password, and works again after 15 minutes (tested with a fake clock).
+- [x] A suspended account with the right password gets "This account is suspended." and no session.
+- [x] (Open redirect) A redirect target outside the app's own addresses is ignored: `?next=https://evil.example` and `?next=//evil.example` both land on My posts; `?next=/write/new` is followed.
+- [x] Log out ends the session on the server; the old cookie no longer works.
+- [x] A visitor who opens `/dashboard` is sent to `/login?next=/dashboard`.
 
 ## How to test
 - Code tests: login success and failure, lock after 5 misses and release after 15 minutes, suspended refusal, `next` handling, logout invalidates the session.

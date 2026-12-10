@@ -19,7 +19,7 @@ type Options = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: un
 let csrfToken: string | null = null;
 let sessionRequest: Promise<unknown> | null = null;
 
-/** For tests: forget the token. */
+/** Forget the token, e.g. after logging out. */
 export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
@@ -52,7 +52,7 @@ async function send<T>(path: string, options: Options): Promise<T> {
   } catch {
     throw new ApiError(0, NETWORK_ERROR);
   }
-  const data = await res.json().catch(() => ({}));
+  const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
   // Session responses carry the current CSRF token.
   if (typeof data.csrfToken === 'string') csrfToken = data.csrfToken;
   if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : GENERIC_ERROR, data.fields ?? {});

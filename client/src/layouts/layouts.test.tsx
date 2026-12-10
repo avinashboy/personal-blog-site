@@ -65,5 +65,6 @@ describe('WorkspaceLayout', () => {
     expect(html).toContain('class="app app-solo"');
     expect(html).not.toContain('class="rail"');
     expect(html).toMatch(/class="toolbar"><a class="wordmark"/);
+    expect(html).toMatch(/class="toolbar-actions">.*Settings<\/a>.*Log out<\/button>/);
   });
 });
