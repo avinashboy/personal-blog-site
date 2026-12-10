@@ -61,15 +61,15 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - Enter username, email, password.
 - Username: 3–30 characters, lowercase letters, numbers, `-` and `_`; unique. A fixed list of names is reserved: `admin`, `administrator`, `api`, `staff`, `support`, `help`, `root`, `system`, `login`, `logout`, `signup`, `dashboard`, `write`, `settings`, `forgot-password`, `reset-password`.
 - Email: valid format, unique, stored lowercase. If it is taken: "This email already has an account. Log in or reset your password." (Without email verification this can't be hidden.)
-- Password: 8–72 characters (bcrypt ignores anything past 72 bytes).
-- Each field shows its own error. On success, logged in and sent to My posts.
+- Password: 8–72 characters and at most 72 bytes (bcrypt ignores anything past 72 bytes). Over 72 bytes but within 72 characters: "That password is too long. Use fewer or simpler characters."
+- Each field shows its own error: "Use 3 to 30 characters.", "Use only lowercase letters, numbers, - and _.", "This username is reserved. Choose another one.", "Enter an email address like name@example.com.", "Use 8 to 72 characters.". On success, logged in and sent to My posts.
 
 ### Log in `/login`
 - Email + password. Clear error on wrong details (doesn't say which one was wrong).
-- After 5 wrong passwords for one email within 15 minutes, that email can't log in for 15 minutes; the screen says so. A password reset still works and clears the lock.
+- After 5 wrong passwords for one email within 15 minutes, that email can't log in for 15 minutes; the screen says so. A password reset still works and clears the lock. The 5th wrong password still says the details are wrong; the lock message shows from the 6th try. A wrong email never counts towards any lock.
 - A suspended account, after the correct password: "This account is suspended."
 - "Forgot password?" link.
-- After login, return to the page they came from (only paths on this site; anything else goes to My posts).
+- After login, return to the page they came from (only paths on this site; anything else, or anything that cannot be read, goes to My posts; an odd but on-site path such as `/[` just shows not found).
 - A login lasts 30 days from the last visit, then they log in again.
 
 ### Forgot / reset password `/forgot-password`, `/reset-password`
@@ -227,6 +227,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Log out does a full page load to / so nothing the app held stays in memory (left to Claude, during the build)
 - Logged-in API routes use one shared guard, auth/requireUser.ts: 401 for visitors and suspended sessions (left to Claude, during the build)
 - The API waits for the session store's database index before it starts, so a broken database fails loudly at startup (left to Claude, during the build)
+- Session cookie is always Secure: the live host must sit behind HTTPS that sets X-Forwarded-Proto, or logins will not stick (left to Claude, during the build)
+- Guessing is limited per account only (5 misses / 15 min); a per-address limit comes with rate limiting before going live (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
