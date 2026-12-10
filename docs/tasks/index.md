@@ -24,7 +24,7 @@ Milestones:
 | T11 | Visitors browse the home page and writer pages | M2 | build | T10 | todo |  |
 | T12 | Review milestone 2 | M2 | review | T07, T08, T09, T10, T11 | todo |  |
 | T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | todo |  |
-| T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | todo | waits on T02 |
+| T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | todo |  |
 | T15 | Writers can change their password and delete their account | M3 | build | T13 | todo |  |
 | T16 | Review milestone 3 | M3 | review | T13, T14, T15 | todo |  |
 | T17 | Staff can find and suspend accounts | M4 | build | T11 | todo |  |
