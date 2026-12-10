@@ -13,7 +13,8 @@ Milestones:
 | T01 | Create the MongoDB Atlas database | M0 | you | none | done |  |
 | T02 | Create the Resend email account | M0 | you | none | done |  |
 | T03 | Install the secret scanner | M0 | you | none | done |  |
-| T04 | Visitors can sign up | M1 | build | T00 | todo |  |
+| T23 | Keep secrets out of error logs | M1 | fix | T00 | todo | from security review after M0 |
+| T04 | Visitors can sign up | M1 | build | T00, T23 | todo |  |
 | T05 | Writers can log in and log out | M1 | build | T04 | todo |  |
 | T06 | Review milestone 1 | M1 | review | T04, T05 | todo |  |
 | T07 | Writers can write and save drafts | M2 | build | T05 | todo |  |
