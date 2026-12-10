@@ -215,6 +215,12 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Secret scan with gitleaks, installed once on the computer; accessibility scan with axe inside Playwright (left to Claude, while writing the tasks)
 - Excerpt stored on save; Home and writer pages page by number; Home skips suspended writers in one query, not one per post (left to Claude, while writing the tasks)
 - Email calls give up after 10 seconds; a 5xx from Resend is retried up to 3 times with growing waits, a 4xx is not (left to Claude, while writing the tasks)
+- TypeScript pinned to ~6.0 until the lint tool supports 7 (left to Claude, during the build)
+- Vite proxies /api in development so the app calls relative /api paths; CORS still allows only CLIENT_ORIGIN (left to Claude, during the build)
+- Tailwind v4 without its own reset; design.css base rules apply, tokens are CSS variables with a dark-mode media query (left to Claude, during the build)
+- Fonts self-hosted from @fontsource, no request to Google Fonts (left to Claude, during the build)
+- Secret scan covers git history plus staged and unstaged changes to tracked files; ignored files like .env are never read (left to Claude, during the build)
+- Home's empty-state heading is an h2 to keep heading order (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
