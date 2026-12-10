@@ -6,9 +6,11 @@ import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { FieldError } from '../../components/FormField.tsx';
 import { NotFound } from '../../components/NotFound.tsx';
+import { Prose } from '../../components/Prose.tsx';
+import { Segmented } from '../../components/Segmented.tsx';
 import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
 import { ApiError, type FieldErrors } from '../../lib/api.ts';
-import { timeAgo } from '../../lib/dates.ts';
+import { shortDate, timeAgo } from '../../lib/dates.ts';
 import { useNow } from '../../lib/useNow.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { useLogOut } from '../auth/useLogOut.ts';
@@ -19,6 +21,8 @@ import { afterSave, freshDoc, inputOf, isDirty, openedDoc, withSlug, withTitle, 
 import { useLeaveGuard } from './useLeaveGuard.ts';
 
 const MARKDOWN_MAX = 100_000;
+const VIEWS = [{ value: 'write', label: 'Write' }, { value: 'preview', label: 'Preview' }] as const;
+type View = (typeof VIEWS)[number]['value'];
 type Save = { state: 'idle' | 'saving' } | { state: 'failed'; reason: string };
 
 const postsIcon = (
@@ -36,6 +40,7 @@ export function EditorPage() {
   const [save, setSave] = useState<Save>({ state: 'idle' });
   const [fields, setFields] = useState<FieldErrors>({});
   const [railOpen, setRailOpen] = useState(false);
+  const [view, setView] = useState<View>('write');
 
   // Another post (or New post) was opened: start over for it. After our own first save the address moves to
   // the new post's id, which only needs noting (the address can lag behind the save by a render).
@@ -44,6 +49,7 @@ export function EditorPage() {
     setSave({ state: 'idle' });
     setFields({});
     setRailOpen(false);
+    setView('write');
   } else if (id !== doc.forId) {
     setDoc((d) => ({ ...d, forId: id }));
   }
@@ -87,11 +93,13 @@ export function EditorPage() {
 
   const rail = <PostRail posts={myPosts} currentId={doc.saved?.id} onRetry={myPosts.reload} />;
   const frame = (main: ReactNode) => (
-    <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain>
+    <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain
+      className={['app-editor', view === 'preview' && 'is-preview'].filter(Boolean).join(' ')}>
       <main className="pane-editor">
         <div className="toolbar">
           <Button className="btn-posts" aria-expanded={railOpen} onClick={() => setRailOpen((o) => !o)}>{postsIcon}Posts</Button>
           {doc.load === 'ready' && <p className="status-line">{statusLine(doc, save, dirty, now)}</p>}
+          {doc.load === 'ready' && <Segmented label="View" options={VIEWS} value={view} onChange={setView} className="view-toggle" />}
           {doc.load === 'ready' && (
             <div className="toolbar-actions">
               <Button variant="plain" onClick={onSave} disabled={save.state === 'saving'}>Save draft</Button>
@@ -101,6 +109,12 @@ export function EditorPage() {
         {logOutError && <Alert>{logOutError}</Alert>}
         {main}
       </main>
+      {doc.load === 'ready' && (
+        <section className="preview" aria-labelledby="preview-h">
+          <h2 className="preview-label" id="preview-h">Preview</h2>
+          <Prose title={doc.title} titleLevel={2} byline={byline(user?.username ?? '', doc)} markdown={doc.markdown} />
+        </section>
+      )}
     </WorkspaceLayout>
   );
 
@@ -167,6 +181,11 @@ export function EditorPage() {
       </div>
     </>,
   );
+}
+
+function byline(username: string, doc: EditorDoc) {
+  const published = doc.saved?.status === 'published' && doc.saved.firstPublishedAt;
+  return `${username} · ${published ? shortDate(published) : 'Draft, not published yet'}`;
 }
 
 function statusLine(doc: EditorDoc, save: Save, dirty: boolean, now: number) {

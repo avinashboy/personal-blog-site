@@ -14,6 +14,8 @@ interface Props {
   railOpen?: boolean;
   /** Children are the whole main pane, toolbar included (the editor). */
   ownMain?: boolean;
+  /** Extra classes on the frame, such as the editor's three columns (app-editor). */
+  className?: string;
   children: ReactNode;
 }
 
@@ -21,10 +23,10 @@ const plusIcon = (
   <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
 );
 
-export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, railOpen, ownMain, children }: Props) {
+export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, railOpen, ownMain, className, children }: Props) {
   return (
     <div className="workspace">
-      <div className={[rail ? 'app' : 'app app-solo', railOpen && 'is-rail-open'].filter(Boolean).join(' ')}>
+      <div className={[rail ? 'app' : 'app app-solo', railOpen && 'is-rail-open', className].filter(Boolean).join(' ')}>
         {rail && (
           <nav className="rail" aria-label="Your posts">
             <Link className="wordmark" to="/">Plainpost</Link>

@@ -1,24 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { noSideScroll, seriousA11yProblems, signUp as signUpAs } from './helpers.ts';
 
-let counter = 0;
-
-async function signUp(page: Page, width: number) {
-  const name = `e${width}-${Date.now().toString(36)}-${counter++}`;
-  await page.goto('/signup');
-  await page.getByLabel('Username').fill(name);
-  await page.getByLabel('Email').fill(`${name}@example.com`);
-  await page.getByLabel('Password').fill('correct horse battery');
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'My posts' })).toBeVisible();
-}
-
-const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-
-async function seriousA11yProblems(page: Page) {
-  const axe = await new AxeBuilder({ page }).analyze();
-  return axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
-}
+const signUp = (page: Page, width: number) => signUpAs(page, `e${width}`);
 
 for (const width of [375, 1440]) {
   test.describe(`Editor at ${width}px`, () => {

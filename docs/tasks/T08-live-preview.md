@@ -9,11 +9,11 @@ Beside the Markdown, the preview shows the post exactly as readers will see it, 
 Safe user HTML
 
 ## Done when
-- [ ] Headings, lists, quotes, code blocks, tables and links render in the preview with the reading styles.
-- [ ] `![cat](https://example.com/cat.jpg)` renders as a link "cat", and no `<img>` is in the output.
-- [ ] (Safe user HTML) User HTML is cleaned to an allowlist of tags before it is shown. Scripts and event handlers are stripped: `<script>`, `<img onerror>`, `javascript:` links and `<iframe>` never reach the page.
-- [ ] Every link in rendered output has `rel="nofollow ugc noopener"`.
-- [ ] On phones, Write / Preview switches views and the toggle shows which is selected.
+- [x] Headings, lists, quotes, code blocks, tables and links render in the preview with the reading styles.
+- [x] `![cat](https://example.com/cat.jpg)` renders as a link "cat", and no `<img>` is in the output.
+- [x] (Safe user HTML) User HTML is cleaned to an allowlist of tags before it is shown. Scripts and event handlers are stripped: `<script>`, `<img onerror>`, `javascript:` links and `<iframe>` never reach the page.
+- [x] Every link in rendered output has `rel="nofollow ugc noopener"`.
+- [x] On phones, Write / Preview switches views and the toggle shows which is selected.
 
 ## How to test
 - Code tests: the renderer on a fixture covering every Markdown feature and a list of XSS payloads.
