@@ -20,6 +20,16 @@ describe('safeNext', () => {
   ])('%s goes to %s', (next, expected) => {
     expect(safeNext(next)).toBe(expected);
   });
+
+  // T28: values that make new URL throw must fall back instead of crashing the login page.
+  it.each(['//[', '//[::1', '//a b', '//%', '//a:99999'])('%s falls back without throwing', (next) => {
+    expect(() => safeNext(next)).not.toThrow();
+    expect(safeNext(next)).toBe('/dashboard');
+  });
+
+  it('/[ parses as a path on this site, so it is kept and does not throw', () => {
+    expect(safeNext('/[')).toBe('/[');
+  });
 });
 
 describe('loginPath', () => {

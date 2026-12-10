@@ -8,7 +8,11 @@ const CHECK_ORIGIN = 'https://plainpost.invalid';
 
 export function safeNext(next: string | null | undefined): string {
   if (!next || !next.startsWith('/') || UNSAFE_CHARS.test(next)) return AFTER_LOGIN;
-  return new URL(next, CHECK_ORIGIN).origin === CHECK_ORIGIN ? next : AFTER_LOGIN;
+  try {
+    return new URL(next, CHECK_ORIGIN).origin === CHECK_ORIGIN ? next : AFTER_LOGIN;
+  } catch {
+    return AFTER_LOGIN; // unparseable, e.g. "//["
+  }
 }
 
 /** The login link for a page that needs a logged-in writer, e.g. /login?next=/dashboard. */

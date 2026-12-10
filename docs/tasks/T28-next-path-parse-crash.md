@@ -10,9 +10,9 @@ An automated security scan of the T27 commit flagged `safeNext` in client/src/fe
 - Every case from T27 keeps its result.
 
 ## Done when
-- [ ] A test feeds `safeNext` `//[` and `/[` (and any other value that makes `new URL` throw), and each returns the normal after-login page without throwing. The test fails without the fix.
-- [ ] The T27 tests still pass.
-- [ ] `npm run check` passes.
+- [x] A test feeds `safeNext` `//[` and `/[` (and any other value that makes `new URL` throw), and each returns the normal after-login page without throwing. The test fails without the fix.
+- [x] The T27 tests still pass.
+- [x] `npm run check` passes.
 
 ## Blocks
 Open redirect, Error handling, Regression tests
