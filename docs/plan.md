@@ -221,6 +221,11 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Fonts self-hosted from @fontsource, no request to Google Fonts (left to Claude, during the build)
 - Secret scan covers git history plus staged and unstaged changes to tracked files; ignored files like .env are never read (left to Claude, during the build)
 - Home's empty-state heading is an h2 to keep heading order (left to Claude, during the build)
+- Passwords hashed with bcryptjs (pure JS, cost 12) instead of native bcrypt, since npm blocks install scripts; same hash format (left to Claude, during the build)
+- Session cookie SameSite=Lax so links from other sites arrive logged in; changes still need the CSRF header token (left to Claude, during the build)
+- Visitors get a session holding only the CSRF token on first load; the session id is regenerated at sign-up (left to Claude, during the build)
+- Log out does a full page load to / so nothing the app held stays in memory (left to Claude, during the build)
+- Logged-in API routes use one shared guard, auth/requireUser.ts: 401 for visitors and suspended sessions (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
