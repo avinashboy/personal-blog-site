@@ -4,12 +4,16 @@ import { Link } from 'react-router';
 import { Button, ButtonLink } from '../components/Button.tsx';
 
 interface Props {
-  title: string;
+  title?: string;
   username: string;
   onLogOut: () => void;
   /** Rail content (tabs and post list). Without it the frame is solo: no rail; wordmark, Settings and Log out in the toolbar (My posts). */
   rail?: ReactNode;
   toolbar?: ReactNode;
+  /** Phones only: the rail is shown (the "Posts" button). */
+  railOpen?: boolean;
+  /** Children are the whole main pane, toolbar included (the editor). */
+  ownMain?: boolean;
   children: ReactNode;
 }
 
@@ -17,10 +21,10 @@ const plusIcon = (
   <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
 );
 
-export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, children }: Props) {
+export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, railOpen, ownMain, children }: Props) {
   return (
     <div className="workspace">
-      <div className={rail ? 'app' : 'app app-solo'}>
+      <div className={[rail ? 'app' : 'app app-solo', railOpen && 'is-rail-open'].filter(Boolean).join(' ')}>
         {rail && (
           <nav className="rail" aria-label="Your posts">
             <Link className="wordmark" to="/">Plainpost</Link>
@@ -33,7 +37,7 @@ export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, chil
             </div>
           </nav>
         )}
-        <main className="main">
+        {ownMain ? children : <main className="main">
           <div className="toolbar">
             {!rail && <Link className="wordmark" to="/">Plainpost</Link>}
             <h1 className="toolbar-title">{title}</h1>
@@ -46,7 +50,7 @@ export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, chil
             )}
           </div>
           <div className="main-body">{children}</div>
-        </main>
+        </main>}
       </div>
     </div>
   );

@@ -9,14 +9,14 @@ Milestone: M2 · Type: build · Depends on: T05
 Guessable IDs, Store times in UTC
 
 ## Done when
-- [ ] Saving a new draft creates it and moves the address to `/write/:id`; saving again updates it and shows "Saved just now".
-- [ ] An over-long title (201) or text (100,001) is refused with a clear message and nothing is saved; the counter shows the length.
-- [ ] Slugs: made from the title, editable, invalid characters refused; a duplicate gets `-2`; a slug used by one of the writer's trashed posts is also taken; another writer may use the same slug.
-- [ ] A failed save keeps the text in the editor and shows the retry message.
-- [ ] Sara opening, saving or reading Tom's draft by id gets Not found (404), through the API too.
-- [ ] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
-- [ ] (Store times in UTC) Times are stored in UTC and shown in the user's time zone. A test saves a time in one time zone and reads it in another, and both show the same moment.
-- [ ] The rail lists the writer's posts newest first with status glyph + word; on phones the rail hides behind a "Posts" button.
+- [x] Saving a new draft creates it and moves the address to `/write/:id`; saving again updates it and shows "Saved just now".
+- [x] An over-long title (201) or text (100,001) is refused with a clear message and nothing is saved; the counter shows the length.
+- [x] Slugs: made from the title, editable, invalid characters refused; a duplicate gets `-2`; a slug used by one of the writer's trashed posts is also taken; another writer may use the same slug.
+- [x] A failed save keeps the text in the editor and shows the retry message.
+- [x] Sara opening, saving or reading Tom's draft by id gets Not found (404), through the API too.
+- [x] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
+- [x] (Store times in UTC) Times are stored in UTC and shown in the user's time zone. A test saves a time in one time zone and reads it in another, and both show the same moment.
+- [x] The rail lists the writer's posts newest first with status glyph + word; on phones the rail hides behind a "Posts" button.
 
 ## How to test
 - Code tests: create and update, limits, slug generation and uniqueness (including trash and per writer), owner-only access, excerpt stored, UTC.

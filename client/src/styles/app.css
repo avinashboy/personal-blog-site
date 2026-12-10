@@ -327,3 +327,12 @@ a { color: inherit; }
   .tab { min-height: var(--touch); display: inline-flex; align-items: center; }
 }
 }
+.post-row[aria-current="page"] .post-meta { color: var(--ink-2); } /* --ink-3 is too faint on --selected */
+.rail-msg { padding: var(--s-2); color: var(--ink-2); }
+.rail-msg p { margin: 0 0 var(--s-2); }
+.editor-body > .field-error { margin-top: var(--s-1); }
+.slug-line .field-error { flex-basis: 100%; margin-top: var(--s-1); }
+@container (max-width: 767px) {
+  .is-rail-open .rail { display: flex; position: static; height: auto; border-right: 0; border-bottom: var(--border) solid var(--line); }
+  .is-rail-open .post-list { max-height: 50vh; }
+}

@@ -6,6 +6,7 @@ import { SignupPage } from './features/auth/SignupPage.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { RequireAuth } from './features/auth/RequireAuth.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { EditorPage } from './features/editor/EditorPage.tsx';
 import { useAuth } from './features/auth/AuthContext.tsx';
 
 export function App() {
@@ -18,6 +19,8 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
       </Route>
       <Route path="dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+      {/* One route for /write/new and /write/:id, so the editor stays put when the first save moves the address. */}
+      <Route path="write/:id" element={<RequireAuth><EditorPage /></RequireAuth>} />
     </Routes>
   );
 }

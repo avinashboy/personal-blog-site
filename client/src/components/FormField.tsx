@@ -18,8 +18,13 @@ export function FormField({ id, label, hint, error, labelAside, ...input }: Prop
     <div className="field">
       {labelAside ? <div className="label-row">{labelEl}{labelAside}</div> : labelEl}
       <input className="input" id={id} name={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...input} />
-      {error && <div className="field-error" id={`${id}-err`}><AlertIcon />{error}</div>}
+      {error && <FieldError id={`${id}-err`}>{error}</FieldError>}
       {hint && <div className="hint" id={`${id}-hint`}>{hint}</div>}
     </div>
   );
+}
+
+/** A field's own error, under the field, with an icon. */
+export function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return <div className="field-error" id={id}><AlertIcon />{children}</div>;
 }

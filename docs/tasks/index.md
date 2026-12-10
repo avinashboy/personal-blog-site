@@ -22,7 +22,7 @@ Milestones:
 | T26 | Show an error, not a logged-out screen, when the session check fails | M1 | fix | T05 | done | from M1 review; low |
 | T27 | Make the after-login return path refuse every way out of the site | M1 | fix | T05 | done | from security scan after M1; medium |
 | T28 | Keep the after-login return check from crashing on a malformed path | M1 | fix | T27 | done | from security scan of T27; low |
-| T07 | Writers can write and save drafts | M2 | build | T05 | todo |  |
+| T07 | Writers can write and save drafts | M2 | build | T05 | done |  |
 | T08 | The editor shows a safe live preview | M2 | build | T07 | todo |  |
 | T09 | Writers manage posts and publish them | M2 | build | T08 | todo |  |
 | T10 | Anyone can read a published post | M2 | build | T08 | todo |  |

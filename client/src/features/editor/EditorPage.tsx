@@ -1,0 +1,180 @@
+// Editor /write/new and /write/:id: title, slug and Markdown text, saved as a draft; the rail lists the writer's posts.
+import { useEffect, useState, type ReactNode } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { WorkspaceLayout } from '../../layouts/WorkspaceLayout.tsx';
+import { Alert } from '../../components/Alert.tsx';
+import { Button } from '../../components/Button.tsx';
+import { FieldError } from '../../components/FormField.tsx';
+import { NotFound } from '../../components/NotFound.tsx';
+import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
+import { ApiError, type FieldErrors } from '../../lib/api.ts';
+import { timeAgo } from '../../lib/dates.ts';
+import { useNow } from '../../lib/useNow.ts';
+import { useAuth } from '../auth/AuthContext.tsx';
+import { useLogOut } from '../auth/useLogOut.ts';
+import { PostRail } from '../posts/PostRail.tsx';
+import { createPost, getPost, updatePost } from '../posts/postsApi.ts';
+import { useMyPosts } from '../posts/useMyPosts.ts';
+import { afterSave, freshDoc, inputOf, isDirty, openedDoc, withSlug, withTitle, type EditorDoc } from './editorDoc.ts';
+import { useLeaveGuard } from './useLeaveGuard.ts';
+
+const MARKDOWN_MAX = 100_000;
+type Save = { state: 'idle' | 'saving' } | { state: 'failed'; reason: string };
+
+const postsIcon = (
+  <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+);
+
+export function EditorPage() {
+  const id = useParams().id ?? 'new';
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { onLogOut, error: logOutError } = useLogOut();
+  const myPosts = useMyPosts();
+  const now = useNow();
+  const [doc, setDoc] = useState<EditorDoc>(() => freshDoc(id));
+  const [save, setSave] = useState<Save>({ state: 'idle' });
+  const [fields, setFields] = useState<FieldErrors>({});
+  const [railOpen, setRailOpen] = useState(false);
+
+  // Another post (or New post) was opened: start over for it. After our own first save the address moves to
+  // the new post's id, which only needs noting (the address can lag behind the save by a render).
+  if (id !== doc.forId && id !== doc.saved?.id) {
+    setDoc(freshDoc(id));
+    setSave({ state: 'idle' });
+    setFields({});
+    setRailOpen(false);
+  } else if (id !== doc.forId) {
+    setDoc((d) => ({ ...d, forId: id }));
+  }
+
+  useEffect(() => {
+    if (doc.load !== 'loading' || doc.forId !== id) return;
+    let live = true;
+    getPost(id)
+      .then((post) => live && setDoc(openedDoc(id, post)))
+      .catch((err) => live && setDoc((d) => ({ ...d, load: err instanceof ApiError && err.status === 404 ? 'not-found' : 'error' })));
+    return () => {
+      live = false;
+    };
+  }, [id, doc.load, doc.forId]);
+
+  const dirty = doc.load === 'ready' && isDirty(doc);
+  useLeaveGuard(dirty);
+
+  async function onSave() {
+    const sent = inputOf(doc);
+    setSave({ state: 'saving' });
+    try {
+      const post = doc.saved ? await updatePost(doc.saved.id, sent) : await createPost(sent);
+      setDoc((d) => afterSave(d, sent, post));
+      setFields({});
+      setSave({ state: 'idle' });
+      myPosts.reload();
+      if (!doc.saved) navigate(`/write/${post.id}`, { replace: true, state: { saved: true } });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 400 && Object.keys(err.fields).length > 0) {
+        setFields(err.fields);
+        setSave({ state: 'idle' });
+        return;
+      }
+      setSave({
+        state: 'failed',
+        reason: err instanceof ApiError && err.status === 401 ? 'Your login has expired. Log in again in another tab, then try again.' : 'Check your connection, then try again.',
+      });
+    }
+  }
+
+  const rail = <PostRail posts={myPosts} currentId={doc.saved?.id} onRetry={myPosts.reload} />;
+  const frame = (main: ReactNode) => (
+    <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain>
+      <main className="pane-editor">
+        <div className="toolbar">
+          <Button className="btn-posts" aria-expanded={railOpen} onClick={() => setRailOpen((o) => !o)}>{postsIcon}Posts</Button>
+          {doc.load === 'ready' && <p className="status-line">{statusLine(doc, save, dirty, now)}</p>}
+          {doc.load === 'ready' && (
+            <div className="toolbar-actions">
+              <Button variant="plain" onClick={onSave} disabled={save.state === 'saving'}>Save draft</Button>
+            </div>
+          )}
+        </div>
+        {logOutError && <Alert>{logOutError}</Alert>}
+        {main}
+      </main>
+    </WorkspaceLayout>
+  );
+
+  if (doc.load === 'loading') {
+    return frame(
+      <div className="editor-body" role="status" aria-label="Loading the post">
+        <h1 className="sr-only">Edit post</h1>
+        <span className="skeleton" />
+        <span className="skeleton" />
+        <span className="skeleton" />
+      </div>,
+    );
+  }
+  if (doc.load === 'not-found') return frame(<div className="editor-body"><NotFound backTo="/dashboard" backLabel="Go to My posts" /></div>);
+  if (doc.load === 'error') {
+    return frame(
+      <div className="editor-body">
+        <h1 className="sr-only">Edit post</h1>
+        <Alert action={<Button onClick={() => setDoc(freshDoc(id))}>Try again</Button>}>Couldn&apos;t load this post. Check your connection and try again.</Alert>
+      </div>,
+    );
+  }
+
+  const describe = (field: string, extra?: string) => [fields[field] && `${field}-err`, extra].filter(Boolean).join(' ') || undefined;
+  return frame(
+    <>
+      {save.state === 'failed' && (
+        <Alert action={<Button onClick={onSave}>Retry save</Button>}>
+          <span className="msg-title">Couldn&apos;t save. Your text is still here.</span>
+          <br />
+          {save.reason}
+        </Alert>
+      )}
+      <div className="editor-body">
+        <h1 className="sr-only">{doc.saved ? 'Edit post' : 'New post'}</h1>
+        <label className="sr-only" htmlFor="title">Title</label>
+        <textarea
+          className="field-title" id="title" rows={1} placeholder="Untitled" value={doc.title}
+          aria-invalid={fields.title ? true : undefined} aria-describedby={describe('title')}
+          onChange={(e) => setDoc((d) => withTitle(d, e.target.value.replace(/\n/g, ' ')))}
+        />
+        {fields.title && <FieldError id="title-err">{fields.title}</FieldError>}
+        <div className="slug-line">
+          <label className="sr-only" htmlFor="slug">Link to the post</label>
+          <span aria-hidden="true">{`${window.location.host}/@${user?.username ?? ''}/`}</span>
+          <input
+            className="field-slug" id="slug" value={doc.slug} placeholder="made-from-the-title" spellCheck={false} autoCapitalize="off"
+            aria-invalid={fields.slug ? true : undefined} aria-describedby={describe('slug')}
+            onChange={(e) => setDoc((d) => withSlug(d, e.target.value))}
+          />
+          {fields.slug && <FieldError id="slug-err">{fields.slug}</FieldError>}
+        </div>
+        <label className="sr-only" htmlFor="md">Post text in Markdown</label>
+        <textarea
+          className="field-md" id="md" value={doc.markdown}
+          aria-invalid={fields.markdown ? true : undefined} aria-describedby={describe('markdown', 'count')}
+          onChange={(e) => setDoc((d) => ({ ...d, markdown: e.target.value }))}
+        />
+        {fields.markdown && <FieldError id="markdown-err">{fields.markdown}</FieldError>}
+        <div className="editor-foot">
+          <span>Markdown</span>
+          <span id="count" className="num">{doc.markdown.length.toLocaleString('en')} / {MARKDOWN_MAX.toLocaleString('en')} characters</span>
+        </div>
+      </div>
+    </>,
+  );
+}
+
+function statusLine(doc: EditorDoc, save: Save, dirty: boolean, now: number) {
+  const status = doc.saved ? postStatus(doc.saved) : 'draft';
+  let words: string;
+  if (save.state === 'saving') words = 'Saving…';
+  else if (save.state === 'failed' || !doc.saved) words = 'Not saved';
+  else if (dirty) words = 'Unsaved changes';
+  else words = `Saved ${timeAgo(doc.saved.updatedAt, now)}`;
+  return <><StatusMarker status={status} /> · {words}</>;
+}
