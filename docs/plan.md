@@ -226,6 +226,7 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Visitors get a session holding only the CSRF token on first load; the session id is regenerated at sign-up (left to Claude, during the build)
 - Log out does a full page load to / so nothing the app held stays in memory (left to Claude, during the build)
 - Logged-in API routes use one shared guard, auth/requireUser.ts: 401 for visitors and suspended sessions (left to Claude, during the build)
+- The API waits for the session store's database index before it starts, so a broken database fails loudly at startup (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
