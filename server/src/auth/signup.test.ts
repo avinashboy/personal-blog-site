@@ -54,6 +54,7 @@ describe('POST /api/auth/signup', () => {
     ['7-character password', { password: '1234567' }, 'password', MESSAGES.passwordLength],
     ['73-character password', { password: 'a'.repeat(73) }, 'password', MESSAGES.passwordLength],
     ['wrong type', { password: 12345678 }, 'password', MESSAGES.passwordLength],
+    ['40-character password over 72 bytes', { password: 'é'.repeat(36) + 'aaaa' }, 'password', MESSAGES.passwordBytes],
   ])('refuses a %s with its own message and saves nothing', async (_name, change, field, message) => {
     const { res } = await signUp({ ...valid, ...change });
     expect(res.status).toBe(400);

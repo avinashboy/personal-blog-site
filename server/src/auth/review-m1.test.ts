@@ -26,10 +26,10 @@ describe('review M1', () => {
     expect(res.status).toBe(429);
   });
 
-  // T25: the limit counts characters, bcrypt counts bytes, so the end of a long non-ASCII password is ignored.
-  it.fails('refuses a password that differs only after its first 72 bytes', async () => {
+  // T25: the limit counted characters, bcrypt counts bytes, so the end of a long non-ASCII password was ignored.
+  it('refuses a password that differs only after its first 72 bytes', async () => {
     const start = 'é'.repeat(36); // 36 characters, 72 bytes
-    await signUp({ username: 'sara', email: 'sara@example.com', password: `${start}aaaa` });
+    expect((await signUp({ username: 'sara', email: 'sara@example.com', password: `${start}aaaa` })).ok).toBe(false);
 
     const res = await logIn({ email: 'sara@example.com', password: `${start}zzzz` });
     expect(res.status).toBe(401);

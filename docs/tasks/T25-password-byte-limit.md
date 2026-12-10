@@ -10,9 +10,9 @@ The review of milestone 1 (T06) found that the password limit counts characters,
 - Plain ASCII passwords of 8 to 72 characters still work exactly as now.
 
 ## Done when
-- [ ] A sign-up with a password over 72 bytes is refused with a field error and saves nothing; a 72-character ASCII password is still accepted.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "refuses a password that differs only after its first 72 bytes" (server/src/auth/review-m1.test.ts) is removed, and the test passes.
+- [x] A sign-up with a password over 72 bytes is refused with a field error and saves nothing; a 72-character ASCII password is still accepted.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "refuses a password that differs only after its first 72 bytes" (server/src/auth/review-m1.test.ts) is removed, and the test passes.
 
 ## Blocks
 Hashing, Input validation, Regression tests

@@ -14,6 +14,7 @@ export const MESSAGES = {
   email: 'Enter an email address like name@example.com.',
   emailTaken: 'This email already has an account. Log in or reset your password.',
   passwordLength: 'Use 8 to 72 characters.',
+  passwordBytes: 'That password is too long. Use fewer or simpler characters.',
 } as const;
 
 const text = (message: string) => z.string({ error: message });
@@ -30,8 +31,12 @@ export const email = text(MESSAGES.email)
   .max(254, MESSAGES.email)
   .pipe(z.email({ error: MESSAGES.email }));
 
-// bcrypt ignores anything past 72 bytes, hence the upper limit.
-export const password = text(MESSAGES.passwordLength).min(8, MESSAGES.passwordLength).max(72, MESSAGES.passwordLength);
+// bcrypt ignores anything past 72 bytes, hence the upper limit; letters like é take 2 or more bytes each.
+export const MAX_PASSWORD_BYTES = 72;
+export const password = text(MESSAGES.passwordLength)
+  .min(8, MESSAGES.passwordLength)
+  .max(72, MESSAGES.passwordLength)
+  .refine((p) => Buffer.byteLength(p, 'utf8') <= MAX_PASSWORD_BYTES, MESSAGES.passwordBytes);
 
 // Unknown keys (role, suspended, ...) are dropped, so a request can't set them.
 export const signUpSchema = z.object({ username, email, password });
