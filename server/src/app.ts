@@ -5,6 +5,12 @@ import type { Env } from './config/env.ts';
 import { healthRouter } from './health/routes.ts';
 import { logger, errorDetail } from './lib/logger.ts';
 
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) logger.error('Request failed', { method: req.method, path: req.path, ...errorDetail(err) });
+  res.status(status).json({ error: status === 500 ? 'Something went wrong. Please try again.' : 'Bad request' });
+};
+
 export function createApp(env: Pick<Env, 'CLIENT_ORIGIN'>) {
   const app = express();
   app.disable('x-powered-by');
@@ -17,12 +23,6 @@ export function createApp(env: Pick<Env, 'CLIENT_ORIGIN'>) {
     res.status(404).json({ error: 'Not found' });
   });
   app.use('/api', api);
-
-  const onError: ErrorRequestHandler = (err, req, res, _next) => {
-    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 500 ? err.status : 500;
-    if (status === 500) logger.error('Request failed', { method: req.method, path: req.path, ...errorDetail(err) });
-    res.status(status).json({ error: status === 500 ? 'Something went wrong. Please try again.' : 'Bad request' });
-  };
-  app.use(onError);
+  app.use(errorHandler);
   return app;
 }

@@ -9,9 +9,9 @@ An automated security review found that `errorDetail(err)` is logged as-is in `s
 - Redact inside the shared logging helper (`errorDetail` in the logger module), so every caller is covered: replace `//user:pass@` userinfo in URLs, and replace the values of secret settings (MONGODB_URI, MONGODB_PASSWORD, SESSION_SECRET, RESEND_API_KEY) wherever they appear in a message or stack.
 
 ## Done when
-- [ ] A regression test logs an error whose message and stack contain a `mongodb+srv://user:pass@host/db` string and a known secret value, and the written log line contains neither; the test fails without the fix.
-- [ ] Startup failure and the 500 handler both still log the error name and a useful message.
-- [ ] `npm run check` passes.
+- [x] A regression test logs an error whose message and stack contain a `mongodb+srv://user:pass@host/db` string and a known secret value, and the written log line contains neither; the test fails without the fix.
+- [x] Startup failure and the 500 handler both still log the error name and a useful message.
+- [x] `npm run check` passes.
 
 ## Blocks
 Secrets, Structured logs
