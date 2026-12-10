@@ -1,0 +1,55 @@
+// Test helpers: an in-memory MongoDB, an app wired to it, and a browser-like client that keeps cookies.
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import request from 'supertest';
+import mongoose from 'mongoose';
+import { connectDb, disconnectDb } from '../db/connect.ts';
+import { createApp } from '../app.ts';
+
+export const TEST_ORIGIN = 'http://localhost:5173';
+let mongo: MongoMemoryServer | undefined;
+
+export async function startTestApp() {
+  mongo = await MongoMemoryServer.create();
+  await connectDb(mongo.getUri());
+  return createApp({ CLIENT_ORIGIN: TEST_ORIGIN, SESSION_SECRET: 'test-session-secret-at-least-32-chars-long' });
+}
+
+export async function stopTestApp() {
+  await disconnectDb();
+  await mongo?.stop();
+}
+
+export async function clearDb() {
+  await Promise.all(Object.values(mongoose.connection.collections).map((c) => c.deleteMany({})));
+}
+
+type App = Awaited<ReturnType<typeof startTestApp>>;
+
+/**
+ * A browser-like client over HTTPS (as behind the TLS front door) that keeps the session cookie and the CSRF token.
+ * supertest's own cookie jar drops Secure cookies over its plain-HTTP test socket, so the cookie is carried by hand.
+ */
+export async function browser(app: App) {
+  let cookie = '';
+  const send = async (req: request.Test, headers: Record<string, string> = {}) => {
+    const res = await req.set({ 'X-Forwarded-Proto': 'https', ...(cookie && { Cookie: cookie }), ...headers });
+    const set = res.headers['set-cookie'] as unknown as string[] | undefined;
+    if (set?.[0]) cookie = set[0].split(';')[0]!;
+    return res;
+  };
+  const client: {
+    csrfToken: string;
+    cookie: () => string;
+    get: (path: string) => Promise<request.Response>;
+    post: (path: string, body?: object, headers?: Record<string, string>) => Promise<request.Response>;
+  } = {
+    csrfToken: '',
+    cookie: () => cookie,
+    get: (path: string) => send(request(app).get(path)),
+    /** POST with this client's CSRF token unless headers say otherwise. */
+    post: (path: string, body?: object, headers: Record<string, string> = { 'X-CSRF-Token': client.csrfToken }) =>
+      send(request(app).post(path).send(body ?? {}), headers),
+  };
+  client.csrfToken = (await client.get('/api/auth/session')).body.csrfToken;
+  return client;
+}

@@ -11,14 +11,14 @@ Rules from the plan: username 3-30 characters, lowercase letters, numbers, `-` a
 Hashing, Secure cookies, CORS
 
 ## Done when
-- [ ] A visitor with valid details gets an account, is logged in, and lands on My posts.
-- [ ] Each invalid field (short username, capital letters, reserved name such as `admin`, bad email, 7- or 73-character password) is refused with its own message, and nothing is saved.
-- [ ] A taken username shows "This username is taken"; a taken email (in any letter case) shows the plan's message.
-- [ ] New accounts get the role `writer`; the sign-up request can't set a role or the suspended flag.
-- [ ] (Hashing) Passwords are stored only as salted hashes made by a password-hashing function (bcrypt). No password appears in the database, logs or error messages.
-- [ ] (Secure cookies) The login cookie is set with HttpOnly, Secure and SameSite.
-- [ ] (CORS) The API allows only the app's own frontend addresses (`CLIENT_ORIGIN`), and never every site together with logins.
-- [ ] A sign-up request without a valid CSRF token is refused with 403.
+- [x] A visitor with valid details gets an account, is logged in, and lands on My posts.
+- [x] Each invalid field (short username, capital letters, reserved name such as `admin`, bad email, 7- or 73-character password) is refused with its own message, and nothing is saved.
+- [x] A taken username shows "This username is taken"; a taken email (in any letter case) shows the plan's message.
+- [x] New accounts get the role `writer`; the sign-up request can't set a role or the suspended flag.
+- [x] (Hashing) Passwords are stored only as salted hashes made by a password-hashing function (bcrypt). No password appears in the database, logs or error messages.
+- [x] (Secure cookies) The login cookie is set with HttpOnly, Secure and SameSite.
+- [x] (CORS) The API allows only the app's own frontend addresses (`CLIENT_ORIGIN`), and never every site together with logins.
+- [x] A sign-up request without a valid CSRF token is refused with 403.
 
 ## How to test
 - Code tests: every validation rule; duplicate username and email (case-insensitive email); password stored as a bcrypt hash; cookie flags; role can't be injected; CORS refuses another origin; missing CSRF token gives 403.

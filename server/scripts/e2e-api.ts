@@ -1,4 +1,5 @@
 // Starts a throwaway copy of the API on an in-memory MongoDB for the Playwright tests. Never touches Atlas.
+import { randomBytes } from 'node:crypto';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDb, disconnectDb } from '../src/db/connect.ts';
 import { createApp } from '../src/app.ts';
@@ -9,7 +10,7 @@ const clientOrigin = process.env.E2E_CLIENT_ORIGIN ?? 'http://localhost:5180';
 
 const mongo = await MongoMemoryServer.create();
 await connectDb(mongo.getUri());
-const server = createApp({ CLIENT_ORIGIN: clientOrigin }).listen(port, () => logger.info('E2E API started', { port }));
+const server = createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex') }).listen(port, () => logger.info('E2E API started', { port }));
 
 async function shutdown() {
   server.close();

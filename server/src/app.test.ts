@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { createApp } from './app.ts';
+import { startTestApp, stopTestApp } from './test/setup.ts';
 
-const app = createApp({ CLIENT_ORIGIN: 'http://localhost:5173' });
+let app: Awaited<ReturnType<typeof startTestApp>>;
+beforeAll(async () => {
+  app = await startTestApp();
+});
+afterAll(stopTestApp);
 
 describe('API routes', () => {
   it('GET /api/health returns 200', async () => {
@@ -29,5 +33,6 @@ describe('API routes', () => {
     expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     const other = await request(app).get('/api/health').set('origin', 'https://evil.example');
     expect(other.headers['access-control-allow-origin']).not.toBe('https://evil.example');
+    expect(other.headers['access-control-allow-origin']).not.toBe('*');
   });
 });
