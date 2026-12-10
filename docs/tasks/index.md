@@ -19,7 +19,7 @@ Milestones:
 | T06 | Review milestone 1 | M1 | review | T04, T05 | done |  |
 | T24 | Lock the email even when wrong passwords arrive at the same time | M1 | fix | T05 | done | from M1 review; high |
 | T25 | Make the password limit match what bcrypt really checks | M1 | fix | T04 | done | from M1 review; low |
-| T26 | Show an error, not a logged-out screen, when the session check fails | M1 | fix | T05 | in-progress | from M1 review; low |
+| T26 | Show an error, not a logged-out screen, when the session check fails | M1 | fix | T05 | done | from M1 review; low |
 | T07 | Writers can write and save drafts | M2 | build | T05 | todo |  |
 | T08 | The editor shows a safe live preview | M2 | build | T07 | todo |  |
 | T09 | Writers manage posts and publish them | M2 | build | T08 | todo |  |

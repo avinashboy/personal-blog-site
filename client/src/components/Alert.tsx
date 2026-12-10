@@ -10,11 +10,13 @@ export function AlertIcon() {
   );
 }
 
-export function Alert({ children }: { children: ReactNode }) {
+/** `action` is the fix, as a button, shown after the message. */
+export function Alert({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="alert" role="alert">
       <AlertIcon />
       <p>{children}</p>
+      {action && <div className="msg-actions">{action}</div>}
     </div>
   );
 }

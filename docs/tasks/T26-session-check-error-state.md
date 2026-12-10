@@ -12,10 +12,10 @@ The review of milestone 1 (T06) found that when `GET /api/auth/session` fails (A
 - Tests force the loading, error and logged-out answers.
 
 ## Done when
-- [ ] With the session check returning 500, `/dashboard` shows an alert and stays on `/dashboard`.
-- [ ] A visitor (no session) opening `/dashboard` is still sent to `/login?next=/dashboard`.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "a failed session check shows an error instead of sending the writer to log in" (e2e/review-m1.spec.ts) is removed, and the test passes.
+- [x] With the session check returning 500, `/dashboard` shows an alert and stays on `/dashboard`.
+- [x] A visitor (no session) opening `/dashboard` is still sent to `/login?next=/dashboard`.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "a failed session check shows an error instead of sending the writer to log in" (e2e/review-m1.spec.ts) is removed, and the test passes.
 
 ## Blocks
 Screen states, Error handling, Design, Regression tests
