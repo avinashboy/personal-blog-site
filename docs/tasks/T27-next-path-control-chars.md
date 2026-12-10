@@ -11,9 +11,9 @@ An automated security scan flagged `safeNext` in client/src/features/auth/next.t
 - If the server also reads a return path anywhere, it gets the same rule.
 
 ## Done when
-- [ ] A test feeds `safeNext` `/\t/evil.example`, `/\n/evil.example`, `//evil.example`, `/\evil.example`, `https://evil.example` and `javascript:alert(1)`, and each one returns the normal after-login page. The test fails without the fix.
-- [ ] A test shows `/dashboard?x=1#top` is kept.
-- [ ] `npm run check` passes.
+- [x] A test feeds `safeNext` `/\t/evil.example`, `/\n/evil.example`, `//evil.example`, `/\evil.example`, `https://evil.example` and `javascript:alert(1)`, and each one returns the normal after-login page. The test fails without the fix.
+- [x] A test shows `/dashboard?x=1#top` is kept.
+- [x] `npm run check` passes.
 
 ## Blocks
 Open redirect, Regression tests
