@@ -103,9 +103,9 @@ describe('POST /api/auth/logout', () => {
 });
 
 describe('requireUser', () => {
-  function guarded() {
+  async function guarded() {
     const g = express();
-    g.use(express.json(), sessionMiddleware('test-session-secret-at-least-32-chars-long'), csrfProtection);
+    g.use(express.json(), await sessionMiddleware('test-session-secret-at-least-32-chars-long'), csrfProtection);
     g.use('/api', authRouter);
     g.get('/api/private', requireUser, (req, res) => {
       res.json({ username: req.user?.username });
@@ -114,7 +114,7 @@ describe('requireUser', () => {
   }
 
   it('refuses a visitor and lets a logged-in writer through', async () => {
-    const g = guarded();
+    const g = await guarded();
     const visitor = await browser(g);
     expect((await visitor.get('/api/private')).status).toBe(401);
 
@@ -124,7 +124,7 @@ describe('requireUser', () => {
   });
 
   it('refuses a session whose account has since been suspended', async () => {
-    const g = guarded();
+    const g = await guarded();
     const writer = await browser(g);
     await writer.post('/api/auth/login', right);
     await User.updateOne({ username: 'sara' }, { suspended: true });

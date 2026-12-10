@@ -15,12 +15,12 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
 };
 
 /** Call after connectDb: sessions are stored through the open MongoDB connection. */
-export function createApp(env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET'>) {
+export async function createApp(env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET'>) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '200kb' }));
-  app.use(sessionMiddleware(env.SESSION_SECRET));
+  app.use(await sessionMiddleware(env.SESSION_SECRET));
   app.use(csrfProtection);
 
   const api = express.Router();

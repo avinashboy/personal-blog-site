@@ -13,11 +13,14 @@ declare module 'express-session' {
 export const SESSION_COOKIE = 'plainpost.sid';
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-export function sessionMiddleware(secret: string) {
+/** Resolves once the store's expiry index exists, so no store setup is still running when the connection closes. */
+export async function sessionMiddleware(secret: string) {
+  const store = MongoStore.create({ client: mongoose.connection.getClient(), ttl: THIRTY_DAYS_MS / 1000 });
+  await store.collectionP;
   return session({
     name: SESSION_COOKIE,
     secret,
-    store: MongoStore.create({ client: mongoose.connection.getClient(), ttl: THIRTY_DAYS_MS / 1000 }),
+    store,
     resave: false,
     saveUninitialized: false,
     rolling: true,

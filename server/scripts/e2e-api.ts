@@ -10,7 +10,7 @@ const clientOrigin = process.env.E2E_CLIENT_ORIGIN ?? 'http://localhost:5180';
 
 const mongo = await MongoMemoryServer.create();
 await connectDb(mongo.getUri());
-const server = createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex') }).listen(port, () => logger.info('E2E API started', { port }));
+const server = (await createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex') })).listen(port, () => logger.info('E2E API started', { port }));
 
 async function shutdown() {
   server.close();

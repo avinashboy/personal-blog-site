@@ -12,7 +12,7 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 try {
   const env = loadEnv();
   await connectDb(env.MONGODB_URI);
-  createApp(env).listen(env.PORT, () => logger.info('API started', { port: env.PORT }));
+  (await createApp(env)).listen(env.PORT, () => logger.info('API started', { port: env.PORT }));
 } catch (err) {
   logger.error('API failed to start', errorDetail(err));
   process.exit(1);
