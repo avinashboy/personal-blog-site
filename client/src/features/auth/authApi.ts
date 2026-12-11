@@ -25,3 +25,10 @@ export async function logOut(): Promise<void> {
   // The session and its token are gone; the next change request fetches a fresh one.
   setCsrfToken(null);
 }
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api<unknown>('/auth/forgot-password', { method: 'POST', body: { email } });
+}
+
+export const resetPassword = async (input: { token: string; password: string }) =>
+  (await api<SessionResponse>('/auth/reset-password', { method: 'POST', body: input })).user;

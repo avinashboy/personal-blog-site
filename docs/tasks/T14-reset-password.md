@@ -9,14 +9,14 @@ Milestone: M3 · Type: build · Depends on: T05, T02
 Account recovery, Timeouts, Retry
 
 ## Done when
-- [ ] (Account recovery) A reset link works once and expires. The reset page gives the same answer whether or not the email has an account.
-- [ ] Tokens are stored only as hashes; a token older than 1 hour, or already used, shows "This link has expired".
-- [ ] A 4th request within an hour for the same account sends no email.
-- [ ] Suspended accounts get no email, and the screen is the same.
-- [ ] A new password logs in this browser, ends every other session, and clears the login lock; it follows the 8-72 rule.
-- [ ] (Timeouts) Every outside call has a time limit. With a service that hangs, the app gives up and tells the user: a hanging email service is abandoned after 10 seconds.
-- [ ] (Retry) A call that fails briefly is retried a few times with growing waits, then gives up with a clear error. Errors that can never succeed are not retried: a 5xx from Resend is retried up to 3 times; a 4xx is not.
-- [ ] Tests use a fake email sender; Resend is only called with a real key.
+- [x] (Account recovery) A reset link works once and expires. The reset page gives the same answer whether or not the email has an account.
+- [x] Tokens are stored only as hashes; a token older than 1 hour, or already used, shows "This link has expired".
+- [x] A 4th request within an hour for the same account sends no email.
+- [x] Suspended accounts get no email, and the screen is the same.
+- [x] A new password logs in this browser, ends every other session, and clears the login lock; it follows the 8-72 rule.
+- [x] (Timeouts) Every outside call has a time limit. With a service that hangs, the app gives up and tells the user: a hanging email service is abandoned after 10 seconds.
+- [x] (Retry) A call that fails briefly is retried a few times with growing waits, then gives up with a clear error. Errors that can never succeed are not retried: a 5xx from Resend is retried up to 3 times; a 4xx is not.
+- [x] Tests use a fake email sender; Resend is only called with a real key.
 
 ## How to test
 - Code tests: the token lifecycle with a fake clock, the rate cap, the suspended case, sessions ending, timeout and retry with a fake sender that hangs or fails.

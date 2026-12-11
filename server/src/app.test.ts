@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { createApp } from './app.ts';
-import { startTestApp, stopTestApp, TEST_ORIGIN } from './test/setup.ts';
+import { startTestApp, stopTestApp, TEST_ENV } from './test/setup.ts';
+import { fakeSender } from './email/fake.ts';
 
 let app: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
@@ -44,7 +45,7 @@ describe('createApp', () => {
   // connection under it ("MongoClientClosedError" at teardown).
   it('resolves only after the session store has finished its setup', async () => {
     await mongoose.connection.dropCollection('sessions').catch(() => undefined);
-    await createApp({ CLIENT_ORIGIN: TEST_ORIGIN, SESSION_SECRET: 'test-session-secret-at-least-32-chars-long' });
+    await createApp(TEST_ENV, fakeSender());
     const indexes = await mongoose.connection.collection('sessions').indexes();
     expect(indexes.some((i) => i.key.expires === 1 && i.expireAfterSeconds === 0)).toBe(true);
   });
