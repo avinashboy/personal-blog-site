@@ -49,6 +49,6 @@ Milestones:
 | T39 | Suspending by an id written in capitals answers 204 and ends the sessions | M4 | fix | T17 | todo | from M4 review; low |
 | T40 | The pager on a page past the end claims no rows and leads back to rows | M4 | fix | T17 | todo | from M4 review; low |
 | T41 | Tests force the loading and error states of the staff lists | M4 | fix | T18 | todo | from M4 review; low |
-| T42 | Make the Settings lock race test deterministic | M4 | fix | T36 | todo | from M4 review; low (flaky check) |
+| T42 | Make the Settings lock race test deterministic | M4 | fix | T36 | done | from M4 review; low (flaky check) |
 | T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | todo |  |
 | T22 | Before going live: domain and hosting | M4 | you | T21 | todo | only before going live; not needed for the build |

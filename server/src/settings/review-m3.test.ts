@@ -11,6 +11,23 @@ import { signUp } from '../auth/service.ts';
 import { requestReset } from '../auth/reset.ts';
 import { changePassword, deleteAccount } from './service.ts';
 
+// Lets a test hold one password check after bcrypt answers, so the order of parallel attempts is fixed, not left to timing.
+const hold = vi.hoisted(() => ({ plain: '', entered: () => {}, release: Promise.resolve() }));
+vi.mock('../auth/passwords.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../auth/passwords.ts')>();
+  return {
+    ...real,
+    checkPassword: async (plain: string, hash: string) => {
+      const matches = await real.checkPassword(plain, hash);
+      if (plain === hold.plain) {
+        hold.entered();
+        await hold.release;
+      }
+      return matches;
+    },
+  };
+});
+
 let app: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
   app = await startTestApp();
@@ -71,18 +88,29 @@ describe('review M3', () => {
   });
 
   // T36: Settings checked the lock before comparing the password and never again, so parallel guesses all slipped past it.
+  // T42: the right attempt is held after its bcrypt check until the wrong guesses have locked the account, so only the
+  // re-check in the same write can refuse it (the attempt read the account while it was still unlocked).
   it.each([
     ['change password', (id: string, pw: string) => changePassword(id, { currentPassword: pw, newPassword: 'new password 1' }, 'none')],
     ['delete account', (id: string, pw: string) => deleteAccount(id, { password: pw })],
   ])('%s refuses the right password once parallel wrong guesses have locked the account', async (_, attempt) => {
     const signed = await signUp({ username: 'sara', email: 'sara@example.com', password: 'right password' });
     const id = signed.ok ? signed.user.id : '';
-    const results = await Promise.all([
-      ...Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)),
-      attempt(id, 'right password'),
-    ]);
-    expect(results.at(-1)).toEqual({ ok: false, reason: 'locked' });
-    expect(await User.countDocuments({ username: 'sara' })).toBe(1);
+    let release = () => {};
+    const entered = new Promise<void>((resolve) => { hold.entered = resolve; });
+    hold.release = new Promise<void>((resolve) => { release = resolve; });
+    hold.plain = 'right password';
+    try {
+      const right = attempt(id, 'right password');
+      await entered;
+      await Promise.all(Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)));
+      release();
+      expect(await right).toEqual({ ok: false, reason: 'locked' });
+      expect(await User.countDocuments({ username: 'sara' })).toBe(1);
+    } finally {
+      hold.plain = '';
+      release();
+    }
   });
 
   // T37: a session ended while one of its requests was in flight made the store's touch fail, logged as a server error.

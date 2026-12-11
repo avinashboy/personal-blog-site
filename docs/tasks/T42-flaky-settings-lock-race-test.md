@@ -10,9 +10,9 @@ The two "review M3 > change password / delete account refuses the right password
 - It passes 20 runs in a row, and still fails if the atomic lock re-check from T36 is removed.
 
 ## Done when
-- [ ] The test passes 20 runs in a row and fails without the T36 re-check.
-- [ ] `npm run check` passes.
-- [ ] No expected-failure mark applies: the finding is a flaky existing test, not a missing behaviour.
+- [x] The test passes 20 runs in a row and fails without the T36 re-check.
+- [x] `npm run check` passes.
+- [x] No expected-failure mark applies: the finding is a flaky existing test, not a missing behaviour.
 
 ## Blocks
 Testing, Regression tests
