@@ -10,9 +10,9 @@ On `/admin?page=99` with 4 accounts the Accounts tab shows "Nothing on this page
 - Pages inside the list keep today's "Showing 1–50 of N" text and links.
 
 ## Done when
-- [ ] A staff list past the end shows "Nothing on this page" without a "Showing X–Y of N" range, and "Newer" opens the last page with rows.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "T40: the pager on a page past the end of a staff list > claims no rows it does not show, and Newer goes to the last page that has rows" (client/src/features/admin/review-m4.test.tsx) is removed, and the test passes.
+- [x] A staff list past the end shows "Nothing on this page" without a "Showing X–Y of N" range, and "Newer" opens the last page with rows.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "T40: the pager on a page past the end of a staff list > claims no rows it does not show, and Newer goes to the last page that has rows" (client/src/features/admin/review-m4.test.tsx) is removed, and the test passes.
 
 ## Blocks
 Pagination, Screen states, Regression tests

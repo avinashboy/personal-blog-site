@@ -15,11 +15,16 @@ export function Pager({ page, pageSize, total, hrefFor, noun }: Props) {
   const label = (word: string) => (noun ? `${word} ${noun}` : word);
   const first = Math.min((page - 1) * pageSize + 1, total);
   const last = Math.min(page * pageSize, total);
+  // Past the end the page shows no rows, so claim none and lead back to the last page that has some.
+  const pastEnd = page > 1 && (page - 1) * pageSize >= total;
+  const newer = pastEnd ? Math.max(1, Math.ceil(total / pageSize)) : page - 1;
   return (
     <nav className="pager" aria-label="Pages">
-      <span className="num">Showing {first.toLocaleString('en')}–{last.toLocaleString('en')} of {total.toLocaleString('en')}</span>
+      <span className="num">
+        {pastEnd ? `${total.toLocaleString('en')} in all` : `Showing ${first.toLocaleString('en')}–${last.toLocaleString('en')} of ${total.toLocaleString('en')}`}
+      </span>
       <span>
-        {page > 1 && <ButtonLink to={hrefFor(page - 1)}>{label('Newer')}</ButtonLink>}{' '}
+        {page > 1 && <ButtonLink to={hrefFor(newer)}>{label('Newer')}</ButtonLink>}{' '}
         {last < total && <ButtonLink to={hrefFor(page + 1)}>{label('Older')}</ButtonLink>}
       </span>
     </nav>
