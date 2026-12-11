@@ -193,3 +193,100 @@ describe('the rail list', () => {
     expect(posts[0].markdown).toBeUndefined();
   });
 });
+
+describe('publishing', () => {
+  async function draft(agent: Client, body: object) {
+    return (await agent.post('/api/posts', body)).body.post as { id: string };
+  }
+
+  it('publishes, unpublishes and publishes again, keeping the first-published date', async () => {
+    const sara = await writer('sara');
+    const { id } = await draft(sara, { title: 'Hello', markdown: 'Some text' });
+
+    const published = await sara.post(`/api/posts/${id}/publish`, {});
+    expect(published.status).toBe(200);
+    expect(published.body.post.status).toBe('published');
+    const first = published.body.post.firstPublishedAt;
+    expect(first).toEqual(expect.any(String));
+
+    const unpublished = await sara.post(`/api/posts/${id}/unpublish`, {});
+    expect(unpublished.status).toBe(200);
+    expect(unpublished.body.post).toMatchObject({ status: 'draft', firstPublishedAt: first });
+
+    await new Promise((r) => setTimeout(r, 5));
+    const again = await sara.post(`/api/posts/${id}/publish`, {});
+    expect(again.body.post).toMatchObject({ status: 'published', firstPublishedAt: first });
+  });
+
+  it('refuses to publish without a title or without text (400) and leaves the post a draft', async () => {
+    const sara = await writer('sara');
+    const noTitle = await draft(sara, { title: '', markdown: 'text' });
+    const noText = await draft(sara, { title: 'Title', markdown: '  \n ' });
+
+    const a = await sara.post(`/api/posts/${noTitle.id}/publish`, {});
+    expect(a.status).toBe(400);
+    expect(a.body).toMatchObject({ error: 'Add a title to publish', fields: { title: 'Add a title to publish' } });
+    const b = await sara.post(`/api/posts/${noText.id}/publish`, {});
+    expect(b.status).toBe(400);
+    expect(b.body.fields).toEqual({ markdown: 'Add some text to publish' });
+    expect(await Post.countDocuments({ status: 'published' })).toBe(0);
+  });
+
+  it('Update post on a published post changes it at once and keeps one copy', async () => {
+    const sara = await writer('sara');
+    const { id } = await draft(sara, { title: 'Hello', markdown: 'v1' });
+    await sara.post(`/api/posts/${id}/publish`, {});
+    const updated = await put(sara, `/api/posts/${id}`, { title: 'Hello', slug: 'hello', markdown: 'v2' });
+    expect(updated.body.post).toMatchObject({ status: 'published', markdown: 'v2' });
+    expect(await Post.countDocuments()).toBe(1);
+    expect((await Post.findById(id).lean())?.markdown).toBe('v2');
+  });
+
+  it("refuses another writer's publish and unpublish with 404 and changes nothing", async () => {
+    const sara = await writer('sara');
+    const tom = await writer('tom');
+    const { id } = await draft(sara, { title: 'Hello', markdown: 'text' });
+    expect((await tom.post(`/api/posts/${id}/publish`, {})).status).toBe(404);
+    await sara.post(`/api/posts/${id}/publish`, {});
+    expect((await tom.post(`/api/posts/${id}/unpublish`, {})).status).toBe(404);
+    expect((await Post.findById(id).lean())?.status).toBe('published');
+    expect((await tom.post('/api/posts/not-an-id/publish', {})).status).toBe(404);
+  });
+
+  it('needs a login and the CSRF token', async () => {
+    const sara = await writer('sara');
+    const { id } = await draft(sara, { title: 'Hello', markdown: 'text' });
+    const visitor = await browser(app);
+    expect((await visitor.post(`/api/posts/${id}/publish`, {})).status).toBe(401);
+    const noToken = await request(app)
+      .post(`/api/posts/${id}/publish`)
+      .set({ 'X-Forwarded-Proto': 'https', Cookie: sara.cookie() });
+    expect(noToken.status).toBe(403);
+  });
+});
+
+describe('My posts list', () => {
+  it('returns 50 a page with the total and the counts line, ignoring a bigger limit', async () => {
+    const sara = await writer('sara');
+    const me = (await sara.get('/api/auth/session')).body.user.id;
+    const base = Date.now();
+    await Post.insertMany(
+      Array.from({ length: 53 }, (_, i) => ({
+        userId: me, title: `Post ${i}`, slug: `post-${i}`, createdAt: new Date(base + i * 1000),
+        status: i < 3 ? 'published' : 'draft', hidden: i === 0,
+      })),
+    );
+    const one = (await sara.get('/api/posts/mine?limit=1000')).body;
+    expect(one.posts).toHaveLength(50);
+    expect(one).toMatchObject({ page: 1, pageSize: 50, total: 53, counts: { published: 2, drafts: 50, hidden: 1 } });
+    expect(one.posts[0].title).toBe('Post 52');
+    const two = (await sara.get('/api/posts/mine?page=2')).body;
+    expect(two.posts.map((p: { title: string }) => p.title)).toEqual(['Post 2', 'Post 1', 'Post 0']);
+  });
+
+  it('refuses a page that is not a positive number (400)', async () => {
+    const sara = await writer('sara');
+    expect((await sara.get('/api/posts/mine?page=0')).status).toBe(400);
+    expect((await sara.get('/api/posts/mine?page=abc')).status).toBe(400);
+  });
+});

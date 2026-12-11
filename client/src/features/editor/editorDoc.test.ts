@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afterSave, freshDoc, inputOf, isDirty, openedDoc, withSlug, withTitle } from './editorDoc.ts';
+import { afterSave, freshDoc, inputOf, isDirty, openedDoc, publishBlock, withSlug, withTitle } from './editorDoc.ts';
 import type { OwnPost } from '../posts/postsApi.ts';
 
 const post = (over: Partial<OwnPost> = {}): OwnPost => ({
@@ -43,5 +43,19 @@ describe('editor document', () => {
     expect(openedDoc('a1', post()).slugAuto).toBe(true);
     expect(openedDoc('a1', post({ slug: 'custom' })).slugAuto).toBe(false);
     expect(openedDoc('a1', post({ status: 'published' })).slugAuto).toBe(false);
+  });
+});
+
+describe('publishing rules', () => {
+  it('needs a title and some text to publish', () => {
+    expect(publishBlock({ title: '', markdown: 'text' })).toBe('Add a title to publish');
+    expect(publishBlock({ title: 'Hi', markdown: ' \n ' })).toBe('Add some text to publish');
+    expect(publishBlock({ title: 'Hi', markdown: 'text' })).toBeNull();
+  });
+
+  it('stops the slug following the title once the post is published', () => {
+    const doc = withTitle(freshDoc('new'), 'Hello world');
+    const published = afterSave(doc, inputOf(doc), post({ status: 'published', slug: 'hello-world' }));
+    expect(withTitle(published, 'A new title').slug).toBe('hello-world');
   });
 });

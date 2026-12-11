@@ -1,8 +1,8 @@
-// Editor /write/new and /write/:id: title, slug and Markdown text, saved as a draft; the rail lists the writer's posts.
+// Editor /write/new and /write/:id: title, slug and Markdown text; save a draft, publish, update, unpublish. The rail lists the writer's posts.
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { WorkspaceLayout } from '../../layouts/WorkspaceLayout.tsx';
-import { Alert } from '../../components/Alert.tsx';
+import { Alert, AlertIcon } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { FieldError } from '../../components/FormField.tsx';
 import { NotFound } from '../../components/NotFound.tsx';
@@ -15,9 +15,9 @@ import { useNow } from '../../lib/useNow.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { useLogOut } from '../auth/useLogOut.ts';
 import { PostRail } from '../posts/PostRail.tsx';
-import { createPost, getPost, updatePost } from '../posts/postsApi.ts';
+import { createPost, getPost, publishPost, unpublishPost, updatePost, type OwnPost } from '../posts/postsApi.ts';
 import { useMyPosts } from '../posts/useMyPosts.ts';
-import { afterSave, freshDoc, inputOf, isDirty, openedDoc, withSlug, withTitle, type EditorDoc } from './editorDoc.ts';
+import { afterSave, freshDoc, inputOf, isDirty, openedDoc, publishBlock, withSlug, withTitle, type EditorDoc } from './editorDoc.ts';
 import { useLeaveGuard } from './useLeaveGuard.ts';
 
 const MARKDOWN_MAX = 100_000;
@@ -68,16 +68,21 @@ export function EditorPage() {
   const dirty = doc.load === 'ready' && isDirty(doc);
   useLeaveGuard(dirty);
 
-  async function onSave() {
+  /** Saves what is on screen, then (for Publish post / Unpublish) changes the status. */
+  async function onSave(then?: (id: string) => Promise<OwnPost>) {
     const sent = inputOf(doc);
     setSave({ state: 'saving' });
     try {
-      const post = doc.saved ? await updatePost(doc.saved.id, sent) : await createPost(sent);
+      let post = doc.saved ? await updatePost(doc.saved.id, sent) : await createPost(sent);
       setDoc((d) => afterSave(d, sent, post));
+      if (!doc.saved) navigate(`/write/${post.id}`, { replace: true, state: { saved: true } });
+      if (then) {
+        post = await then(post.id);
+        setDoc((d) => afterSave(d, sent, post));
+      }
       setFields({});
       setSave({ state: 'idle' });
       myPosts.reload();
-      if (!doc.saved) navigate(`/write/${post.id}`, { replace: true, state: { saved: true } });
     } catch (err) {
       if (err instanceof ApiError && err.status === 400 && Object.keys(err.fields).length > 0) {
         setFields(err.fields);
@@ -100,11 +105,7 @@ export function EditorPage() {
           <Button className="btn-posts" aria-expanded={railOpen} onClick={() => setRailOpen((o) => !o)}>{postsIcon}Posts</Button>
           {doc.load === 'ready' && <p className="status-line">{statusLine(doc, save, dirty, now)}</p>}
           {doc.load === 'ready' && <Segmented label="View" options={VIEWS} value={view} onChange={setView} className="view-toggle" />}
-          {doc.load === 'ready' && (
-            <div className="toolbar-actions">
-              <Button variant="plain" onClick={onSave} disabled={save.state === 'saving'}>Save draft</Button>
-            </div>
-          )}
+          {doc.load === 'ready' && <ToolbarActions doc={doc} busy={save.state === 'saving'} onSave={onSave} />}
         </div>
         {logOutError && <Alert>{logOutError}</Alert>}
         {main}
@@ -138,11 +139,13 @@ export function EditorPage() {
     );
   }
 
+  const blocked = doc.saved?.status === 'published' ? null : publishBlock(doc);
+  const slugWarning = doc.saved?.status === 'published' && doc.slug !== doc.saved.slug;
   const describe = (field: string, extra?: string) => [fields[field] && `${field}-err`, extra].filter(Boolean).join(' ') || undefined;
   return frame(
     <>
       {save.state === 'failed' && (
-        <Alert action={<Button onClick={onSave}>Retry save</Button>}>
+        <Alert action={<Button onClick={() => onSave()}>Retry save</Button>}>
           <span className="msg-title">Couldn&apos;t save. Your text is still here.</span>
           <br />
           {save.reason}
@@ -157,16 +160,23 @@ export function EditorPage() {
           onChange={(e) => setDoc((d) => withTitle(d, e.target.value.replace(/\n/g, ' ')))}
         />
         {fields.title && <FieldError id="title-err">{fields.title}</FieldError>}
+        {!fields.title && blocked && <p className="hint" id="publish-hint">{blocked}</p>}
         <div className="slug-line">
           <label className="sr-only" htmlFor="slug">Link to the post</label>
           <span aria-hidden="true">{`${window.location.host}/@${user?.username ?? ''}/`}</span>
           <input
             className="field-slug" id="slug" value={doc.slug} placeholder="made-from-the-title" spellCheck={false} autoCapitalize="off"
-            aria-invalid={fields.slug ? true : undefined} aria-describedby={describe('slug')}
+            aria-invalid={fields.slug ? true : undefined} aria-describedby={describe('slug', slugWarning ? 'slug-warn' : undefined)}
             onChange={(e) => setDoc((d) => withSlug(d, e.target.value))}
           />
           {fields.slug && <FieldError id="slug-err">{fields.slug}</FieldError>}
         </div>
+        {slugWarning && (
+          <div className="notice" id="slug-warn">
+            <AlertIcon />
+            <p>Changing the link breaks the old one. Anyone with the old link will see Not found.</p>
+          </div>
+        )}
         <label className="sr-only" htmlFor="md">Post text in Markdown</label>
         <textarea
           className="field-md" id="md" value={doc.markdown}
@@ -183,6 +193,32 @@ export function EditorPage() {
   );
 }
 
+interface ToolbarProps {
+  doc: EditorDoc;
+  busy: boolean;
+  onSave: (then?: (id: string) => Promise<OwnPost>) => void;
+}
+
+/** A draft: Save draft and Publish post (needs a title and text). A published post: Unpublish and Update post. */
+function ToolbarActions({ doc, busy, onSave }: ToolbarProps) {
+  if (doc.saved?.status === 'published') {
+    return (
+      <div className="toolbar-actions">
+        <Button variant="plain" onClick={() => onSave(unpublishPost)} disabled={busy}>Unpublish</Button>
+        <Button variant="primary" onClick={() => onSave()} disabled={busy}>Update post</Button>
+      </div>
+    );
+  }
+  const blocked = publishBlock(doc);
+  return (
+    <div className="toolbar-actions">
+      <Button variant="plain" onClick={() => onSave()} disabled={busy}>Save draft</Button>
+      <Button variant="primary" onClick={() => onSave(publishPost)} disabled={busy || blocked !== null}
+        aria-describedby={blocked ? 'publish-hint' : undefined}>Publish post</Button>
+    </div>
+  );
+}
+
 function byline(username: string, doc: EditorDoc) {
   const published = doc.saved?.status === 'published' && doc.saved.firstPublishedAt;
   return `${username} · ${published ? shortDate(published) : 'Draft, not published yet'}`;
@@ -194,6 +230,6 @@ function statusLine(doc: EditorDoc, save: Save, dirty: boolean, now: number) {
   if (save.state === 'saving') words = 'Saving…';
   else if (save.state === 'failed' || !doc.saved) words = 'Not saved';
   else if (dirty) words = 'Unsaved changes';
-  else words = `Saved ${timeAgo(doc.saved.updatedAt, now)}`;
+  else words = `${doc.saved.status === 'published' ? 'Updated' : 'Saved'} ${timeAgo(doc.saved.updatedAt, now)}`;
   return <><StatusMarker status={status} /> · {words}</>;
 }

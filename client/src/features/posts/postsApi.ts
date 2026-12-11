@@ -21,8 +21,26 @@ export interface PostInput {
   markdown: string;
 }
 
-export const listMyPosts = () => api<{ posts: PostSummary[] }>('/posts/mine').then((r) => r.posts);
+export interface StatusCounts {
+  published: number;
+  drafts: number;
+  hidden: number;
+}
+/** One page (50) of the writer's posts, the total, and the counts line. */
+export interface OwnPage {
+  posts: PostSummary[];
+  page: number;
+  pageSize: number;
+  total: number;
+  counts: StatusCounts;
+}
+
+export const listMyPosts = (page = 1) => api<OwnPage>(`/posts/mine?page=${page}`);
 export const getPost = (id: string) => api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}`).then((r) => r.post);
 export const createPost = (body: PostInput) => api<{ post: OwnPost }>('/posts', { method: 'POST', body }).then((r) => r.post);
 export const updatePost = (id: string, body: PostInput) =>
   api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}`, { method: 'PUT', body }).then((r) => r.post);
+export const publishPost = (id: string) =>
+  api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}/publish`, { method: 'POST' }).then((r) => r.post);
+export const unpublishPost = (id: string) =>
+  api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' }).then((r) => r.post);

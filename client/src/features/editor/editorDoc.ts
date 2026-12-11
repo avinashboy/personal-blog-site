@@ -36,9 +36,18 @@ export function withSlug(doc: EditorDoc, slug: string): EditorDoc {
   return { ...doc, slug, slugAuto: false };
 }
 
-/** After a save: remember the post, and take its slug (maybe -2) unless the writer changed the slug meanwhile. */
+/** After a save: remember the post, and take its slug (maybe -2) unless the writer changed the slug meanwhile.
+ * Once published, the slug no longer follows the title: changing it would break the link. */
 export function afterSave(doc: EditorDoc, sent: PostInput, post: OwnPost): EditorDoc {
-  return { ...doc, saved: post, slug: doc.slug === sent.slug ? post.slug : doc.slug };
+  const slugAuto = doc.slugAuto && post.status === 'draft';
+  return { ...doc, saved: post, slug: doc.slug === sent.slug ? post.slug : doc.slug, slugAuto };
+}
+
+/** Why Publish post can't be used yet, or null when it can (the server checks the same). */
+export function publishBlock(doc: Pick<PostInput, 'title' | 'markdown'>): string | null {
+  if (!doc.title.trim()) return 'Add a title to publish';
+  if (!doc.markdown.trim()) return 'Add some text to publish';
+  return null;
 }
 
 export const inputOf = (doc: EditorDoc): PostInput => ({ title: doc.title, slug: doc.slug, markdown: doc.markdown });

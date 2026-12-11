@@ -1,9 +1,19 @@
-// Business rules for writing posts: validate, make the slug unique for this writer, store the excerpt.
+// Business rules for writing posts: validate, make the slug unique for this writer, store the excerpt, publish and unpublish.
 import { fieldErrors, type FieldErrors } from '../auth/validation.ts';
 import { isDuplicateKey } from '../users/repository.ts';
 import { makeExcerpt } from './excerpt.ts';
 import type { PostDoc } from './model.ts';
-import { createPost, findOwnPost, listOwnPosts, slugTaken, updateOwnPost, type PostFields } from './repository.ts';
+import {
+  countOwnPosts,
+  createPost,
+  findOwnPost,
+  listOwnPosts,
+  setOwnPostStatus,
+  slugTaken,
+  updateOwnPost,
+  type PostFields,
+  type StatusCounts,
+} from './repository.ts';
 import { slugify, uniqueSlug } from './slug.ts';
 import { savePostSchema } from './validation.ts';
 
@@ -71,6 +81,39 @@ export async function getOwnPost(userId: string, id: string): Promise<OwnPost | 
   return post ? toOwnPost(post) : null;
 }
 
-export async function listOwn(userId: string): Promise<PostSummary[]> {
-  return (await listOwnPosts(userId)).map(toSummary);
+/** Lists never return every row: one page of this many at a time. */
+export const PAGE_SIZE = 50;
+
+export interface OwnPage {
+  posts: PostSummary[];
+  page: number;
+  pageSize: number;
+  total: number;
+  counts: StatusCounts;
+}
+
+export async function listOwn(userId: string, page: number): Promise<OwnPage> {
+  const [docs, counts] = await Promise.all([listOwnPosts(userId, (page - 1) * PAGE_SIZE, PAGE_SIZE), countOwnPosts(userId)]);
+  const total = counts.published + counts.drafts + counts.hidden;
+  return { posts: docs.map(toSummary), page, pageSize: PAGE_SIZE, total, counts };
+}
+
+export const PUBLISH_MESSAGES = { title: 'Add a title to publish', markdown: 'Add some text to publish' } as const;
+
+/** Publishes the post as last saved. It needs a title and some text; the first-published date is set once and kept. */
+export async function publishPost(userId: string, id: string): Promise<SaveResult> {
+  const post = await findOwnPost(userId, id);
+  if (!post) return { ok: false, reason: 'not-found' };
+  const fields: FieldErrors = {};
+  if (!post.title.trim()) fields.title = PUBLISH_MESSAGES.title;
+  if (!post.markdown.trim()) fields.markdown = PUBLISH_MESSAGES.markdown;
+  if (Object.keys(fields).length > 0) return { ok: false, reason: 'invalid', fields };
+  const updated = await setOwnPostStatus(userId, id, { status: 'published', firstPublishedAt: post.firstPublishedAt ?? new Date() });
+  return updated ? { ok: true, post: toOwnPost(updated) } : { ok: false, reason: 'not-found' };
+}
+
+/** Turns the post back into a draft; it keeps its first-published date for the next publish. */
+export async function unpublishPost(userId: string, id: string): Promise<SaveResult> {
+  const updated = await setOwnPostStatus(userId, id, { status: 'draft' });
+  return updated ? { ok: true, post: toOwnPost(updated) } : { ok: false, reason: 'not-found' };
 }

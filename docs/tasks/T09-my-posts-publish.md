@@ -9,13 +9,13 @@ Milestone: M2 · Type: build · Depends on: T08
 Pagination
 
 ## Done when
-- [ ] Publish post sets the status to published and the first-published date; Unpublish sets it back to draft; publishing again keeps the first date.
-- [ ] Publishing with an empty title or empty text is refused (400), and the screen shows why.
-- [ ] Update post on a published post changes it immediately; there is one copy of each post.
-- [ ] Changing a published post's slug shows the warning before saving.
-- [ ] My posts shows only the writer's own posts with status glyph + word, the counts line, and an empty state "No posts yet" with "Write your first post".
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row: My posts and the rail ask for 50 at a time.
-- [ ] Another writer can't publish or unpublish Sara's post (404).
+- [x] Publish post sets the status to published and the first-published date; Unpublish sets it back to draft; publishing again keeps the first date.
+- [x] Publishing with an empty title or empty text is refused (400), and the screen shows why.
+- [x] Update post on a published post changes it immediately; there is one copy of each post.
+- [x] Changing a published post's slug shows the warning before saving.
+- [x] My posts shows only the writer's own posts with status glyph + word, the counts line, and an empty state "No posts yet" with "Write your first post".
+- [x] (Pagination) Long lists load a page at a time. No request returns every row: My posts and the rail ask for 50 at a time.
+- [x] Another writer can't publish or unpublish Sara's post (404).
 
 ## How to test
 - Code tests: publish, unpublish and update rules, required fields, first-published date kept, owner-only, page size limit.

@@ -1,4 +1,4 @@
-// The rail's post list: the writer's posts newest first with status glyph + word.
+// The rail's post list: the writer's newest 50 posts with status glyph + word, and a link to the rest on My posts.
 import { Link } from 'react-router';
 import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -45,6 +45,11 @@ export function PostRail({ posts, currentId, onRetry }: Props) {
               </Link>
             </li>
           ))}
+          {posts.total > posts.posts.length && (
+            <li className="rail-msg">
+              <Link to="/dashboard">{`See all ${posts.total.toLocaleString('en')} posts`}</Link>
+            </li>
+          )}
         </ul>
       )}
     </>

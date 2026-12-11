@@ -14,6 +14,10 @@ const summary = (over: Partial<PostSummary>): PostSummary => ({
   createdAt: '2026-12-10T12:00:00.000Z', updatedAt: '2026-12-10T12:00:00.000Z', firstPublishedAt: null, ...over,
 });
 
+const ready = (posts: PostSummary[], total = posts.length): MyPosts => ({
+  status: 'ready', posts, page: 1, pageSize: 50, total, counts: { published: 0, drafts: total, hidden: 0 },
+});
+
 describe('PostRail', () => {
   it('shows a loading state', () => {
     expect(render({ status: 'loading' })).toContain('aria-label="Loading your posts"');
@@ -27,18 +31,23 @@ describe('PostRail', () => {
   });
 
   it('shows an empty state', () => {
-    expect(render({ status: 'ready', posts: [] })).toContain('No posts yet.');
+    expect(render(ready([]))).toContain('No posts yet.');
   });
 
   it('lists posts with glyph + word, "Untitled" for an empty title, and marks the open one', () => {
-    const html = render({
-      status: 'ready',
-      posts: [summary({ id: 'b', title: '' }), summary({ id: 'c', status: 'published' }), summary({ id: 'd', status: 'published', hidden: true })],
-    }, 'b');
+    const html = render(
+      ready([summary({ id: 'b', title: '' }), summary({ id: 'c', status: 'published' }), summary({ id: 'd', status: 'published', hidden: true })]),
+      'b',
+    );
     expect(html).toMatch(/aria-current="page" href="\/write\/b"[^>]*><span class="post-title is-untitled">Untitled</);
     expect(html).toMatch(/<svg class="status-glyph"[^>]*>.*<\/svg>Draft/);
     expect(html).toContain('</svg>Published</span>');
     expect(html).toContain('</svg>Hidden by staff</span>');
     expect(html).toContain('<time dateTime="2026-12-10T12:00:00.000Z">');
+    expect(html).not.toContain('See all');
+  });
+
+  it('links to My posts when there are more posts than the rail holds', () => {
+    expect(render(ready([summary({})], 1234))).toMatch(/href="\/dashboard"[^>]*>See all 1,234 posts<\/a>/);
   });
 });
