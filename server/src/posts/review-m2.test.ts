@@ -63,7 +63,7 @@ describe('review M2', () => {
   });
 
   // T30: the slug race retries only 3 times, so more than 3 saves at once with the same title fail with 500.
-  it.fails('creates 10 posts with the same title sent at the same time, each with its own slug', async () => {
+  it('creates 10 posts with the same title sent at the same time, each with its own slug', async () => {
     const sara = await writer('sara');
     const saves = Array.from({ length: 10 }, () => sara.post('/api/posts', { title: 'Same title', markdown: 'x' }));
 

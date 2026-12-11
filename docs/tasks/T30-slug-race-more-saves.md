@@ -11,8 +11,8 @@ When two saves pick the same free slug, `savePost` (server/src/posts/service.ts)
 - Other errors are still thrown and logged as now.
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "creates 10 posts with the same title sent at the same time, each with its own slug" (server/src/posts/review-m2.test.ts) is removed, and the test passes.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "creates 10 posts with the same title sent at the same time, each with its own slug" (server/src/posts/review-m2.test.ts) is removed, and the test passes.
 
 ## Blocks
 HTTP status codes, Data modeling, Regression tests

@@ -53,7 +53,9 @@ export function toOwnPost(p: PostDoc): OwnPost {
 
 export type SaveResult = { ok: true; post: OwnPost } | { ok: false; reason: 'invalid'; fields: FieldErrors } | { ok: false; reason: 'not-found' };
 
-const SLUG_RETRIES = 3;
+// Each duplicate-key retry means another save took that slug, so every round one of the racing saves wins and the loop ends.
+// The cap only guards against a runaway loop; it sits far above any real burst of saves from one writer.
+const SLUG_RETRIES = 100;
 
 /** Creates the post (no id) or updates the writer's own post. A taken slug gets -2, -3... */
 export async function savePost(userId: string, id: string | null, input: unknown): Promise<SaveResult> {
