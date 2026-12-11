@@ -11,9 +11,9 @@ A long word or link with no spaces (a pasted URL is enough) in a post's title or
 - The rule lives in the shared styles (client/src/styles/app.css), not in one screen.
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] A browser test shows a long title and excerpt on Home and the writer page do not scroll sideways at 375px, without leaving such a post on Home for other tests.
-- [ ] The expected-failure mark on "a long unbroken word in a post's text does not make the post page scroll sideways at 375px" (e2e/review-m2.spec.ts) is removed, and the test passes.
+- [x] `npm run check` passes.
+- [x] A browser test shows a long title and excerpt on Home and the writer page do not scroll sideways at 375px, without leaving such a post on Home for other tests.
+- [x] The expected-failure mark on "a long unbroken word in a post's text does not make the post page scroll sideways at 375px" (e2e/review-m2.spec.ts) is removed, and the test passes.
 
 ## Blocks
 Responsive design, Design, Regression tests

@@ -270,6 +270,9 @@ a { color: inherit; }
 .feed-excerpt { margin: 0; color: var(--ink-2); font: var(--text-excerpt)/var(--leading-body) var(--font-read); }
 
 /* ---------- Prose: a rendered post (preview + post page) ---------- */
+/* Long unbroken words and pasted links wrap inside their column instead of widening the page; tables and code keep scrolling. */
+.prose, .prose-title, .feed-title, .feed-excerpt { overflow-wrap: anywhere; }
+.prose table { overflow-wrap: normal; }
 .prose { max-width: var(--measure); margin: 0 auto; font: var(--text-body)/var(--leading-body) var(--font-read); }
 .prose-title { margin: 0 0 var(--s-2); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 600; letter-spacing: -0.01em; }
 .prose-byline { margin: 0 0 var(--s-6); font: var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--ink-3); }
