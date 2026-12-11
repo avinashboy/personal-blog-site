@@ -11,8 +11,8 @@ Opening `/?page=50` (or `/@username?page=50`) when there are fewer posts shows t
 - Reuse the same wording and component as My posts' past-the-end state (Design rule: a piece a second screen needs becomes a shared component).
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "a page past the end of Home or a writer page does not claim there are no posts, and links back to page 1" (client/src/features/reading/review-m2.test.tsx) is removed, and the test passes.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "a page past the end of Home or a writer page does not claim there are no posts, and links back to page 1" (client/src/features/reading/review-m2.test.tsx) is removed, and the test passes.
 
 ## Blocks
 Screen states, Pagination, Regression tests

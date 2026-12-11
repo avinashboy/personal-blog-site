@@ -1,10 +1,11 @@
-// The states every public list of posts goes through: loading, couldn't load, empty, or the feed with its pager.
+// The states every public list of posts goes through: loading, couldn't load, empty, past the last page, or the feed with its pager.
 import type { ReactNode } from 'react';
 import { Alert } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { Feed } from '../../components/Feed.tsx';
 import { Loading } from '../../components/Loading.tsx';
 import { Pager } from '../../components/Pager.tsx';
+import { PastTheEnd } from '../../components/PastTheEnd.tsx';
 import type { Loaded } from '../../lib/useLoad.ts';
 import type { FeedPage } from './readingApi.ts';
 
@@ -22,7 +23,7 @@ export function FeedList({ feed, onRetry, empty, hrefFor }: Props) {
     return <Alert action={<Button onClick={onRetry}>Try again</Button>}>Couldn&apos;t load posts. Check your connection, then try again.</Alert>;
   }
   const { posts, page, pageSize, total } = feed.data;
-  if (posts.length === 0) return <>{empty}</>;
+  if (posts.length === 0) return total > 0 ? <PastTheEnd firstPage={hrefFor(1)} /> : <>{empty}</>;
   return (
     <>
       <Feed posts={posts} />

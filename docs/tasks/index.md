@@ -31,7 +31,7 @@ Milestones:
 | T29 | Keep a published post from being saved without a title or text | M2 | fix | T09 | done | from M2 review; medium |
 | T32 | Wrap long words and links so public pages never scroll sideways on phones | M2 | fix | T10, T11 | done | from M2 review; medium |
 | T30 | Give every save its own slug when many arrive at once | M2 | fix | T07 | done | from M2 review; low |
-| T31 | Show "nothing on this page" on Home and writer pages past the last page | M2 | fix | T11 | in-progress | from M2 review; low |
+| T31 | Show "nothing on this page" on Home and writer pages past the last page | M2 | fix | T11 | done | from M2 review; low |
 | T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | todo |  |
 | T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | todo |  |
 | T15 | Writers can change their password and delete their account | M3 | build | T13 | todo |  |

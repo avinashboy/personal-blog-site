@@ -7,6 +7,7 @@ import { Button, ButtonLink } from '../../components/Button.tsx';
 import { EmptyState } from '../../components/EmptyState.tsx';
 import { Loading } from '../../components/Loading.tsx';
 import { Pager } from '../../components/Pager.tsx';
+import { PastTheEnd } from '../../components/PastTheEnd.tsx';
 import { Tabs } from '../../components/Tabs.tsx';
 import { ApiError, GENERIC_ERROR } from '../../lib/api.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
@@ -70,9 +71,7 @@ export function DashboardPage() {
           {list.posts.length > 0 ? (
             <PostsTable posts={list.posts} busyId={busyId} onPublish={(p) => change(p, publishPost)} onUnpublish={(p) => change(p, unpublishPost)} />
           ) : (
-            <EmptyState title="Nothing on this page" action={<ButtonLink to="/dashboard">Go to the first page</ButtonLink>}>
-              Your list is shorter than this page number.
-            </EmptyState>
+            <PastTheEnd firstPage="/dashboard" />
           )}
           {list.total > list.pageSize && <Pager page={page} pageSize={list.pageSize} total={list.total} hrefFor={pageHref} />}
         </>

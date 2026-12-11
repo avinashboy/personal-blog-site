@@ -12,7 +12,7 @@ const pastTheEnd: Loaded<FeedPage> = { status: 'ready', data: { posts: [], page:
 
 describe('review M2', () => {
   // T31: a page number past the end shows "No posts yet" on Home and the writer page, and no way back.
-  it.fails('a page past the end of Home or a writer page does not claim there are no posts, and links back to page 1', () => {
+  it('a page past the end of Home or a writer page does not claim there are no posts, and links back to page 1', () => {
     const home = renderToStaticMarkup(<MemoryRouter><HomeScreen feed={pastTheEnd} onRetry={() => {}} loggedIn={false} /></MemoryRouter>);
     const writer = renderToStaticMarkup(<MemoryRouter><WriterScreen username="sara" feed={pastTheEnd} onRetry={() => {}} /></MemoryRouter>);
 
