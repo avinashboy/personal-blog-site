@@ -34,10 +34,16 @@ describe('SiteLayout', () => {
     expect(html).toMatch(/href="\/dashboard"[^>]*>My posts</);
     expect(html).not.toContain('Log in');
     expect(html).not.toContain('Staff');
+    expect(html).not.toContain('Settings');
+    expect(html).not.toContain('Log out');
   });
 
-  it('adds a Staff link for an admin', () => {
-    expect(renderSite({ username: 'boss', role: 'admin' })).toMatch(/href="\/admin"[^>]*>Staff</);
+  it('gives an admin Staff, Settings and Log out beside My posts (T38: staff screens use this frame)', () => {
+    const html = renderSite({ username: 'boss', role: 'admin' });
+    expect(html).toMatch(/href="\/admin"[^>]*>Staff</);
+    expect(html).toMatch(/href="\/settings"[^>]*>Settings</);
+    expect(html).toMatch(/<button[^>]*>Log out</);
+    expect(html).toMatch(/href="\/dashboard"[^>]*>My posts</);
   });
 });
 

@@ -44,7 +44,7 @@ Milestones:
 | T17 | Staff can find and suspend accounts | M4 | build | T11 | done |  |
 | T18 | Staff can hide and unhide posts | M4 | build | T17 | done |  |
 | T19 | Make your account the admin | M4 | you | T17 | done |  |
-| T38 | Staff accounts see Log out and Settings in the header | M4 | fix | T17 | todo |  |
+| T38 | Staff accounts see Log out and Settings in the header | M4 | fix | T17 | done |  |
 | T20 | Review milestone 4 | M4 | review | T17, T18, T19, T38 | todo |  |
 | T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | todo |  |
 | T22 | Before going live: domain and hosting | M4 | you | T21 | todo | only before going live; not needed for the build |

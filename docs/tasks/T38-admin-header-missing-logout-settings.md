@@ -11,9 +11,9 @@ After making their account the admin (T19) and logging in again, the user sees n
 - Find the real cause first (layout overflow, a branch that drops items for admins, a menu that does not open, or the session not carrying what the header needs) and fix it once in the shared header code.
 
 ## Done when
-- [ ] A regression test (browser test) logs in as an admin and finds Staff, Settings and Log out at 375px and 1440px, and logging out works. It fails without the fix.
-- [ ] A writer's header is unchanged, checked by a test.
-- [ ] `npm run check` passes.
+- [x] A regression test (browser test) logs in as an admin and finds Staff, Settings and Log out at 375px and 1440px, and logging out works. It fails without the fix.
+- [x] A writer's header is unchanged, checked by a test.
+- [x] `npm run check` passes.
 
 ## Blocks
 Role-based access, Responsive design, Regression tests

@@ -306,7 +306,7 @@ a { color: inherit; }
   .preview-label { display: none; }
   .is-preview .editor-body { display: none; }
   .is-preview .preview { display: block; flex: 1; }
-  .site-header { padding: 0 var(--s-4); }
+  .site-header { height: auto; min-height: var(--toolbar-h); flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
   .site-main { padding: var(--s-6) var(--s-4); }
   .table, .table tbody { display: block; width: 100%; }
   .table thead { display: none; }
