@@ -42,7 +42,7 @@ Milestones:
 | T36 | Keep the login lock when many Settings password guesses arrive at once | M3 | fix | T15 | done | from automated security scan of T15; medium |
 | T37 | A request on a session that was just ended gets 401, not 500 | M3 | fix | T15 | done | from M3 review; low |
 | T17 | Staff can find and suspend accounts | M4 | build | T11 | done |  |
-| T18 | Staff can hide and unhide posts | M4 | build | T17 | in-progress |  |
+| T18 | Staff can hide and unhide posts | M4 | build | T17 | todo |  |
 | T19 | Make your account the admin | M4 | you | T17 | todo |  |
 | T20 | Review milestone 4 | M4 | review | T17, T18, T19 | todo |  |
 | T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | todo |  |
