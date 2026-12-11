@@ -58,7 +58,7 @@ Milestones:
 | T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | done |  |
 | T22 | Before going live: domain and hosting | M4 | you | T21 | todo | only before going live; not needed for the build |
 | T47 | Security: logins, sessions and password reset | M5 | security | T21 | done |  |
-| T48 | Security: who can see and change what | M5 | security | T21 | todo |  |
+| T48 | Security: who can see and change what | M5 | security | T21 | done |  |
 | T49 | Security: hostile input | M5 | security | T21 | todo |  |
 | T50 | Security: private data in storage, logs and errors | M5 | security | T21 | todo |  |
 | T51 | Security: secrets in the code and git history | M5 | security | T21 | todo |  |

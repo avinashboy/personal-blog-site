@@ -14,11 +14,11 @@ Who may read, change and delete each thing: writers, visitors and staff. Try to 
 - Areas skipped because they do not apply: file uploads, payments, AI features.
 
 ## Blocks to check
-- [ ] (Authorization) Every action checks on the server that this user may do it. Hiding a button does not count as the check.
-- [ ] (Owner-only access) A logged-in user who asks for another user's item by its id is refused, for reading, changing and deleting.
-- [ ] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role.
-- [ ] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
-- [ ] (Soft delete) A deleted item disappears for the user and can be restored for a set period.
+- [x] (Authorization) Every action checks on the server that this user may do it. Hiding a button does not count as the check.
+- [x] (Owner-only access) A logged-in user who asks for another user's item by its id is refused, for reading, changing and deleting.
+- [x] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role.
+- [x] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
+- [x] (Soft delete) A deleted item disappears for the user and can be restored for a set period.
 
 ## How to rate a finding
 Rate each finding against this app as it is really used: a public text blog service: anyone can sign up free as a writer, readers need no account, and the platform owner has admin staff tools; it runs on the owner's own machine for now and will go live on the internet.
@@ -39,11 +39,32 @@ Every finding says what an attacker gains. A good practice that was skipped, wit
 ## Findings
 Filled in by the reviewer, worst first. "None" when nothing was found.
 
+None.
+
 ## Tried and held
 Filled in by the reviewer: what was tried and did not break, in a few lines.
+
+Probes are in `server/src/review-t48.test.ts` (all pass).
+- Sara on Tom's draft, published and trashed posts, by id in lower and upper case: read, save, publish, unpublish, trash, restore all 404, no text leaked, nothing changed; her lists stay empty.
+- A save with `userId`, `status`, `hidden`, `deletedAt` or `_id` in the body: the extra fields are dropped. A hidden post stays hidden through save, unpublish, trash, restore and republish.
+- Public routes: draft, unpublished, trashed, hidden and suspended writers' posts are 404 (also for a writer or admin asking, and with the username in capitals), and none appear in the feed or writer page; public answers carry no ids, emails or roles.
+- A writer on staff routes with the path in other casing or with a trailing slash: 404, nothing suspended.
+- An admin suspending another admin or themselves, id in any casing: 400, nobody suspended. An admin gets 404 on a writer's draft through the writer routes and the hide route, and the staff list leaves drafts out.
+- Settings with another account's id in the query or body: only the caller's own account is read, changed or deleted.
+- A visitor holding a valid CSRF token on every writer and settings route (also `/api/POSTS/mine` and a trailing slash): 401; on every staff route: 404; nothing changed.
+- Ids are ObjectIds; the existing "id changed by one finds nothing" test in `posts/posts.test.ts` holds.
 
 ## Noted
 Filled in by the reviewer: things seen that are not findings, one line each.
 
+- Restore has no time limit of its own: a post trashed over 30 days ago restores until MongoDB's TTL sweep (about once a minute) removes it. The writer only gets back their own post a minute late.
+- ObjectIds carry their creation time, so a staff-visible or own id tells when the account or post was made.
+- A deleted account's username becomes free (as planned), so a new sign-up can take over its old public addresses `/@name/slug`.
+
 ## Not tested
 Filled in by the reviewer: what this task did not cover.
+
+- The browser screens' own guards (only the server API was probed; the screens rely on it).
+- The e2e-only `GET /e2e/make-admin` route (accepted decision; it is only in `server/scripts/e2e-api.ts`, not in `createApp`).
+- Race timing between suspension or account deletion and requests already in flight (accepted in the plan).
+- File uploads, payments, AI features: not in this app.
