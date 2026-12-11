@@ -36,7 +36,9 @@ Milestones:
 | T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | done |  |
 | T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | done |  |
 | T15 | Writers can change their password and delete their account | M3 | build | T13 | done |  |
-| T16 | Review milestone 3 | M3 | review | T13, T14, T15 | todo |  |
+| T16 | Review milestone 3 | M3 | review | T13, T14, T15 | done |  |
+| T34 | Keep the 3-emails-an-hour reset cap when many requests arrive at once | M3 | fix | T14 | todo | from M3 review; medium |
+| T35 | Retire waiting reset links when the password is changed in Settings | M3 | fix | T15 | todo | from M3 review; low |
 | T17 | Staff can find and suspend accounts | M4 | build | T11 | todo |  |
 | T18 | Staff can hide and unhide posts | M4 | build | T17 | todo |  |
 | T19 | Make your account the admin | M4 | you | T17 | todo |  |

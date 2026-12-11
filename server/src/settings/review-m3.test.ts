@@ -1,0 +1,100 @@
+// Findings from the milestone 3 review (T16). Each failing finding is marked it.fails until its fix task lands.
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { User } from '../users/model.ts';
+import { Post } from '../posts/model.ts';
+import { browser, clearDb, outbox, startTestApp, stopTestApp } from '../test/setup.ts';
+import { signUp } from '../auth/service.ts';
+import { requestReset } from '../auth/reset.ts';
+
+let app: Awaited<ReturnType<typeof startTestApp>>;
+beforeAll(async () => {
+  app = await startTestApp();
+});
+afterAll(stopTestApp);
+beforeEach(async () => {
+  await clearDb();
+  outbox.outbox.length = 0;
+});
+
+type Client = Awaited<ReturnType<typeof browser>>;
+const deps = { mailer: outbox, appUrl: 'http://localhost:5173' };
+
+async function writer(username: string, password = 'right password'): Promise<Client> {
+  const agent = await browser(app);
+  const res = await agent.post('/api/auth/signup', { username, email: `${username}@example.com`, password });
+  agent.csrfToken = res.body.csrfToken;
+  return agent;
+}
+
+async function login(email: string, password: string): Promise<Client> {
+  const agent = await browser(app);
+  const res = await agent.post('/api/auth/login', { email, password });
+  agent.csrfToken = res.body.csrfToken;
+  return agent;
+}
+
+const tokenFromLastEmail = () => new URL(outbox.outbox.at(-1)!.text.match(/http\S+/)![0]).searchParams.get('token')!;
+
+describe('review M3', () => {
+  // T34: the cap is count-then-insert, so a burst of requests sent at once gets far more than 3 emails into the inbox.
+  it.fails('sends at most 3 reset emails to one account even when many requests arrive at once', async () => {
+    await signUp({ username: 'sara', email: 'sara@example.com', password: 'old password' });
+    await Promise.all(Array.from({ length: 20 }, () => requestReset({ email: 'sara@example.com' }, deps)));
+    expect(outbox.outbox.length).toBeLessThanOrEqual(3);
+  });
+
+  // T35: a password change from Settings leaves every reset link already emailed still working.
+  it.fails('retires waiting reset links when the password is changed in Settings', async () => {
+    const sara = await writer('sara', 'old password');
+    await requestReset({ email: 'sara@example.com' }, deps);
+    const token = tokenFromLastEmail();
+    const changed = await sara.post('/api/settings/password', { currentPassword: 'old password', newPassword: 'new password 1' });
+    expect(changed.status).toBe(200);
+    const visitor = await browser(app);
+    const res = await visitor.post('/api/auth/reset-password', { token, password: 'attacker password' });
+    expect(res.status).toBe(410);
+  });
+
+  // Probes that hold today; kept as regression guards for the attacks the review tried.
+  it('refuses to trash, restore, edit or publish another writer\'s post, and a trashed post can only be restored', async () => {
+    const sara = await writer('sara');
+    const tom = await writer('tom');
+    const { id } = (await sara.post('/api/posts', { title: 'Mine', markdown: 'Text' })).body.post;
+    expect((await tom.post(`/api/posts/${id}/trash`)).status).toBe(404);
+    expect((await sara.post(`/api/posts/${id}/trash`)).status).toBe(204);
+    expect((await tom.post(`/api/posts/${id}/restore`)).status).toBe(404);
+    expect((await sara.post(`/api/posts/${id}/publish`)).status).toBe(404);
+    const put = await request(app).put(`/api/posts/${id}`).send({ title: 'x', markdown: 'y' })
+      .set({ 'X-Forwarded-Proto': 'https', Cookie: sara.cookie(), 'X-CSRF-Token': sara.csrfToken });
+    expect(put.status).toBe(404);
+    expect((await Post.findById(id).lean())!.deletedAt).not.toBeNull();
+  });
+
+  it('deleting an account touches only that account, and its old session is refused', async () => {
+    const sara = await writer('sara');
+    const tom = await writer('tom');
+    await tom.post('/api/posts', { title: 'Tom', markdown: 'Text' });
+    const saraElsewhere = await login('sara@example.com', 'right password');
+    expect((await sara.post('/api/settings/delete-account', { password: 'right password', userId: 'x' })).status).toBe(204);
+    expect(await User.countDocuments({ username: 'tom' })).toBe(1);
+    expect(await Post.countDocuments()).toBe(1);
+    expect((await saraElsewhere.get('/api/settings')).status).toBe(401);
+    expect((await tom.get('/api/settings')).status).toBe(200);
+  });
+
+  it('refuses settings changes without the CSRF token or a login', async () => {
+    const sara = await writer('sara');
+    expect((await sara.post('/api/settings/delete-account', { password: 'right password' }, {})).status).toBe(403);
+    expect((await (await browser(app)).post('/api/settings/password', { currentPassword: 'a', newPassword: 'bbbbbbbb' })).status).toBe(401);
+  });
+
+  it('a session ended by a password change stays ended', async () => {
+    const sara = await writer('sara', 'old password');
+    const other = await login('sara@example.com', 'old password');
+    await sara.post('/api/settings/password', { currentPassword: 'old password', newPassword: 'new password 1' });
+    expect((await other.get('/api/posts/mine')).status).toBe(401);
+    expect((await other.post('/api/settings/password', { currentPassword: 'new password 1', newPassword: 'third password' })).status).toBeGreaterThanOrEqual(400);
+    expect((await sara.get('/api/posts/mine')).status).toBe(200);
+  });
+});
