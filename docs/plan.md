@@ -239,6 +239,7 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Client Markdown tests run in jsdom; other client tests run in node (left to Claude, during the build)
 - Publish and unpublish are POST /api/posts/:id/publish and /unpublish; My posts pages are 50 posts, with no page-size option (left to Claude, during the build)
 - The posts table uses the shared .table class directly; Tabs, Pager, EmptyState and Loading are shared components (left to Claude, during the build)
+- A bad ?page= in the address shows page 1, while the API answers 400 for one; the post-handle helper lives in client/src/lib so shared components do not import from a feature (left to Claude, during the build)
 - The slug rule is copied in the client so the link follows the title as it is typed; the server stays the authority, and both copies are tested with the same cases (left to Claude, during the build)
 - Markdown HTML is cleaned to an allowlist (text, headings, lists, quotes, code, tables, links; only href/title/align/start/class, class only for the renderer's own); task-list checkboxes are dropped (left to Claude, during the build)
 
