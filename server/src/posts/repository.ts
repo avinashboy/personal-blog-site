@@ -72,3 +72,11 @@ export async function setOwnPostStatus(
   if (!mongoose.isValidObjectId(id)) return null;
   return Post.findOneAndUpdate(ownFilter(userId, id), { $set: set }, { returnDocument: 'after' }).lean<PostDoc>();
 }
+
+/** What anyone may read: published, not hidden by staff, not in the trash. (The writer must also be active.) */
+export const PUBLIC_FILTER = { status: 'published', hidden: false, deletedAt: null } as const;
+
+/** The writer's public post with this slug, or null. */
+export async function findPublicPost(userId: mongoose.Types.ObjectId, slug: string): Promise<PostDoc | null> {
+  return Post.findOne({ ...PUBLIC_FILTER, userId, slug }).lean<PostDoc>();
+}

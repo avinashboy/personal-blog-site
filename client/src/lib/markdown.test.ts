@@ -48,6 +48,9 @@ describe('renderMarkdown', () => {
     expect(dom.querySelector('pre code.language-js')?.textContent).toBe('const x = 1 < 2;\n');
     expect(dom.querySelector('div.table-wrap table th')?.textContent).toBe('Name');
     expect(dom.querySelector('td[align="right"]')?.textContent).toBe('1');
+    // Both scroll sideways inside themselves, so they take keyboard focus.
+    expect(dom.querySelector('pre')?.getAttribute('tabindex')).toBe('0');
+    expect(dom.querySelector('div.table-wrap')?.getAttribute('tabindex')).toBe('0');
     expect(dom.querySelector('a')?.getAttribute('href')).toBe('https://example.com/page');
   });
 

@@ -5,6 +5,7 @@ import type { Env } from './config/env.ts';
 import { healthRouter } from './health/routes.ts';
 import { authRouter } from './auth/routes.ts';
 import { postsRouter } from './posts/routes.ts';
+import { publicPostsRouter } from './posts/publicRoutes.ts';
 import { sessionMiddleware } from './auth/session.ts';
 import { csrfProtection } from './auth/csrf.ts';
 import { logger, errorDetail } from './lib/logger.ts';
@@ -27,6 +28,7 @@ export async function createApp(env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET
   const api = express.Router();
   api.use(healthRouter);
   api.use(authRouter);
+  api.use(publicPostsRouter);
   api.use(postsRouter);
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

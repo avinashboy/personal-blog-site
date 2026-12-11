@@ -54,3 +54,8 @@ export function isDuplicateKey(err: unknown, field: string): boolean {
   const e = err as { code?: number; keyPattern?: Record<string, unknown> } | null;
   return e?.code === 11000 && !!e.keyPattern && field in e.keyPattern;
 }
+
+/** The writer behind a public address; null when the username is unknown or the account is suspended. */
+export async function findActiveUserByUsername(username: string): Promise<UserDoc | null> {
+  return User.findOne({ username, suspended: false }).lean<UserDoc>();
+}

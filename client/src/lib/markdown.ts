@@ -20,6 +20,8 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   if (cls !== null && !(node.tagName === 'DIV' && cls === 'table-wrap') && !(node.tagName === 'CODE' && /^language-[\w-]+$/.test(cls))) {
     node.removeAttribute('class');
   }
+  // Code blocks and tables scroll sideways inside themselves, so keyboard users must be able to reach them.
+  if (node.tagName === 'PRE' || node.getAttribute('class') === 'table-wrap') node.setAttribute('tabindex', '0');
 });
 
 function markedFor(headingOffset: number) {

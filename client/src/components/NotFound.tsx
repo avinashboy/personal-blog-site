@@ -1,12 +1,21 @@
 // The Not found message: never says why (missing, someone else's, removed), with a way back.
-import { Link } from 'react-router';
+import { ButtonLink } from './Button.tsx';
 
 export function NotFound({ backTo = '/', backLabel = 'Go to the home page' }: { backTo?: string; backLabel?: string }) {
   return (
-    <div className="empty">
-      <h1 className="page-title">Not found</h1>
-      <p>This page doesn&apos;t exist. The link may be wrong, or the post is no longer here.</p>
-      <Link className="link" to={backTo}>{backLabel}</Link>
-    </div>
+    <>
+      <h1 className="page-title">This page doesn&apos;t exist</h1>
+      <p className="page-lede">The link may be wrong, or the post is no longer here.</p>
+      <ButtonLink variant="primary" to={backTo}>{backLabel}</ButtonLink>
+    </>
+  );
+}
+
+/** Not found as a whole page inside the site frame: unknown addresses and every post that isn't public. */
+export function NotFoundPage() {
+  return (
+    <main className="site-main">
+      <NotFound />
+    </main>
   );
 }

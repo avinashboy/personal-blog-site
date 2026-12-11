@@ -8,6 +8,8 @@ import { RequireAuth } from './features/auth/RequireAuth.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { EditorPage } from './features/editor/EditorPage.tsx';
 import { useAuth } from './features/auth/AuthContext.tsx';
+import { PostPage } from './features/reading/PostPage.tsx';
+import { NotFoundPage } from './components/NotFound.tsx';
 
 export function App() {
   const { user } = useAuth();
@@ -17,6 +19,8 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path=":handle/:slug" element={<PostPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       {/* One route for /write/new and /write/:id, so the editor stays put when the first save moves the address. */}

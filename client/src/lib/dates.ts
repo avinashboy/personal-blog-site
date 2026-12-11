@@ -16,3 +16,8 @@ export function timeAgo(iso: string, now: number = Date.now(), timeZone?: string
   if (age < 24 * HOUR) return `${Math.floor(age / HOUR)} h ago`;
   return shortDate(iso, timeZone);
 }
+
+/** "December 3, 2026" in the given (default: the browser's) time zone. */
+export function longDate(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone }).format(new Date(iso));
+}

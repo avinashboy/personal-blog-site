@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shortDate, timeAgo } from './dates.ts';
+import { longDate, shortDate, timeAgo } from './dates.ts';
 
 describe('dates (Store times in UTC)', () => {
   it('shows one stored UTC moment in each reader’s own time zone', () => {
@@ -19,5 +19,13 @@ describe('dates (Store times in UTC)', () => {
     expect(timeAgo('2026-12-11T11:58:00Z', now)).toBe('2 min ago');
     expect(timeAgo('2026-12-11T09:00:00Z', now)).toBe('3 h ago');
     expect(timeAgo('2026-12-01T09:00:00Z', now, 'UTC')).toBe('Dec 1');
+  });
+});
+
+describe('longDate', () => {
+  it('shows a post published at 05:00 UTC on December 3 as December 3 in UTC and December 2 in UTC-10', () => {
+    const published = '2026-12-03T05:00:00.000Z';
+    expect(longDate(published, 'UTC')).toBe('December 3, 2026');
+    expect(longDate(published, 'Pacific/Honolulu')).toBe('December 2, 2026');
   });
 });

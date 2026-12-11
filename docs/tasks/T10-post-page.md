@@ -9,11 +9,11 @@ Milestone: M2 · Type: build · Depends on: T08
 Store times in UTC
 
 ## Done when
-- [ ] A published post shows title, writer link, date and the rendered body to a logged-out visitor.
-- [ ] Draft, trashed, hidden, suspended-writer and missing posts all show the same Not found page, and the API returns 404 for each.
-- [ ] The writer's own draft is also Not found at the public address (drafts are only seen in the editor).
-- [ ] (Store times in UTC) Times are stored in UTC and shown in the user's time zone: a post published at 05:00 UTC on December 3 shows December 3 to a reader in UTC and December 2 to a reader in UTC-10.
-- [ ] A post with a script in its Markdown shows the script as text and nothing runs.
+- [x] A published post shows title, writer link, date and the rendered body to a logged-out visitor.
+- [x] Draft, trashed, hidden, suspended-writer and missing posts all show the same Not found page, and the API returns 404 for each.
+- [x] The writer's own draft is also Not found at the public address (drafts are only seen in the editor).
+- [x] (Store times in UTC) Times are stored in UTC and shown in the user's time zone: a post published at 05:00 UTC on December 3 shows December 3 to a reader in UTC and December 2 to a reader in UTC-10.
+- [x] A post with a script in its Markdown shows the script as text and nothing runs.
 
 ## How to test
 - Code tests: the public post API for every hidden case; dates.

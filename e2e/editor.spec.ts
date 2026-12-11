@@ -66,5 +66,5 @@ test('asks before leaving with unsaved changes, and shows Not found for a post t
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Saved just now')).toBeVisible();
   await page.goto('/write/000000000000000000000000');
-  await expect(page.getByRole('heading', { level: 1, name: 'Not found' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: "This page doesn't exist" })).toBeVisible();
 });

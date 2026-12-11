@@ -22,3 +22,13 @@ export async function seriousA11yProblems(page: Page) {
   const axe = await new AxeBuilder({ page }).analyze();
   return axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
 }
+
+/** Saves a post through the API as the logged-in writer on `page`, and publishes it unless told not to. Returns its slug. */
+export async function writePost(page: Page, post: { title: string; markdown: string }, publish = true): Promise<string> {
+  const csrf = { 'X-CSRF-Token': (await (await page.request.get('/api/auth/session')).json()).csrfToken };
+  const saved = await page.request.post('/api/posts', { data: { ...post, slug: '' }, headers: csrf });
+  expect(saved.status()).toBe(201);
+  const { id, slug } = (await saved.json()).post;
+  if (publish) expect((await page.request.post(`/api/posts/${id}/publish`, { headers: csrf })).status()).toBe(200);
+  return slug;
+}
