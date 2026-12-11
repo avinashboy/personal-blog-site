@@ -10,18 +10,13 @@ const resetTokenSchema = new mongoose.Schema({
   expiresAt: { type: Date, required: true },
   usedAt: { type: Date, default: null },
 });
-// MongoDB removes a token once it has expired; until then it still counts towards the hourly email cap.
+// MongoDB removes a token once it has expired.
 resetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const ResetToken = mongoose.model('ResetToken', resetTokenSchema);
 
 export async function saveResetToken(userId: mongoose.Types.ObjectId, tokenHash: string, now: Date): Promise<void> {
   await ResetToken.create({ userId, tokenHash, createdAt: now, expiresAt: new Date(now.getTime() + TOKEN_LIFETIME_MS) });
-}
-
-/** Reset emails sent to this account in the hour before `now`. */
-export function countRecentTokens(userId: mongoose.Types.ObjectId, now: Date): Promise<number> {
-  return ResetToken.countDocuments({ userId, createdAt: { $gt: new Date(now.getTime() - TOKEN_LIFETIME_MS) } });
 }
 
 /** Marks a live token used, in one atomic step so it works only once. Returns its user, or null when expired, used or unknown. */

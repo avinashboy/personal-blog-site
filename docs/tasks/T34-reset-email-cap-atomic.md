@@ -11,8 +11,8 @@ The plan allows at most 3 reset emails per account per hour. `requestReset` (ser
 - The existing one-at-a-time cap test and the hour-later test keep passing.
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "sends at most 3 reset emails to one account even when many requests arrive at once" (server/src/settings/review-m3.test.ts) is removed, and the test passes.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "sends at most 3 reset emails to one account even when many requests arrive at once" (server/src/settings/review-m3.test.ts) is removed, and the test passes.
 
 ## Blocks
 Account recovery, Regression tests

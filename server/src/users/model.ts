@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     failedLogins: { type: Number, default: 0, required: true },
     failedLoginsSince: { type: Date, default: null },
     lockUntil: { type: Date, default: null },
+    // When reset emails went out in the last hour; the cap is checked and recorded here in one atomic update.
+    resetEmailsAt: { type: [Date], default: [] },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );

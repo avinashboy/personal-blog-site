@@ -37,8 +37,8 @@ async function login(email: string, password: string): Promise<Client> {
 const tokenFromLastEmail = () => new URL(outbox.outbox.at(-1)!.text.match(/http\S+/)![0]).searchParams.get('token')!;
 
 describe('review M3', () => {
-  // T34: the cap is count-then-insert, so a burst of requests sent at once gets far more than 3 emails into the inbox.
-  it.fails('sends at most 3 reset emails to one account even when many requests arrive at once', async () => {
+  // T34 (fixed): the cap used to be count-then-insert, so a burst of requests sent at once got far more than 3 emails through.
+  it('sends at most 3 reset emails to one account even when many requests arrive at once', async () => {
     await signUp({ username: 'sara', email: 'sara@example.com', password: 'old password' });
     await Promise.all(Array.from({ length: 20 }, () => requestReset({ email: 'sara@example.com' }, deps)));
     expect(outbox.outbox.length).toBeLessThanOrEqual(3);

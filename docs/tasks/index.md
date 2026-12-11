@@ -37,7 +37,7 @@ Milestones:
 | T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | done |  |
 | T15 | Writers can change their password and delete their account | M3 | build | T13 | done |  |
 | T16 | Review milestone 3 | M3 | review | T13, T14, T15 | done |  |
-| T34 | Keep the 3-emails-an-hour reset cap when many requests arrive at once | M3 | fix | T14 | todo | from M3 review; medium |
+| T34 | Keep the 3-emails-an-hour reset cap when many requests arrive at once | M3 | fix | T14 | done | from M3 review; medium |
 | T35 | Retire waiting reset links when the password is changed in Settings | M3 | fix | T15 | todo | from M3 review; low |
 | T36 | Keep the login lock when many Settings password guesses arrive at once | M3 | fix | T15 | todo | from automated security scan of T15; medium |
 | T37 | A request on a session that was just ended gets 401, not 500 | M3 | fix | T15 | todo | from M3 review; low |

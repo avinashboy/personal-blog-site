@@ -3,8 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { email as emailRule, fieldErrors, password, type FieldErrors } from './validation.ts';
 import { hashPassword } from './passwords.ts';
-import { countRecentTokens, retireResetTokens, saveResetToken, useResetToken } from './resetTokens.ts';
-import { findUserByEmail, findUserById, setPassword, toPublicUser, type PublicUser } from '../users/repository.ts';
+import { retireResetTokens, saveResetToken, TOKEN_LIFETIME_MS, useResetToken } from './resetTokens.ts';
+import { findUserByEmail, findUserById, reserveResetEmail, setPassword, toPublicUser, type PublicUser } from '../users/repository.ts';
 import type { EmailSender } from '../email/sender.ts';
 
 export const MAX_EMAILS_PER_HOUR = 3;
@@ -23,8 +23,7 @@ export async function requestReset(
   if (!parsed.success) return 'invalid';
   const user = await findUserByEmail(parsed.data.email);
   if (!user || user.suspended) return 'no-account';
-  // shortcut: count-then-insert lets a burst of parallel requests slip one or two past the cap; make it atomic if abused.
-  if ((await countRecentTokens(user._id, now)) >= MAX_EMAILS_PER_HOUR) return 'capped';
+  if (!(await reserveResetEmail(user._id, now, MAX_EMAILS_PER_HOUR, TOKEN_LIFETIME_MS))) return 'capped';
 
   const token = randomBytes(32).toString('base64url');
   await saveResetToken(user._id, hashToken(token), now);
