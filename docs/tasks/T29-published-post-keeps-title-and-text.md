@@ -12,9 +12,9 @@ Publishing checks that the post has a title and some text, but saving does not l
 - Drafts may still be saved empty, as the plan says.
 
 ## Done when
-- [ ] The editor blocks "Update post" with the hint when a published post's title or text is empty, with a test.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "refuses to save a published post with no title or no text, and the public post keeps its words" (server/src/posts/review-m2.test.ts) is removed, and the test passes.
+- [x] The editor blocks "Update post" with the hint when a published post's title or text is empty, with a test.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "refuses to save a published post with no title or no text, and the public post keeps its words" (server/src/posts/review-m2.test.ts) is removed, and the test passes.
 
 ## Blocks
 Input validation, Regression tests

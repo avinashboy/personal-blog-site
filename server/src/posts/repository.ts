@@ -60,9 +60,14 @@ export async function createPost(userId: string, fields: PostFields): Promise<Po
   return post.toObject<PostDoc>();
 }
 
-export async function updateOwnPost(userId: string, id: string, fields: PostFields): Promise<PostDoc | null> {
+/** A published post needs a title and some text; these filters make that part of the write itself, so no save can race past it. */
+const HAS_TEXT = { title: /\S/, markdown: /\S/ };
+
+/** Saves the fields; with `draftOnly` (a blank title or text) it only touches a post that is not published. */
+export async function updateOwnPost(userId: string, id: string, fields: PostFields, draftOnly = false): Promise<PostDoc | null> {
   if (!mongoose.isValidObjectId(id)) return null;
-  return Post.findOneAndUpdate(ownFilter(userId, id), { $set: fields }, { returnDocument: 'after' }).lean<PostDoc>();
+  const filter = { ...ownFilter(userId, id), ...(draftOnly && { status: 'draft' as const }) };
+  return Post.findOneAndUpdate(filter, { $set: fields }, { returnDocument: 'after' }).lean<PostDoc>();
 }
 
 export async function setOwnPostStatus(
@@ -71,7 +76,8 @@ export async function setOwnPostStatus(
   set: { status: PostDoc['status']; firstPublishedAt?: Date },
 ): Promise<PostDoc | null> {
   if (!mongoose.isValidObjectId(id)) return null;
-  return Post.findOneAndUpdate(ownFilter(userId, id), { $set: set }, { returnDocument: 'after' }).lean<PostDoc>();
+  const filter = { ...ownFilter(userId, id), ...(set.status === 'published' && HAS_TEXT) };
+  return Post.findOneAndUpdate(filter, { $set: set }, { returnDocument: 'after' }).lean<PostDoc>();
 }
 
 /** What anyone may read: published, not hidden by staff, not in the trash. (The writer must also be active.) */

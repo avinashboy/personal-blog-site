@@ -63,12 +63,15 @@ export async function savePost(userId: string, id: string | null, input: unknown
   const base = parsed.data.slug || slugify(title) || 'untitled';
 
   if (id && !(await findOwnPost(userId, id))) return { ok: false, reason: 'not-found' };
+  const missing = missingText({ title, markdown });
   for (let attempt = 1; ; attempt++) {
     const slug = await uniqueSlug(base, (s) => slugTaken(userId, s, id ?? undefined));
     const fields: PostFields = { title, slug, markdown, excerpt: makeExcerpt(markdown) };
     try {
-      const post = id ? await updateOwnPost(userId, id, fields) : await createPost(userId, fields);
-      return post ? { ok: true, post: toOwnPost(post) } : { ok: false, reason: 'not-found' };
+      const post = id ? await updateOwnPost(userId, id, fields, missing !== null) : await createPost(userId, fields);
+      if (post) return { ok: true, post: toOwnPost(post) };
+      // Nothing matched: gone, or published and this save would leave it without a title or text.
+      return missing && (await findOwnPost(userId, id!)) ? { ok: false, reason: 'invalid', fields: missing } : { ok: false, reason: 'not-found' };
     } catch (err) {
       // Two saves raced for the same free slug: look again.
       if (!isDuplicateKey(err, 'slug') || attempt >= SLUG_RETRIES) throw err;
@@ -100,16 +103,25 @@ export async function listOwn(userId: string, page: number): Promise<OwnPage> {
 
 export const PUBLISH_MESSAGES = { title: 'Add a title to publish', markdown: 'Add some text to publish' } as const;
 
+/** The publish messages for a blank title or text (spaces alone are not text), or null when both are there. */
+function missingText(post: { title: string; markdown: string }): FieldErrors | null {
+  const fields: FieldErrors = {};
+  if (!post.title.trim()) fields.title = PUBLISH_MESSAGES.title;
+  if (!post.markdown.trim()) fields.markdown = PUBLISH_MESSAGES.markdown;
+  return Object.keys(fields).length > 0 ? fields : null;
+}
+
 /** Publishes the post as last saved. It needs a title and some text; the first-published date is set once and kept. */
 export async function publishPost(userId: string, id: string): Promise<SaveResult> {
   const post = await findOwnPost(userId, id);
   if (!post) return { ok: false, reason: 'not-found' };
-  const fields: FieldErrors = {};
-  if (!post.title.trim()) fields.title = PUBLISH_MESSAGES.title;
-  if (!post.markdown.trim()) fields.markdown = PUBLISH_MESSAGES.markdown;
-  if (Object.keys(fields).length > 0) return { ok: false, reason: 'invalid', fields };
+  const missing = missingText(post);
+  if (missing) return { ok: false, reason: 'invalid', fields: missing };
+  // The write checks the title and text again, so a save that empties the post meanwhile cannot slip through.
   const updated = await setOwnPostStatus(userId, id, { status: 'published', firstPublishedAt: post.firstPublishedAt ?? new Date() });
-  return updated ? { ok: true, post: toOwnPost(updated) } : { ok: false, reason: 'not-found' };
+  if (updated) return { ok: true, post: toOwnPost(updated) };
+  const now = await findOwnPost(userId, id);
+  return now ? { ok: false, reason: 'invalid', fields: missingText(now) ?? {} } : { ok: false, reason: 'not-found' };
 }
 
 /** Turns the post back into a draft; it keeps its first-published date for the next publish. */

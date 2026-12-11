@@ -28,7 +28,7 @@ Milestones:
 | T10 | Anyone can read a published post | M2 | build | T08 | done |  |
 | T11 | Visitors browse the home page and writer pages | M2 | build | T10 | done |  |
 | T12 | Review milestone 2 | M2 | review | T07, T08, T09, T10, T11 | done |  |
-| T29 | Keep a published post from being saved without a title or text | M2 | fix | T09 | todo | from M2 review; medium |
+| T29 | Keep a published post from being saved without a title or text | M2 | fix | T09 | done | from M2 review; medium |
 | T32 | Wrap long words and links so public pages never scroll sideways on phones | M2 | fix | T10, T11 | todo | from M2 review; medium |
 | T30 | Give every save its own slug when many arrive at once | M2 | fix | T07 | todo | from M2 review; low |
 | T31 | Show "nothing on this page" on Home and writer pages past the last page | M2 | fix | T11 | todo | from M2 review; low |

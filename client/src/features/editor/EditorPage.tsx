@@ -139,7 +139,7 @@ export function EditorPage() {
     );
   }
 
-  const blocked = doc.saved?.status === 'published' ? null : publishBlock(doc);
+  const blocked = publishBlock(doc);
   const slugWarning = doc.saved?.status === 'published' && doc.slug !== doc.saved.slug;
   const describe = (field: string, extra?: string) => [fields[field] && `${field}-err`, extra].filter(Boolean).join(' ') || undefined;
   return frame(
@@ -199,17 +199,18 @@ interface ToolbarProps {
   onSave: (then?: (id: string) => Promise<OwnPost>) => void;
 }
 
-/** A draft: Save draft and Publish post (needs a title and text). A published post: Unpublish and Update post. */
+/** A draft: Save draft and Publish post. A published post: Unpublish and Update post. Publish and Update need a title and text. */
 function ToolbarActions({ doc, busy, onSave }: ToolbarProps) {
+  const blocked = publishBlock(doc);
   if (doc.saved?.status === 'published') {
     return (
       <div className="toolbar-actions">
         <Button variant="plain" onClick={() => onSave(unpublishPost)} disabled={busy}>Unpublish</Button>
-        <Button variant="primary" onClick={() => onSave()} disabled={busy}>Update post</Button>
+        <Button variant="primary" onClick={() => onSave()} disabled={busy || blocked !== null}
+          aria-describedby={blocked ? 'publish-hint' : undefined}>Update post</Button>
       </div>
     );
   }
-  const blocked = publishBlock(doc);
   return (
     <div className="toolbar-actions">
       <Button variant="plain" onClick={() => onSave()} disabled={busy}>Save draft</Button>

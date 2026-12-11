@@ -36,6 +36,11 @@ for (const width of [375, 1440]) {
       await page.getByLabel('Link to the post').fill('walking-to-work');
       await expect(page.getByText('Changing the link breaks the old one.')).toBeHidden();
 
+      // A published post can't be updated without text (T29).
+      await page.getByLabel('Post text in Markdown').fill('  ');
+      await expect(page.getByRole('button', { name: 'Update post' })).toBeDisabled();
+      await expect(page.getByText('Add some text to publish')).toBeVisible();
+
       await page.getByLabel('Post text in Markdown').fill('Second version.');
       await page.getByRole('button', { name: 'Update post' }).click();
       await expect(statusLine(page)).toContainText('Updated');
