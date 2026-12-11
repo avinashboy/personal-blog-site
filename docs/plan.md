@@ -229,6 +229,12 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - The API waits for the session store's database index before it starts, so a broken database fails loudly at startup (left to Claude, during the build)
 - Session cookie is always Secure: the live host must sit behind HTTPS that sets X-Forwarded-Proto, or logins will not stick (left to Claude, during the build)
 - Guessing is limited per account only (5 misses / 15 min); a per-address limit comes with rate limiting before going live (left to Claude, during the build)
+- The client uses a React Router data router (one catch-all route around App) so the leave-without-saving guard can work (left to Claude, during the build)
+- Request bodies may be up to 1 MB, so a 100,000-character post fits once encoded (left to Claude, during the build)
+- The shared Write / Preview toggle (Segmented) was built in T08, where it is first used (left to Claude, during the build)
+- Client Markdown tests run in jsdom; other client tests run in node (left to Claude, during the build)
+- Publish and unpublish are POST /api/posts/:id/publish and /unpublish; My posts pages are 50 posts, with no page-size option (left to Claude, during the build)
+- The posts table uses the shared .table class directly; Tabs, Pager, EmptyState and Loading are shared components (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
