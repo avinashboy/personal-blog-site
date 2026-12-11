@@ -6,6 +6,7 @@ import { Post } from '../posts/model.ts';
 import { browser, clearDb, outbox, startTestApp, stopTestApp } from '../test/setup.ts';
 import { signUp } from '../auth/service.ts';
 import { requestReset } from '../auth/reset.ts';
+import { changePassword, deleteAccount } from './service.ts';
 
 let app: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
@@ -54,6 +55,21 @@ describe('review M3', () => {
     const visitor = await browser(app);
     const res = await visitor.post('/api/auth/reset-password', { token, password: 'attacker password' });
     expect(res.status).toBe(410);
+  });
+
+  // T36: Settings checked the lock before comparing the password and never again, so parallel guesses all slipped past it.
+  it.each([
+    ['change password', (id: string, pw: string) => changePassword(id, { currentPassword: pw, newPassword: 'new password 1' }, 'none')],
+    ['delete account', (id: string, pw: string) => deleteAccount(id, { password: pw })],
+  ])('%s refuses the right password once parallel wrong guesses have locked the account', async (_, attempt) => {
+    const signed = await signUp({ username: 'sara', email: 'sara@example.com', password: 'right password' });
+    const id = signed.ok ? signed.user.id : '';
+    const results = await Promise.all([
+      ...Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)),
+      attempt(id, 'right password'),
+    ]);
+    expect(results.at(-1)).toEqual({ ok: false, reason: 'locked' });
+    expect(await User.countDocuments({ username: 'sara' })).toBe(1);
   });
 
   // Probes that hold today; kept as regression guards for the attacks the review tried.

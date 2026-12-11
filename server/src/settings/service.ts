@@ -2,10 +2,10 @@
 import { z } from 'zod';
 import { fieldErrors, password, type FieldErrors } from '../auth/validation.ts';
 import { checkPassword, hashPassword } from '../auth/passwords.ts';
-import { failedLoginUpdate, isLocked } from '../auth/lockout.ts';
+import { CLEARED, failedLoginUpdate, isLocked, notLockedAt } from '../auth/lockout.ts';
 import { deleteResetTokens } from '../auth/resetTokens.ts';
 import { endSessionsOf } from '../auth/session.ts';
-import { deleteUser, findUserById, setPassword, updateLoginCounters } from '../users/repository.ts';
+import { deleteUser, findUserById, setLoginCountersIf, setPassword, updateLoginCounters } from '../users/repository.ts';
 import type { UserDoc } from '../users/model.ts';
 import { countAllOwnPosts, deleteAllPostsOf } from '../posts/repository.ts';
 
@@ -31,7 +31,10 @@ export type SettingsResult =
 /** Wrong guesses here count towards the same login lock, so a stolen session can't be used to guess the password. */
 async function confirmPassword(user: UserDoc, plain: string, field: string, now: Date): Promise<SettingsResult> {
   if (isLocked(user, now)) return { ok: false, reason: 'locked' };
-  if (await checkPassword(plain, user.passwordHash)) return { ok: true };
+  if (await checkPassword(plain, user.passwordHash)) {
+    // Re-checks the lock in the same write, as log in does: guesses still in flight may have locked the account since it was read.
+    return (await setLoginCountersIf(user._id, notLockedAt(now), CLEARED)) ? { ok: true } : { ok: false, reason: 'locked' };
+  }
   await updateLoginCounters(user._id, failedLoginUpdate(now));
   return { ok: false, reason: 'invalid', fields: { [field]: WRONG_PASSWORD } };
 }

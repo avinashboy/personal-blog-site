@@ -11,8 +11,8 @@ Settings checks the account's login lock before it compares the current password
 - Change password and delete account both get this, since both check the current password.
 
 ## Done when
-- [ ] A regression test sends many wrong guesses and then the right password at once on Settings, and the right password is refused with the lock message once the lock is reached. It fails without the fix.
-- [ ] `npm run check` passes.
+- [x] A regression test sends many wrong guesses and then the right password at once on Settings, and the right password is refused with the lock message once the lock is reached. It fails without the fix.
+- [x] `npm run check` passes.
 
 ## Blocks
 Brute force, Regression tests
