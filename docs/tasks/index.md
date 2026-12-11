@@ -50,7 +50,7 @@ Milestones:
 | T40 | The pager on a page past the end claims no rows and leads back to rows | M4 | fix | T17 | done | from M4 review; low |
 | T41 | Tests force the loading and error states of the staff lists | M4 | fix | T18 | done | from M4 review; low |
 | T42 | Make the Settings lock race test deterministic | M4 | fix | T36 | done | from M4 review; low (flaky check) |
-| T43 | An open tab recovers when its login ends: the editor says so, Retry save works, Log out works | M4 | fix | T07 | todo | from whole-app review; medium |
+| T43 | An open tab recovers when its login ends: the editor says so, Retry save works, Log out works | M4 | fix | T07 | done | from whole-app review; medium |
 | T44 | The post rail's dates are readable enough to pass the accessibility scan in light mode | M4 | fix | T08 | todo | from whole-app review; medium |
 | T45 | The editor's title and slug fields are tall enough to tap on phones | M4 | fix | T07 | todo | from whole-app review; low |
 | T46 | Make the staff header log-out test wait for the log out to finish | M4 | fix | T38 | todo | from whole-app review; low (flaky check) |

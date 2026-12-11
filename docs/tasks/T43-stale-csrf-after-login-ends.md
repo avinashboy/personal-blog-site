@@ -14,10 +14,10 @@ The browser keeps the CSRF token of the session it started with (client/src/lib/
 - Log out in a tab whose login already ended goes to the logged-out home page without an error.
 
 ## Done when
-- [ ] The two tests below pass, and a change sent from another site without the token is still refused with 403.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "T43: when the login ends mid-edit, the editor says so, and Retry save works after logging in again in another tab" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
-- [ ] The expected-failure mark on "T43: Log out in a tab whose login already ended elsewhere still logs out" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
+- [x] The two tests below pass, and a change sent from another site without the token is still refused with 403.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "T43: when the login ends mid-edit, the editor says so, and Retry save works after logging in again in another tab" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
+- [x] The expected-failure mark on "T43: Log out in a tab whose login already ended elsewhere still logs out" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
 
 ## Blocks
 CSRF, Error handling, Authentication, Regression tests

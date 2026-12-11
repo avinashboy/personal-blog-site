@@ -6,6 +6,8 @@ import { logger } from '../lib/logger.ts';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 export const CSRF_HEADER = 'x-csrf-token';
+/** Tells the client its token is stale, so it can fetch the current one and try again once. */
+export const CSRF_ERROR_CODE = 'csrf';
 
 export function issueCsrfToken(session: Session & Partial<SessionData>): string {
   session.csrfToken ??= randomBytes(32).toString('base64url');
@@ -24,5 +26,5 @@ export const csrfProtection: RequestHandler = (req, res, next) => {
   const given = req.get(CSRF_HEADER);
   if (expected && given && sameToken(expected, given)) return next();
   logger.warn('CSRF token missing or wrong', { method: req.method, path: req.path });
-  res.status(403).json({ error: 'Your session has expired. Reload the page and try again.' });
+  res.status(403).json({ error: 'Your session has expired. Reload the page and try again.', code: CSRF_ERROR_CODE });
 };

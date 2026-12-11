@@ -4,10 +4,12 @@ export type FieldErrors = Partial<Record<string, string>>;
 export class ApiError extends Error {
   readonly status: number;
   readonly fields: FieldErrors;
-  constructor(status: number, message: string, fields: FieldErrors = {}) {
+  readonly code: string;
+  constructor(status: number, message: string, fields: FieldErrors = {}, code = '') {
     super(message);
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -32,7 +34,14 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     return sessionRequest as Promise<T>;
   }
   if (method !== 'GET' && !csrfToken) await api('/auth/session');
-  return send<T>(path, options);
+  try {
+    return await send<T>(path, options);
+  } catch (err) {
+    // The session behind our token has ended (logged out elsewhere, expired): get the current token and try once more.
+    if (!(err instanceof ApiError && err.status === 403 && err.code === 'csrf')) throw err;
+    await api('/auth/session');
+    return send<T>(path, options);
+  }
 }
 
 async function send<T>(path: string, options: Options): Promise<T> {
@@ -55,6 +64,6 @@ async function send<T>(path: string, options: Options): Promise<T> {
   const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
   // Session responses carry the current CSRF token.
   if (typeof data.csrfToken === 'string') csrfToken = data.csrfToken;
-  if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : GENERIC_ERROR, data.fields ?? {});
+  if (!res.ok) throw new ApiError(res.status, typeof data.error === 'string' ? data.error : GENERIC_ERROR, data.fields ?? {}, typeof data.code === 'string' ? data.code : '');
   return data as T;
 }

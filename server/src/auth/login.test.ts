@@ -86,7 +86,9 @@ describe('POST /api/auth/login', () => {
 
   it('requires the CSRF token', async () => {
     const agent = await browser(app);
-    expect((await agent.post('/api/auth/login', right, {})).status).toBe(403);
+    const res = await agent.post('/api/auth/login', right, {});
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('csrf'); // lets the client fetch the current token and try once more (T43)
   });
 });
 

@@ -20,7 +20,7 @@ async function logOutInAnotherTab(other: Page) {
 }
 
 // T43: an open tab keeps the CSRF token of a session that has ended; every change from it gets 403 for good.
-test.fail('T43: when the login ends mid-edit, the editor says so, and Retry save works after logging in again in another tab', async ({ page, context }) => {
+test('T43: when the login ends mid-edit, the editor says so, and Retry save works after logging in again in another tab', async ({ page, context }) => {
   const name = await signUp(page, 'stale');
   await page.goto('/write/new');
   await page.getByLabel('Title').fill('Typed before the login ended');
@@ -40,7 +40,7 @@ test.fail('T43: when the login ends mid-edit, the editor says so, and Retry save
   await expect(other.request.get('/api/posts/mine').then((r) => r.json())).resolves.toMatchObject({ total: 1 });
 });
 
-test.fail('T43: Log out in a tab whose login already ended elsewhere still logs out', async ({ page, context }) => {
+test('T43: Log out in a tab whose login already ended elsewhere still logs out', async ({ page, context }) => {
   await signUp(page, 'staleout');
   const other = await context.newPage();
   await logOutInAnotherTab(other);
