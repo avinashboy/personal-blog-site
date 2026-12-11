@@ -9,12 +9,12 @@ Milestone: M3 · Type: build · Depends on: T13
 Hashing
 
 ## Done when
-- [ ] Changing the password with the right current password works and ends all other sessions; this one stays.
-- [ ] A wrong current password, or a new password outside 8-72 characters, is refused with its message and changes nothing.
-- [ ] (Hashing) Passwords are stored only as salted hashes made by a password-hashing function. No password appears in the database, logs or error messages.
-- [ ] Deleting with the wrong password is refused. With the right one, the account, every post (including trashed ones), sessions and reset tokens are gone, and the writer is logged out.
-- [ ] After deletion, the old writer page and post links show Not found, and the username can be used to sign up again.
-- [ ] Settings requires login; a visitor is sent to `/login`.
+- [x] Changing the password with the right current password works and ends all other sessions; this one stays.
+- [x] A wrong current password, or a new password outside 8-72 characters, is refused with its message and changes nothing.
+- [x] (Hashing) Passwords are stored only as salted hashes made by a password-hashing function. No password appears in the database, logs or error messages.
+- [x] Deleting with the wrong password is refused. With the right one, the account, every post (including trashed ones), sessions and reset tokens are gone, and the writer is logged out.
+- [x] After deletion, the old writer page and post links show Not found, and the username can be used to sign up again.
+- [x] Settings requires login; a visitor is sent to `/login`.
 
 ## How to test
 - Code tests: change-password rules and sessions ending; deletion removes every related record.

@@ -10,6 +10,7 @@ import { RequireAuth } from './features/auth/RequireAuth.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { TrashPage } from './features/dashboard/TrashPage.tsx';
 import { EditorPage } from './features/editor/EditorPage.tsx';
+import { SettingsPage } from './features/settings/SettingsPage.tsx';
 import { useAuth } from './features/auth/AuthContext.tsx';
 import { PostPage } from './features/reading/PostPage.tsx';
 import { WriterPage } from './features/reading/WriterPage.tsx';
@@ -31,6 +32,7 @@ export function App() {
       </Route>
       <Route path="dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
       <Route path="dashboard/trash" element={<RequireAuth><TrashPage /></RequireAuth>} />
+      <Route path="settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
       {/* One route for /write/new and /write/:id, so the editor stays put when the first save moves the address. */}
       <Route path="write/:id" element={<RequireAuth><EditorPage /></RequireAuth>} />
     </Routes>

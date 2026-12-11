@@ -64,3 +64,7 @@ export async function findActiveUserByUsername(username: string): Promise<UserDo
 export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string): Promise<void> {
   await User.updateOne({ _id: id }, { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null } });
 }
+
+export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {
+  await User.deleteOne({ _id: id });
+}

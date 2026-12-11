@@ -35,7 +35,7 @@ Milestones:
 | T33 | Keep slug retries small so one writer cannot make the server do runaway work | M2 | fix | T30 | done | from security review of T30; medium |
 | T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | done |  |
 | T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | done |  |
-| T15 | Writers can change their password and delete their account | M3 | build | T13 | todo |  |
+| T15 | Writers can change their password and delete their account | M3 | build | T13 | done |  |
 | T16 | Review milestone 3 | M3 | review | T13, T14, T15 | todo |  |
 | T17 | Staff can find and suspend accounts | M4 | build | T11 | todo |  |
 | T18 | Staff can hide and unhide posts | M4 | build | T17 | todo |  |

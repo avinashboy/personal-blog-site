@@ -152,3 +152,17 @@ export async function listPublicFeed(skip: number, limit: number, userId?: mongo
   ]);
   return { rows: result?.rows ?? [], total: result?.total[0]?.n ?? 0 };
 }
+
+/** How many posts the writer has in all, trash included, and how many of those are in the trash. */
+export async function countAllOwnPosts(userId: string): Promise<{ total: number; trashed: number }> {
+  const [total, trashed] = await Promise.all([
+    Post.countDocuments({ userId }),
+    Post.countDocuments({ userId, deletedAt: { $ne: null } }),
+  ]);
+  return { total, trashed };
+}
+
+/** Deletes every post of the writer for good, trash included (account deletion). */
+export async function deleteAllPostsOf(userId: mongoose.Types.ObjectId): Promise<void> {
+  await Post.deleteMany({ userId });
+}
