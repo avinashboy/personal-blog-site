@@ -245,6 +245,11 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Markdown HTML is cleaned to an allowlist (text, headings, lists, quotes, code, tables, links; only href/title/align/start/class, class only for the renderer's own); task-list checkboxes are dropped (left to Claude, during the build)
 - Home is one database query that skips suspended writers and counts the total; each page still scans every public post, fine for v1, with an index to add when posts grow (Indexing, later) (left to Claude, during the build)
 - A free slug is found in one query, with `-2` up to `-1000` and up to 6 tries; racing saves pick at random among the next free slugs, and when none is left the save gets a 409 with the error on the slug field, logged as a warning (left to Claude, during the build)
+- Confirm dialogs use the browser's own modal dialog (focus kept inside, Escape cancels), tested in the browser tests (left to Claude, during the build)
+- The forgot-password request answers before the email is sent, so neither the reply nor its timing shows whether an account exists (left to Claude, during the build)
+- A hanging email call is dropped after 10 seconds and not retried; only server errors and network errors get the 3 retries (left to Claude, during the build)
+- A wrong current password on Settings answers 400 with a field error, so the app never mistakes it for being logged out (left to Claude, during the build)
+- The 3-an-hour reset email limit is kept on the user record and checked and recorded in one database write (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
