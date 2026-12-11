@@ -51,16 +51,22 @@ test('T43: Log out in a tab whose login already ended elsewhere still logs out',
 });
 
 // T44: the rail's post dates are --ink-3 on --rail in light mode, 4.19:1 against the 4.5:1 the scan asks for.
-test.fail('T44: the editor and Settings at desktop width in light mode have no serious accessibility problems once the rail lists posts', async ({ page }) => {
+test('T44: the editor and Settings at desktop width in light mode have no serious accessibility problems once the rail lists posts', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ colorScheme: 'light' });
   await signUp(page, 'railscan');
   await writePost(page, { title: 'A post in the rail', markdown: 'Some text.' });
 
-  for (const path of ['/write/new', '/settings']) {
-    await page.goto(path);
-    await expect(page.getByRole('link', { name: /A post in the rail/ })).toBeVisible();
-    expect(await seriousA11yProblems(page), path).toEqual([]);
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ['/write/new', '/settings']) {
+      await page.goto(path);
+      await expect(page.getByRole('link', { name: /A post in the rail/ })).toBeVisible();
+      expect(await seriousA11yProblems(page), `${colorScheme} ${path}`).toEqual([]);
+    }
+    // The open post's row sits on --selected.
+    await page.getByRole('link', { name: /A post in the rail/ }).click();
+    await expect(page.getByRole('link', { name: /A post in the rail/ })).toHaveAttribute('aria-current', 'page');
+    expect(await seriousA11yProblems(page), `${colorScheme} open post`).toEqual([]);
   }
 });
 

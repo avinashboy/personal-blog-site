@@ -208,9 +208,9 @@ a { color: inherit; }
 .post-row:hover { background: color-mix(in srgb, var(--selected) 55%, transparent); }
 .post-row[aria-current="page"] { background: var(--selected); }
 .post-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.post-title.is-untitled { color: var(--ink-3); }
-.post-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); font-size: var(--text-meta); color: var(--ink-3);
-  font-variant-numeric: tabular-nums; }
+.post-title.is-untitled { color: var(--ink-2); } /* --ink-3 is too faint on --rail and --selected */
+.post-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); font-size: var(--text-meta); color: var(--ink-2);
+  font-variant-numeric: tabular-nums; } /* --ink-3 is too faint on --rail and --selected */
 .rail-foot { display: flex; align-items: center; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--border) solid var(--line); }
 .account { min-width: 0; margin-right: auto; padding-left: var(--s-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .rail-foot .btn { padding: 0 var(--s-2); color: var(--ink-2); font-weight: 400; }

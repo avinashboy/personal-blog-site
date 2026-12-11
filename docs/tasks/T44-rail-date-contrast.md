@@ -10,9 +10,9 @@ On the editor and Settings at desktop width in light mode, as soon as the writer
 - The fix goes in the design tokens or the shared rail styles in client/src/styles/app.css, not as a one-off value; if a token changes, check every other place that uses it still passes.
 
 ## Done when
-- [ ] axe reports no serious problems on the editor and Settings at 1440 px, light and dark, with posts in the rail.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "T44: the editor and Settings at desktop width in light mode have no serious accessibility problems once the rail lists posts" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
+- [x] axe reports no serious problems on the editor and Settings at 1440 px, light and dark, with posts in the rail.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "T44: the editor and Settings at desktop width in light mode have no serious accessibility problems once the rail lists posts" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
 
 ## Blocks
 Accessibility, Design, Regression tests
