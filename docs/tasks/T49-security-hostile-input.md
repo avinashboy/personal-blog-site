@@ -16,12 +16,12 @@ Everything a user or another site can send. Try to break:
 - Areas skipped because they do not apply: file uploads, payments, AI features.
 
 ## Blocks to check
-- [ ] (Input validation) Every input is checked on the server for type, size and allowed values. Bad input gets a clear error and is never saved.
-- [ ] (XSS) Text containing a script tag, saved by one user, shows as plain text to another user and does not run.
-- [ ] (Safe user HTML) User HTML is cleaned to an allowlist of tags before it is shown. Scripts and event handlers are stripped.
-- [ ] (CSRF) A request that changes something, sent from another site without the app's token, is refused.
-- [ ] (CORS) The API allows only the app's own frontend addresses, and never every site together with logins.
-- [ ] (Open redirect) A redirect target outside the app's own addresses is ignored.
+- [x] (Input validation) Every input is checked on the server for type, size and allowed values. Bad input gets a clear error and is never saved.
+- [x] (XSS) Text containing a script tag, saved by one user, shows as plain text to another user and does not run.
+- [x] (Safe user HTML) User HTML is cleaned to an allowlist of tags before it is shown. Scripts and event handlers are stripped.
+- [x] (CSRF) A request that changes something, sent from another site without the app's token, is refused.
+- [x] (CORS) The API allows only the app's own frontend addresses, and never every site together with logins.
+- [x] (Open redirect) A redirect target outside the app's own addresses is ignored.
 
 ## How to rate a finding
 Rate each finding against this app as it is really used: a public text blog service: anyone can sign up free as a writer, readers need no account, and the platform owner has admin staff tools; it runs on the owner's own machine for now and will go live on the internet.
@@ -40,13 +40,26 @@ Every finding says what an attacker gains. A good practice that was skipped, wit
 - A box under "Blocks to check" that does not hold is a finding. Tick the ones that hold.
 
 ## Findings
-Filled in by the reviewer, worst first. "None" when nothing was found.
+None.
 
 ## Tried and held
-Filled in by the reviewer: what was tried and did not break, in a few lines.
+Tests: `server/src/review-t49.test.ts`, `client/src/lib/review-t49.test.ts`, `e2e/review-t49.spec.ts`.
+- Operator objects (`{"$gt":""}`, `{"$ne":null}`), arrays, numbers, booleans and null in every field of sign-up, login, forgot/reset password and post save: 400 with a field error (login 401, reset 410), nothing saved, no login. Extra keys (`status`, `hidden`, `userId`, `role`, `__proto__`, `constructor`) are dropped.
+- One past every limit (username 31, email 255, password 73 chars or 73+ bytes, title 201, slug, text 100,001): 400, nothing saved. A 1.1 MB body gets 413 JSON; broken JSON gets 400 JSON; no stack or library name in either.
+- Query strings: `q[$regex]=`, `page[$gt]=`, repeated keys, odd page numbers: plain text or 400. Admin search with `.*`, `(a+)+$`, `[`, `\`: literal, empty, fast. Odd path ids and usernames (encoded objects, `%00`, bad UTF-8, 5,000 chars): 400 or 404, never 500.
+- CSRF: every changing endpoint (posts, publish, trash, PUT, settings, delete account, logout, login, sign-up) refuses no token, an empty or wrong one, and another session's token (403, nothing changed); a form-encoded cross-site post is refused; the token changes at login.
+- CORS: other origins (`evil`, `null`, a look-alike suffix, another port) never get their origin or `*` back, with or without the cookie, also on preflight; the app's own origin gets credentials.
+- 25 extra Markdown/HTML payloads (encoded and spaced `javascript:`, autolinks, reference links, images, `data:`, `vbscript:`, SVG, `details ontoggle`, noscript mXSS, `base`, `meta refresh`, `link`, `target`, `formaction`, `background`, `id`/`name` clobbering, `template`): nothing runnable survives; every link has the fixed `rel`.
+- A title made of `<img onerror>` and `<script>` shows as plain text, running nothing, on Home, writer page, post page, My posts, the editor rail and the staff Posts list (real browser).
+- `/login?next=` with `//`, `/\`, tab, encoded, `javascript:`, `https:` and Unicode slash values: always lands on this site (unit and real browser).
 
 ## Noted
-Filled in by the reviewer: things seen that are not findings, one line each.
+- Wrong-type login fields get 401 "Email or password is wrong." rather than 400; clear, and nothing is saved.
+- An oversized body (over 1 MB, only reachable by a hand-made request) gets 413 with the vague text "Bad request".
+- No Content-Security-Policy or other security headers yet; the plan lists them for "Before going live".
+- Each visitor's first page load stores a session (holding the CSRF token) in MongoDB, as the plan decided.
 
 ## Not tested
-Filled in by the reviewer: what this task did not cover.
+- The production setup (Express serving the built app from one address, TLS front door): it does not exist yet.
+- Markdown cleaning in browsers other than Chromium; the jsdom unit run and the existing Chromium e2e cover DOMPurify only there.
+- File uploads, payments and AI features (not in the app).
