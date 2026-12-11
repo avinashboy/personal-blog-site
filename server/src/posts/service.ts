@@ -9,8 +9,11 @@ import {
   createPost,
   findOwnPost,
   listOwnPosts,
+  listOwnTrash,
+  restoreOwnPost,
   setOwnPostStatus,
   slugsLike,
+  trashOwnPost,
   updateOwnPost,
   type PostFields,
   type StatusCounts,
@@ -135,4 +138,34 @@ export async function publishPost(userId: string, id: string): Promise<SaveResul
 export async function unpublishPost(userId: string, id: string): Promise<SaveResult> {
   const updated = await setOwnPostStatus(userId, id, { status: 'draft' });
   return updated ? { ok: true, post: toOwnPost(updated) } : { ok: false, reason: 'not-found' };
+}
+
+export interface TrashedPost {
+  id: string;
+  title: string;
+  deletedAt: string;
+}
+export interface TrashPage {
+  posts: TrashedPost[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+/** One page of the writer's trash; the screen works out the days left from deletedAt. */
+export async function listTrash(userId: string, page: number): Promise<TrashPage> {
+  const { docs, total } = await listOwnTrash(userId, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+  const posts = docs.map((p) => ({ id: p._id.toString(), title: p.title, deletedAt: p.deletedAt!.toISOString() }));
+  return { posts, page, pageSize: PAGE_SIZE, total };
+}
+
+/** Moves the post to the trash: it leaves My posts and every public page at once. */
+export async function trashPost(userId: string, id: string): Promise<boolean> {
+  return (await trashOwnPost(userId, id)) !== null;
+}
+
+/** Brings a trashed post back as a draft with its slug (slugs stay unique with the trash included, so it never clashes). */
+export async function restorePost(userId: string, id: string): Promise<SaveResult> {
+  const post = await restoreOwnPost(userId, id);
+  return post ? { ok: true, post: toOwnPost(post) } : { ok: false, reason: 'not-found' };
 }

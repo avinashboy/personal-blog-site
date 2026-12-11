@@ -82,6 +82,29 @@ export async function setOwnPostStatus(
   return Post.findOneAndUpdate(filter, { $set: set }, { returnDocument: 'after' }).lean<PostDoc>();
 }
 
+/** Moves the writer's own post to the trash; null if it is not theirs or already trashed. */
+export async function trashOwnPost(userId: string, id: string): Promise<PostDoc | null> {
+  if (!mongoose.isValidObjectId(id)) return null;
+  return Post.findOneAndUpdate(ownFilter(userId, id), { $set: { deletedAt: new Date() } }, { returnDocument: 'after' }).lean<PostDoc>();
+}
+
+/** Takes the writer's own post out of the trash as a draft (never straight back to live); null if it is not in their trash. */
+export async function restoreOwnPost(userId: string, id: string): Promise<PostDoc | null> {
+  if (!mongoose.isValidObjectId(id)) return null;
+  const filter = { _id: id, userId, deletedAt: { $ne: null } };
+  return Post.findOneAndUpdate(filter, { $set: { deletedAt: null, status: 'draft' } }, { returnDocument: 'after' }).lean<PostDoc>();
+}
+
+/** One page of the writer's trash, most recently deleted first, without the text, and how many there are. */
+export async function listOwnTrash(userId: string, skip: number, limit: number): Promise<{ docs: PostDoc[]; total: number }> {
+  const filter = { userId, deletedAt: { $ne: null } };
+  const [docs, total] = await Promise.all([
+    Post.find(filter).select('-markdown').sort({ deletedAt: -1, _id: -1 }).skip(skip).limit(limit).lean<PostDoc[]>(),
+    Post.countDocuments(filter),
+  ]);
+  return { docs, total };
+}
+
 /** What anyone may read: published, not hidden by staff, not in the trash. (The writer must also be active.) */
 export const PUBLIC_FILTER = { status: 'published', hidden: false, deletedAt: null } as const;
 

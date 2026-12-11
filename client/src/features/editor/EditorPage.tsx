@@ -1,4 +1,4 @@
-// Editor /write/new and /write/:id: title, slug and Markdown text; save a draft, publish, update, unpublish. The rail lists the writer's posts.
+// Editor /write/new and /write/:id: title, slug and Markdown text; save a draft, publish, update, unpublish, move to trash. The rail lists the writer's posts.
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { WorkspaceLayout } from '../../layouts/WorkspaceLayout.tsx';
@@ -9,13 +9,14 @@ import { NotFound } from '../../components/NotFound.tsx';
 import { Prose } from '../../components/Prose.tsx';
 import { Segmented } from '../../components/Segmented.tsx';
 import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
-import { ApiError, type FieldErrors } from '../../lib/api.ts';
+import { ApiError, GENERIC_ERROR, type FieldErrors } from '../../lib/api.ts';
 import { shortDate, timeAgo } from '../../lib/dates.ts';
 import { useNow } from '../../lib/useNow.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { useLogOut } from '../auth/useLogOut.ts';
+import { MoveToTrashDialog } from '../posts/MoveToTrashDialog.tsx';
 import { PostRail } from '../posts/PostRail.tsx';
-import { createPost, getPost, publishPost, unpublishPost, updatePost, type OwnPost } from '../posts/postsApi.ts';
+import { createPost, getPost, publishPost, trashPost, unpublishPost, updatePost, type OwnPost } from '../posts/postsApi.ts';
 import { useMyPosts } from '../posts/useMyPosts.ts';
 import { afterSave, freshDoc, inputOf, isDirty, openedDoc, publishBlock, withSlug, withTitle, type EditorDoc } from './editorDoc.ts';
 import { useLeaveGuard } from './useLeaveGuard.ts';
@@ -41,6 +42,8 @@ export function EditorPage() {
   const [fields, setFields] = useState<FieldErrors>({});
   const [railOpen, setRailOpen] = useState(false);
   const [view, setView] = useState<View>('write');
+  const [askTrash, setAskTrash] = useState(false);
+  const [trashError, setTrashError] = useState<string | null>(null);
 
   // Another post (or New post) was opened: start over for it. After our own first save the address moves to
   // the new post's id, which only needs noting (the address can lag behind the save by a render).
@@ -96,6 +99,21 @@ export function EditorPage() {
     }
   }
 
+  /** Moves the saved post to the trash and goes to My posts; the question already said the post leaves, so no leave warning. */
+  async function onTrash() {
+    setAskTrash(false);
+    if (!doc.saved) return;
+    setSave({ state: 'saving' });
+    setTrashError(null);
+    try {
+      await trashPost(doc.saved.id);
+      navigate('/dashboard', { state: { saved: true } });
+    } catch (err) {
+      setTrashError(err instanceof ApiError ? err.message : GENERIC_ERROR);
+      setSave({ state: 'idle' });
+    }
+  }
+
   const rail = <PostRail posts={myPosts} currentId={doc.saved?.id} onRetry={myPosts.reload} />;
   const frame = (main: ReactNode) => (
     <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain
@@ -105,9 +123,11 @@ export function EditorPage() {
           <Button className="btn-posts" aria-expanded={railOpen} onClick={() => setRailOpen((o) => !o)}>{postsIcon}Posts</Button>
           {doc.load === 'ready' && <p className="status-line">{statusLine(doc, save, dirty, now)}</p>}
           {doc.load === 'ready' && <Segmented label="View" options={VIEWS} value={view} onChange={setView} className="view-toggle" />}
-          {doc.load === 'ready' && <ToolbarActions doc={doc} busy={save.state === 'saving'} onSave={onSave} />}
+          {doc.load === 'ready' && <ToolbarActions doc={doc} busy={save.state === 'saving'} onSave={onSave} onTrash={() => setAskTrash(true)} />}
         </div>
         {logOutError && <Alert>{logOutError}</Alert>}
+        {trashError && <Alert>{trashError}</Alert>}
+        <MoveToTrashDialog post={askTrash ? doc.saved ?? null : null} onConfirm={onTrash} onCancel={() => setAskTrash(false)} />
         {main}
       </main>
       {doc.load === 'ready' && (
@@ -197,14 +217,20 @@ interface ToolbarProps {
   doc: EditorDoc;
   busy: boolean;
   onSave: (then?: (id: string) => Promise<OwnPost>) => void;
+  onTrash: () => void;
 }
 
-/** A draft: Save draft and Publish post. A published post: Unpublish and Update post. Publish and Update need a title and text. */
-function ToolbarActions({ doc, busy, onSave }: ToolbarProps) {
+/**
+ * A draft: Save draft and Publish post. A published post: Unpublish and Update post. Publish and Update need a title and text.
+ * A saved post can also be moved to the trash.
+ */
+function ToolbarActions({ doc, busy, onSave, onTrash }: ToolbarProps) {
   const blocked = publishBlock(doc);
+  const trash = doc.saved && <Button variant="plain" onClick={onTrash} disabled={busy}>Move to trash</Button>;
   if (doc.saved?.status === 'published') {
     return (
       <div className="toolbar-actions">
+        {trash}
         <Button variant="plain" onClick={() => onSave(unpublishPost)} disabled={busy}>Unpublish</Button>
         <Button variant="primary" onClick={() => onSave()} disabled={busy || blocked !== null}
           aria-describedby={blocked ? 'publish-hint' : undefined}>Update post</Button>
@@ -213,6 +239,7 @@ function ToolbarActions({ doc, busy, onSave }: ToolbarProps) {
   }
   return (
     <div className="toolbar-actions">
+      {trash}
       <Button variant="plain" onClick={() => onSave()} disabled={busy}>Save draft</Button>
       <Button variant="primary" onClick={() => onSave(publishPost)} disabled={busy || blocked !== null}
         aria-describedby={blocked ? 'publish-hint' : undefined}>Publish post</Button>

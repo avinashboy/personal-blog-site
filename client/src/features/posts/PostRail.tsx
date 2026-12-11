@@ -1,8 +1,9 @@
-// The rail's post list: the writer's newest 50 posts with status glyph + word, and a link to the rest on My posts.
+// The rail's Posts / Trash tabs and post list: the writer's newest 50 posts with status glyph + word, and a link to the rest on My posts.
 import { Link } from 'react-router';
 import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
 import { Button } from '../../components/Button.tsx';
 import { shortDate } from '../../lib/dates.ts';
+import { PostListTabs } from './PostListTabs.tsx';
 import type { MyPosts } from './useMyPosts.ts';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 export function PostRail({ posts, currentId, onRetry }: Props) {
   return (
     <>
+      <PostListTabs current="posts" />
       {posts.status === 'loading' && (
         <div className="post-list" role="status" aria-label="Loading your posts">
           <span className="skeleton" />

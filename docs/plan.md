@@ -94,7 +94,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - Title (up to 200 characters), slug, Markdown text (up to 100,000 characters, with a counter).
 - Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the slug is taken (typed by the writer or made from the title), `-2`, `-3`… is added and the editor shows the slug actually saved. A base slug can be used by at most 1,000 of a writer's posts; past that the save is refused with a plain error on the slug field. While a draft's slug still matches its title, it follows the title as it is typed.
 - Live preview beside the text on wide screens; a Write / Preview toggle on phones. In the preview the title is an h2 and the text's headings move down one level (`##` becomes h3).
-- A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. It has no Posts / Trash tabs until the trash is built (T13).
+- A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. Posts / Trash tabs sit above the list.
 - A draft can be saved with an empty title (shown as "Untitled", slug `untitled`, then `untitled-2`…). Publishing needs a title and some text.
 - A draft has "Save draft" and "Publish". A published post has "Update", which makes the change live at once, and "Unpublish", which turns it back into a draft. Publishing again keeps the first-published date.
 - "Publish post" and "Unpublish" first save what is on screen, then change the status. "Publish post" is disabled with the hint "Add a title to publish" or "Add some text to publish" (spaces alone are not text).

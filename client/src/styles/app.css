@@ -172,7 +172,7 @@ a { color: inherit; }
 .skeleton { display: block; height: var(--s-3); margin: var(--s-2) 0; border-radius: var(--radius); background: var(--selected); }
 
 /* Confirm dialog */
-.dialog { max-width: 420px; padding: var(--s-5); border: var(--border) solid var(--line); border-radius: var(--radius); background: var(--surface);
+.dialog { max-width: 420px; padding: var(--s-5); border: var(--border) solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-dialog); }
 .dialog h2 { font-size: var(--text-body); margin-bottom: var(--s-2); }
 .dialog p { margin: 0 0 var(--s-5); color: var(--ink-2); }
@@ -202,6 +202,7 @@ a { color: inherit; }
 .wordmark { margin: 0 0 var(--s-4); padding: 0 var(--s-2); font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
 .rail .btn-new { width: 100%; }
 .rail .tabs { margin: var(--s-4) 0 var(--s-2); padding: 0 var(--s-2); }
+.rail .tab:not([aria-current="page"], :hover) { color: var(--ink-2); } /* --ink-3 is too faint on --rail */
 .post-list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
 .post-row { display: block; padding: var(--s-2); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
 .post-row:hover { background: color-mix(in srgb, var(--selected) 55%, transparent); }
