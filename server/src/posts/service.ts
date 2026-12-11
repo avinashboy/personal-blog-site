@@ -1,5 +1,6 @@
 // Business rules for writing posts: validate, make the slug unique for this writer, store the excerpt, publish and unpublish.
 import { fieldErrors, type FieldErrors } from '../auth/validation.ts';
+import { logger } from '../lib/logger.ts';
 import { isDuplicateKey } from '../users/repository.ts';
 import { makeExcerpt } from './excerpt.ts';
 import type { PostDoc } from './model.ts';
@@ -9,12 +10,12 @@ import {
   findOwnPost,
   listOwnPosts,
   setOwnPostStatus,
-  slugTaken,
+  slugsLike,
   updateOwnPost,
   type PostFields,
   type StatusCounts,
 } from './repository.ts';
-import { slugify, uniqueSlug } from './slug.ts';
+import { freeSlugs, slugify, slugStem } from './slug.ts';
 import { savePostSchema } from './validation.ts';
 
 export interface PostSummary {
@@ -51,11 +52,12 @@ export function toOwnPost(p: PostDoc): OwnPost {
   return { ...toSummary(p), markdown: p.markdown, excerpt: p.excerpt };
 }
 
-export type SaveResult = { ok: true; post: OwnPost } | { ok: false; reason: 'invalid'; fields: FieldErrors } | { ok: false; reason: 'not-found' };
+export type SaveResult = { ok: true; post: OwnPost } | { ok: false; reason: 'invalid'; fields: FieldErrors } | { ok: false; reason: 'not-found' } | { ok: false; reason: 'slug-busy' };
 
-// Each duplicate-key retry means another save took that slug, so every round one of the racing saves wins and the loop ends.
-// The cap only guards against a runaway loop; it sits far above any real burst of saves from one writer.
-const SLUG_RETRIES = 100;
+// A duplicate-key error means another save took that slug at the same moment. Each try costs one slug query and
+// one write, and retries spread over the next few free slugs so racing saves stop picking the same one.
+const SLUG_TRIES = 6;
+const SLUG_SPREAD = 10;
 
 /** Creates the post (no id) or updates the writer's own post. A taken slug gets -2, -3... */
 export async function savePost(userId: string, id: string | null, input: unknown): Promise<SaveResult> {
@@ -66,8 +68,10 @@ export async function savePost(userId: string, id: string | null, input: unknown
 
   if (id && !(await findOwnPost(userId, id))) return { ok: false, reason: 'not-found' };
   const missing = missingText({ title, markdown });
-  for (let attempt = 1; ; attempt++) {
-    const slug = await uniqueSlug(base, (s) => slugTaken(userId, s, id ?? undefined));
+  for (let attempt = 1; attempt <= SLUG_TRIES; attempt++) {
+    const free = freeSlugs(base, await slugsLike(userId, base, slugStem(base), id ?? undefined), SLUG_SPREAD);
+    if (free.length === 0) break;
+    const slug = attempt === 1 ? free[0] : free[Math.floor(Math.random() * free.length)];
     const fields: PostFields = { title, slug, markdown, excerpt: makeExcerpt(markdown) };
     try {
       const post = id ? await updateOwnPost(userId, id, fields, missing !== null) : await createPost(userId, fields);
@@ -75,10 +79,11 @@ export async function savePost(userId: string, id: string | null, input: unknown
       // Nothing matched: gone, or published and this save would leave it without a title or text.
       return missing && (await findOwnPost(userId, id!)) ? { ok: false, reason: 'invalid', fields: missing } : { ok: false, reason: 'not-found' };
     } catch (err) {
-      // Two saves raced for the same free slug: look again.
-      if (!isDuplicateKey(err, 'slug') || attempt >= SLUG_RETRIES) throw err;
+      if (!isDuplicateKey(err, 'slug')) throw err;
     }
   }
+  logger.warn('No free slug for a post', { userId, postId: id, slug: base });
+  return { ok: false, reason: 'slug-busy' };
 }
 
 export async function getOwnPost(userId: string, id: string): Promise<OwnPost | null> {

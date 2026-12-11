@@ -2,7 +2,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { browser, clearDb, startTestApp, stopTestApp } from '../test/setup.ts';
+import mongoose from 'mongoose';
 import { Post } from './model.ts';
+import { SUFFIX_MAX } from './slug.ts';
+import { SLUG_BUSY } from './routes.ts';
 import { setOwnPostStatus } from './repository.ts';
 
 let app: Awaited<ReturnType<typeof startTestApp>>;
@@ -72,5 +75,41 @@ describe('review M2', () => {
     expect(results.map((r) => r.status)).toEqual(Array(10).fill(201));
     const slugs = (await Post.find({}).lean()).map((p) => p.slug).sort();
     expect(new Set(slugs).size).toBe(10);
+  });
+
+  // T33: each retry rescanned from -2 with one query per taken slug, and running out of retries gave a 500.
+  async function takeSlugs(userId: string, count: number) {
+    const slugs = ['post', ...Array.from({ length: count - 1 }, (_, i) => `post-${i + 2}`)];
+    await Post.insertMany(slugs.map((slug) => ({ userId, slug, title: 'Post' })));
+  }
+
+  it('finds a free slug among many taken ones in a few queries', async () => {
+    const sara = await writer('sara');
+    const { id } = (await sara.post('/api/posts', { title: 'x', markdown: 'x' })).body.post;
+    const userId = (await Post.findById(id).lean())!.userId.toString();
+    await takeSlugs(userId, 200);
+    let queries = 0;
+    mongoose.set('debug', () => void queries++);
+
+    const res = await sara.post('/api/posts', { title: 'Post', markdown: 'x' });
+
+    mongoose.set('debug', false);
+    expect(res.status).toBe(201);
+    expect(res.body.post.slug).toBe('post-201');
+    expect(queries).toBeGreaterThan(0);
+    expect(queries).toBeLessThanOrEqual(5);
+  });
+
+  it('answers 409 with a plain message when every suffix is taken', async () => {
+    const sara = await writer('sara');
+    const { id } = (await sara.post('/api/posts', { title: 'x', markdown: 'x' })).body.post;
+    const userId = (await Post.findById(id).lean())!.userId.toString();
+    await takeSlugs(userId, SUFFIX_MAX);
+
+    const res = await sara.post('/api/posts', { title: 'Post', markdown: 'x' });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: SLUG_BUSY, fields: { slug: SLUG_BUSY } });
+    expect(await Post.countDocuments({ userId })).toBe(SUFFIX_MAX + 1);
   });
 });

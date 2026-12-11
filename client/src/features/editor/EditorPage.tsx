@@ -84,7 +84,7 @@ export function EditorPage() {
       setSave({ state: 'idle' });
       myPosts.reload();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 400 && Object.keys(err.fields).length > 0) {
+      if (err instanceof ApiError && (err.status === 400 || err.status === 409) && Object.keys(err.fields).length > 0) {
         setFields(err.fields);
         setSave({ state: 'idle' });
         return;

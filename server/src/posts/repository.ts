@@ -49,10 +49,12 @@ export async function countOwnPosts(userId: string): Promise<StatusCounts> {
   return counts;
 }
 
-/** True when another of the writer's posts (trashed ones included) has this slug. */
-export async function slugTaken(userId: string, slug: string, exceptId?: string): Promise<boolean> {
-  const filter = exceptId ? { userId, slug, _id: { $ne: exceptId } } : { userId, slug };
-  return (await Post.exists(filter)) !== null;
+/** In one query: the writer's slugs (trashed posts included, `exceptId` left out) that are `base` or `stem-N`. */
+export async function slugsLike(userId: string, base: string, stem: string, exceptId?: string): Promise<Set<string>> {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const filter = { userId, $or: [{ slug: base }, { slug: new RegExp(`^${esc(stem)}-\\d+$`) }], ...(exceptId && { _id: { $ne: exceptId } }) };
+  const docs = await Post.find(filter).select('slug').lean<{ slug: string }[]>();
+  return new Set(docs.map((d) => d.slug));
 }
 
 export async function createPost(userId: string, fields: PostFields): Promise<PostDoc> {

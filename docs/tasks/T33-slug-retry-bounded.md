@@ -12,10 +12,10 @@ T30 raised the duplicate-slug retry limit in server/src/posts/service.ts from 3 
 - When the cap is reached the writer gets a clear error with a proper status code (409 or 503 with a plain message), never a 500, and it is logged.
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] A server test shows that the number of database queries for one save with many taken slugs stays small (bounded, not one per taken slug).
-- [ ] A server test shows that hitting the cap returns the clear error, not a 500.
-- [ ] The T30 test "creates 10 posts with the same title sent at the same time, each with its own slug" still passes.
+- [x] `npm run check` passes.
+- [x] A server test shows that the number of database queries for one save with many taken slugs stays small (bounded, not one per taken slug).
+- [x] A server test shows that hitting the cap returns the clear error, not a 500.
+- [x] The T30 test "creates 10 posts with the same title sent at the same time, each with its own slug" still passes.
 
 ## Blocks
 - Input validation

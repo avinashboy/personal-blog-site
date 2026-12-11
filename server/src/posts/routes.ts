@@ -9,10 +9,12 @@ export const postsRouter = Router();
 postsRouter.use('/posts', requireUser);
 
 const NOT_FOUND = { error: 'Not found' };
+export const SLUG_BUSY = 'No free address for this post. Choose a different slug, or try again.';
 
 function sendSave(res: import('express').Response, result: SaveResult, created: boolean, error = 'Check the fields marked below.') {
   if (!result.ok) {
     if (result.reason === 'not-found') res.status(404).json(NOT_FOUND);
+    else if (result.reason === 'slug-busy') res.status(409).json({ error: SLUG_BUSY, fields: { slug: SLUG_BUSY } });
     else res.status(400).json({ error, fields: result.fields });
     return;
   }

@@ -13,12 +13,20 @@ export function slugify(title: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** The first of `base`, `base-2`, `base-3`... that `isTaken` says is free. */
-export async function uniqueSlug(base: string, isTaken: (slug: string) => Promise<boolean>): Promise<string> {
-  if (!(await isTaken(base))) return base;
-  const stem = base.slice(0, BASE_MAX).replace(/-+$/, '');
-  for (let n = 2; ; n++) {
-    const candidate = `${stem}-${n}`;
-    if (!(await isTaken(candidate))) return candidate;
+/** Suffixes stop here, so finding a free slug is bounded work however many posts share a title. */
+export const SUFFIX_MAX = 1000;
+
+/** The part before -N: the base cut to leave room for the suffix, without trailing dashes. */
+export function slugStem(base: string): string {
+  return base.slice(0, BASE_MAX).replace(/-+$/, '');
+}
+
+/** Up to `count` free slugs, in order: `base`, then `stem-2`, `stem-3`... up to `stem-SUFFIX_MAX`. */
+export function freeSlugs(base: string, taken: ReadonlySet<string>, count: number): string[] {
+  const free = taken.has(base) ? [] : [base];
+  const stem = slugStem(base);
+  for (let n = 2; n <= SUFFIX_MAX && free.length < count; n++) {
+    if (!taken.has(`${stem}-${n}`)) free.push(`${stem}-${n}`);
   }
+  return free;
 }
