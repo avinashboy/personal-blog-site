@@ -6,6 +6,7 @@ Milestones:
 - **M2: Write and publish**: write a draft with live preview, publish, update and unpublish it, and read it on the post page, Home and the writer page.
 - **M3: Trash, reset and settings**: trash and restore, reset a forgotten password by email, change your password, delete your account.
 - **M4: Staff tools**: find and suspend accounts, hide posts, and a review of the whole app.
+- **M5: Security check**: a fresh reviewer tries to break each area; findings are written down, nothing is fixed.
 
 | ID  | Title | Milestone | Type | Depends on | Status | Note |
 |-----|-------|-----------|------|------------|--------|------|
@@ -56,3 +57,9 @@ Milestones:
 | T46 | Make the staff header log-out test wait for the log out to finish | M4 | fix | T38 | done | from whole-app review; low (flaky check) |
 | T21 | Review the whole app against the plan | M4 | review | T06, T12, T16, T20 | done |  |
 | T22 | Before going live: domain and hosting | M4 | you | T21 | todo | only before going live; not needed for the build |
+| T47 | Security: logins, sessions and password reset | M5 | security | T21 | todo |  |
+| T48 | Security: who can see and change what | M5 | security | T21 | todo |  |
+| T49 | Security: hostile input | M5 | security | T21 | todo |  |
+| T50 | Security: private data in storage, logs and errors | M5 | security | T21 | todo |  |
+| T51 | Security: secrets in the code and git history | M5 | security | T21 | todo |  |
+| T52 | Security: dependencies | M5 | security | T21 | todo |  |
