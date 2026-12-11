@@ -128,6 +128,12 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - Suspend / unsuspend a writer account: their sessions end at once, they can't log in, and their writer page and posts show "not found". Admin accounts can't be suspended.
 - Anyone else opening `/admin` or its API gets "Not found" / 404.
 
+- The staff Accounts list counts an account's published posts, hidden ones included, not drafts or trash.
+- The staff Posts filter matches the whole writer username, not a prefix; posts of suspended writers stay in the list.
+- Hide post and Unhide post act at once with no confirm question; a hidden post's title in the staff list is plain text.
+- A post hidden and then unpublished stays hidden; staff see it again only once the writer republishes it.
+- Admins get Staff, Settings and Log out in the site header beside My posts; writers keep just My posts. On phones the header wraps onto a second line.
+- On a page past the end of a list, the pager says "N in all" and Newer goes to the last page with rows.
 ## What the app remembers
 - **Users:** username, email, hashed password, role (writer or admin), suspended or not, failed-login count and lock-until time, when created. The password hash is never shown to anyone. The email is shown only to its owner and to staff. The username is public.
 - **Posts:** belongs to one user. Title, slug, Markdown text, excerpt (first 200 characters with Markdown stripped, worked out when the post is saved), status (draft or published), hidden-by-staff flag, deleted date (for the trash), created / updated / first-published dates (stored in UTC). Only the owner can see drafts and trashed posts and change their posts; anyone can read published, not-hidden posts of active writers; admins can hide any published post.
@@ -260,6 +266,9 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Other sessions are ended by matching the user id inside connect-mongo's stored session text; a connect-mongo change to that format would leave other devices logged in (left to Claude, during the build)
 - A session ended mid-request is recognised by connect-mongo's error wording; a reworded message brings the error log back, which the T37 test catches (left to Claude, during the build)
 - The make-admin script reads MONGODB_URI from the environment first and .env only when it is unset, and prints a database error without its text, which can carry the database address (left to Claude, during the build)
+- A staff POST without the app's CSRF token gets 403 from the CSRF check before the role check; with the token, everyone but an admin gets 404 (accepted, during the build)
+- The browser tests make an admin through a test-only GET /e2e/make-admin that exists only on the throwaway e2e API; that API must never be deployed (accepted, during the build)
+- The post rail's dates and "Untitled" use --ink-2 instead of --ink-3, since --ink-3 on the rail misses 4.5:1 contrast (accepted, during the build)
 - The Settings lock race test holds the right password's check until the wrong guesses have locked the account, instead of relying on bcrypt timing (left to Claude, during the build)
 
 ## Things only you can do
