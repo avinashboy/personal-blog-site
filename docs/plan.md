@@ -259,6 +259,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - A request already past the login check when its session is ended elsewhere finishes normally; the browser's next request gets 401 (left to Claude, during the build)
 - Other sessions are ended by matching the user id inside connect-mongo's stored session text; a connect-mongo change to that format would leave other devices logged in (left to Claude, during the build)
 - A session ended mid-request is recognised by connect-mongo's error wording; a reworded message brings the error log back, which the T37 test catches (left to Claude, during the build)
+- The make-admin script reads MONGODB_URI from the environment first and .env only when it is unset, and prints a database error without its text, which can carry the database address (left to Claude, during the build)
+- The Settings lock race test holds the right password's check until the wrong guesses have locked the account, instead of relying on bcrypt timing (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
