@@ -13,9 +13,20 @@ declare module 'express-session' {
 export const SESSION_COOKIE = 'plainpost.sid';
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+/**
+ * A session ended (password change, reset, suspension, account deletion) while one of its requests was in flight has
+ * nothing left to keep alive: that touch is a no-op, and the browser's next request gets 401. Other store errors still fail.
+ */
+class SessionStore extends MongoStore {
+  override touch(sid: string, sess: Parameters<MongoStore['touch']>[1], callback?: (err: unknown) => void): void {
+    // shortcut: matches connect-mongo's message text; the T37 test in settings/review-m3.test.ts fails if it changes.
+    super.touch(sid, sess, (err) => callback?.(err?.message === 'Unable to find the session to touch' ? null : err));
+  }
+}
+
 /** Resolves once the store's expiry index exists, so no store setup is still running when the connection closes. */
 export async function sessionMiddleware(secret: string) {
-  const store = MongoStore.create({ client: mongoose.connection.getClient(), ttl: THIRTY_DAYS_MS / 1000 });
+  const store = new SessionStore({ client: mongoose.connection.getClient(), ttl: THIRTY_DAYS_MS / 1000 });
   await store.collectionP;
   return session({
     name: SESSION_COOKIE,

@@ -10,8 +10,8 @@ Every Playwright run logs "Unable to find the session to touch". It happens when
 - Real session store failures still return 500 and are logged.
 
 ## Done when
-- [ ] A regression test ends a session while a request on it is in flight (or simulates the store's "unable to find the session to touch" failure) and gets 401. It fails without the fix.
-- [ ] `npm run check` passes, and its output no longer shows the "Unable to find the session to touch" error.
+- [x] A regression test ends a session while a request on it is in flight (or simulates the store's "unable to find the session to touch" failure) and gets 401. It fails without the fix.
+- [x] `npm run check` passes, and its output no longer shows the "Unable to find the session to touch" error.
 
 ## Blocks
 HTTP status codes, Error handling, Regression tests

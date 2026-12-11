@@ -1,6 +1,9 @@
 // Findings from the milestone 3 review (T16). Each failing finding is marked it.fails until its fix task lands.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import mongoose from 'mongoose';
+import { MongoStore } from 'connect-mongo';
+import { logger } from '../lib/logger.ts';
 import { User } from '../users/model.ts';
 import { Post } from '../posts/model.ts';
 import { browser, clearDb, outbox, startTestApp, stopTestApp } from '../test/setup.ts';
@@ -80,6 +83,38 @@ describe('review M3', () => {
     ]);
     expect(results.at(-1)).toEqual({ ok: false, reason: 'locked' });
     expect(await User.countDocuments({ username: 'sara' })).toBe(1);
+  });
+
+  // T37: a session ended while one of its requests was in flight made the store's touch fail, logged as a server error.
+  it('a request whose session is ended while it runs logs no error, and the next request gets 401', async () => {
+    const sara = await writer('sara');
+    const errors = vi.spyOn(logger, 'error');
+    const touch = MongoStore.prototype.touch;
+    vi.spyOn(MongoStore.prototype, 'touch').mockImplementationOnce(function (this: MongoStore, sid, session, callback) {
+      // The session ends (say, a password change elsewhere) just before this request's store touch.
+      void mongoose.connection.collection('sessions').deleteMany({}).then(() => touch.call(this, sid, session, callback));
+    });
+    try {
+      const res = await sara.get('/api/posts/mine');
+      await new Promise((resolve) => setTimeout(resolve, 50)); // the touch finishes after the response is written
+      expect(res.status).not.toBe(500);
+      expect(errors).not.toHaveBeenCalled();
+      expect((await sara.get('/api/posts/mine')).status).toBe(401);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('a real session store failure still answers 500 and is logged', async () => {
+    const sara = await writer('sara');
+    const errors = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    vi.spyOn(MongoStore.prototype, 'get').mockImplementationOnce((_sid, callback) => callback(new Error('store down')));
+    try {
+      expect((await sara.get('/api/posts/mine')).status).toBe(500);
+      expect(errors).toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   // Probes that hold today; kept as regression guards for the attacks the review tried.
