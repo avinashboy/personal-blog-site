@@ -11,8 +11,8 @@ What private data the app keeps, shows and writes down. Try to break:
 - Areas skipped because they do not apply: file uploads, payments, AI features.
 
 ## Blocks to check
-- [ ] (PII minimization) Every personal field the app collects is used by a feature in the plan. Nothing is collected just in case.
-- [ ] (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
+- [x] (PII minimization) Every personal field the app collects is used by a feature in the plan. Nothing is collected just in case.
+- [x] (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
 - [ ] (Error handling) A failure shows the user a plain message and is logged with detail. No raw error or stack trace reaches the screen.
 
 ## How to rate a finding
@@ -34,11 +34,24 @@ Every finding says what an attacker gains. A good practice that was skipped, wit
 ## Findings
 Filled in by the reviewer, worst first. "None" when nothing was found.
 
+- **low: a page that fails while drawing shows the raw error and stack trace (Error handling block does not hold).** The client router (client/src/main.tsx) has no error element, so any render error falls to React Router's built-in page, which prints "Unexpected Application Error!", the error message and the stack, in the production build too. Reproduced: a writer publishes a post of about 99,000 `>` characters; marked overflows its stack and every reader of that post sees "Maximum call stack size exceeded" and a stack trace instead of the post or a plain message. What an attacker gains: nothing private (the stack only names the app's own public script files) and only their own post page breaks, so low; it is still a broken rule. Not given a test, as the task says for low.
+
 ## Tried and held
 Filled in by the reviewer: what was tried and did not break, in a few lines.
+
+- API answers as a visitor and as another writer (feed, writer page, post page, session, own posts, settings): no email, password hash, login counters, reset-email times or account id of another writer. Staff lists show emails (as the plan allows) but no hash or counters. server/src/users/review-t50.test.ts keeps these checks.
+- Logs after 7 wrong logins (lock included), a wrong email, a reset request, the reset itself and a wrong current password on Settings: no password, guess, reset token, session cookie or email address; every line is JSON with time, level and msg.
+- A 500 whose error text quotes a mongodb+srv address with a password: the reply is the plain message, the log keeps the detail with the password redacted.
+- Malformed JSON and a malformed percent-encoded address get a plain 400, no parser text or stack. The make-admin script prints no database error text.
+- Fields stored: username, email, password hash, role, suspension, lock counters, reset-email times (pruned to the last hour), creation date; each is used by a planned feature. No IP, user agent or browser storage. Deleting an account removes its posts, reset tokens and sessions; reset tokens and trashed posts expire by TTL index.
 
 ## Noted
 Filled in by the reviewer: things seen that are not findings, one line each.
 
+- A startup failure logs the database host name (not the password); fine for server logs, worth knowing before logs go to a shared service.
+- Logs name accounts only by id, so a lockout cannot be traced to an email from the logs alone; a choice, not a leak.
+
 ## Not tested
 Filled in by the reviewer: what this task did not cover.
+
+- Real Resend failures, the real .env and Atlas (never used). Logs written by a host or proxy in front of the app (not part of the code yet). Render errors on screens other than the post page and editor were not forced one by one; the missing error element covers them all.
