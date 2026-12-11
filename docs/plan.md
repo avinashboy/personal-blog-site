@@ -53,7 +53,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - "Not found" if the username doesn't exist or the account is suspended.
 
 ### Post page `/@username/post-slug` (public)
-- Read the full post, Markdown rendered to a styled page: title, writer, first-published date. Dates are shown in the reader's local time.
+- Read the full post, Markdown rendered to a styled page: title, writer, first-published date. Dates are shown in the reader's local time. The title is the h1 and the text's headings keep their level (`##` stays h2).
 - "Not found" if the post doesn't exist, is a draft, is in the trash, is hidden by staff, or the writer is suspended. The page never says which: "This page doesn't exist. The link may be wrong, or the post is no longer here." with a link to the home page.
 - Ends with a "More from <writer>" link to the writer page.
 
@@ -83,25 +83,29 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - See own posts with status: draft, published, hidden by staff, as one full-width list (no sidebar on this page); each row has Edit, Publish post / Unpublish and Move to trash.
 - New post, edit, publish / unpublish, delete (asks to confirm, moves to trash).
 - Trash tab: posts deleted in the last 30 days, with days left; restore (comes back as a draft).
-- A line of counts under the tabs, e.g. "3 published · 4 drafts · 1 hidden by staff".
+- 50 posts a page, with "Newer" / "Older".
+- A line of counts under the tabs that always shows published and drafts, e.g. "0 published · 1 draft" (singular for 1), and adds "N hidden by staff" only when there are any.
 - Empty state when they have no posts; an empty trash says "The trash is empty".
 - Links to Settings and Log out.
 
 ### Editor `/write/new` and `/write/:id` (logged in, own posts only)
 - "New post" opens `/write/new`; the post is created on its first save, then the address becomes `/write/:id`.
 - Title (up to 200 characters), slug, Markdown text (up to 100,000 characters, with a counter).
-- Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the made-up slug is taken, `-2`, `-3`… is added.
-- Live preview beside the text on wide screens; a Write / Preview toggle on phones.
-- A draft can be saved with an empty title (shown as "Untitled"). Publishing needs a title and some text.
+- Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the slug is taken (typed by the writer or made from the title), `-2`, `-3`… is added and the editor shows the slug actually saved. While a draft's slug still matches its title, it follows the title as it is typed.
+- Live preview beside the text on wide screens; a Write / Preview toggle on phones. In the preview the title is an h2 and the text's headings move down one level (`##` becomes h3).
+- A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. It has no Posts / Trash tabs until the trash is built (T13).
+- A draft can be saved with an empty title (shown as "Untitled", slug `untitled`, then `untitled-2`…). Publishing needs a title and some text.
 - A draft has "Save draft" and "Publish". A published post has "Update", which makes the change live at once, and "Unpublish", which turns it back into a draft. Publishing again keeps the first-published date.
+- "Publish post" and "Unpublish" first save what is on screen, then change the status. "Publish post" is disabled with the hint "Add a title to publish" or "Add some text to publish" (spaces alone are not text).
 - Changing the slug of a published post warns that the old link will stop working.
-- Warn before leaving with unsaved changes.
+- Warn before leaving with unsaved changes, using the browser's own confirm box: "Leave without saving? Your changes will be lost."
 - If a save fails (no connection, login expired), the text stays in the editor with an error and a retry button; nothing typed is lost.
 - Opening another writer's post, or a post that doesn't exist, shows "Not found".
 - A post hidden by staff can still be edited, unpublished or deleted by its writer; it stays hidden until staff unhide it.
 
 ### Markdown
-- GitHub-flavoured Markdown: headings, lists, quotes, code blocks, tables, links.
+- GitHub-flavoured Markdown: headings, lists, quotes, code blocks, tables, links. A single line break shows as a line break.
+- Task-list checkboxes are dropped; their text stays.
 - Image syntax `![text](url)` shows as a link with that text, never as an image.
 - Raw HTML is cleaned to safe tags only. Links get `rel="nofollow ugc noopener"`.
 
@@ -235,6 +239,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Client Markdown tests run in jsdom; other client tests run in node (left to Claude, during the build)
 - Publish and unpublish are POST /api/posts/:id/publish and /unpublish; My posts pages are 50 posts, with no page-size option (left to Claude, during the build)
 - The posts table uses the shared .table class directly; Tabs, Pager, EmptyState and Loading are shared components (left to Claude, during the build)
+- The slug rule is copied in the client so the link follows the title as it is typed; the server stays the authority, and both copies are tested with the same cases (left to Claude, during the build)
+- Markdown HTML is cleaned to an allowlist (text, headings, lists, quotes, code, tables, links; only href/title/align/start/class, class only for the renderer's own); task-list checkboxes are dropped (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
