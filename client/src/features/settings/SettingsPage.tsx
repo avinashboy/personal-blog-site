@@ -23,7 +23,7 @@ export function SettingsPage() {
   const [railOpen, setRailOpen] = useState(false);
 
   return (
-    <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} railOpen={railOpen} ownMain
+    <WorkspaceLayout username={user?.username ?? ''} staff={user?.role === 'admin'} onLogOut={onLogOut} railOpen={railOpen} ownMain
       rail={<PostRail posts={myPosts} onRetry={myPosts.reload} />}>
       <main className="main">
         <div className="toolbar">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { longDate, shortDate, timeAgo } from './dates.ts';
+import { dateWithYear, longDate, shortDate, timeAgo } from './dates.ts';
 
 describe('dates (Store times in UTC)', () => {
   it('shows one stored UTC moment in each reader’s own time zone', () => {
@@ -8,6 +8,7 @@ describe('dates (Store times in UTC)', () => {
     expect(saved).toBe('2026-12-11T04:30:00.000Z');
     expect(shortDate(saved, 'America/New_York')).toBe('Dec 10');
     expect(shortDate(saved, 'Asia/Tokyo')).toBe('Dec 11');
+    expect(dateWithYear(saved, 'Asia/Tokyo')).toBe('Dec 11, 2026');
     const time = (tz: string) => new Intl.DateTimeFormat('en', { timeZone: tz, timeStyle: 'short', hour12: false }).format(new Date(saved));
     expect(time('America/New_York')).toBe('23:30');
     expect(time('Asia/Tokyo')).toBe('13:30');

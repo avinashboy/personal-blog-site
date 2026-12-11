@@ -1,6 +1,8 @@
 // Data access for users: the only place that queries the User collection.
 import mongoose from 'mongoose';
 import { User, type UserDoc } from './model.ts';
+import { Post } from '../posts/model.ts';
+import { escapeRegex } from '../lib/regex.ts';
 
 export interface PublicUser {
   id: string;
@@ -80,4 +82,65 @@ export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: str
 
 export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {
   await User.deleteOne({ _id: id });
+}
+
+/** Gives the account with this email the admin role (admins are never suspended). Returns it as it was before; null when none. */
+export async function makeAdminByEmail(email: string): Promise<UserDoc | null> {
+  return User.findOneAndUpdate({ email: email.toLowerCase() }, { $set: { role: 'admin', suspended: false } }).lean<UserDoc>();
+}
+
+/** Suspends or unsuspends a writer account in one write; admins never match. True when a writer was found. */
+export async function setWriterSuspended(id: string, suspended: boolean): Promise<boolean> {
+  if (!mongoose.isValidObjectId(id)) return false;
+  const { matchedCount } = await User.updateOne({ _id: id, role: 'writer' }, { $set: { suspended } });
+  return matchedCount > 0;
+}
+
+export interface AccountRow {
+  _id: mongoose.Types.ObjectId;
+  username: string;
+  email: string;
+  role: UserDoc['role'];
+  suspended: boolean;
+  createdAt: Date;
+  /** Published posts, hidden ones included; drafts and trash are the writer's own business. */
+  posts: number;
+}
+
+/**
+ * One page of accounts, newest first, whose username or email starts with `prefix` (all when empty), and how many match.
+ * One aggregate: each row's post count comes from a $lookup, never a query per account.
+ */
+export async function listAccounts(prefix: string, skip: number, limit: number): Promise<{ rows: AccountRow[]; total: number }> {
+  const starts = new RegExp(`^${escapeRegex(prefix)}`);
+  const match = prefix ? { $or: [{ username: starts }, { email: starts }] } : {};
+  const [result] = await User.aggregate<{ rows: AccountRow[]; total: { n: number }[] }>([
+    { $match: match },
+    { $sort: { createdAt: -1, _id: -1 } },
+    {
+      $facet: {
+        rows: [
+          { $skip: skip },
+          { $limit: limit },
+          {
+            $lookup: {
+              from: Post.collection.name,
+              localField: '_id',
+              foreignField: 'userId',
+              pipeline: [{ $match: { status: 'published', deletedAt: null } }, { $count: 'n' }],
+              as: 'postCount',
+            },
+          },
+          {
+            $project: {
+              username: 1, email: 1, role: 1, suspended: 1, createdAt: 1,
+              posts: { $ifNull: [{ $first: '$postCount.n' }, 0] },
+            },
+          },
+        ],
+        total: [{ $count: 'n' }],
+      },
+    },
+  ]);
+  return { rows: result?.rows ?? [], total: result?.total[0]?.n ?? 0 };
 }

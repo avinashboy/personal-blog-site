@@ -9,6 +9,7 @@ import type { EmailSender } from './email/sender.ts';
 import { postsRouter } from './posts/routes.ts';
 import { publicPostsRouter } from './posts/publicRoutes.ts';
 import { settingsRouter } from './settings/routes.ts';
+import { adminRouter } from './admin/routes.ts';
 import { sessionMiddleware } from './auth/session.ts';
 import { csrfProtection } from './auth/csrf.ts';
 import { logger, errorDetail } from './lib/logger.ts';
@@ -35,6 +36,7 @@ export async function createApp(env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET
   api.use(publicPostsRouter);
   api.use(postsRouter);
   api.use(settingsRouter);
+  api.use(adminRouter);
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });

@@ -28,3 +28,8 @@ const DAY = 24 * HOUR;
 export function daysLeft(deletedIso: string, keepDays: number, now: number = Date.now()): number {
   return Math.max(0, Math.ceil((new Date(deletedIso).getTime() + keepDays * DAY - now) / DAY));
 }
+
+/** "Dec 10, 2026" in the given (default: the browser's) time zone: staff lists, where rows span years. */
+export function dateWithYear(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone }).format(new Date(iso));
+}

@@ -6,6 +6,8 @@ import { Button, ButtonLink } from '../components/Button.tsx';
 interface Props {
   title?: string;
   username: string;
+  /** Admins get a Staff link beside Settings. */
+  staff?: boolean;
   onLogOut: () => void;
   /** Rail content (tabs and post list). Without it the frame is solo: no rail; wordmark, Settings and Log out in the toolbar (My posts). */
   rail?: ReactNode;
@@ -23,7 +25,8 @@ const plusIcon = (
   <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
 );
 
-export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, railOpen, ownMain, className, children }: Props) {
+export function WorkspaceLayout({ title, username, staff = false, onLogOut, rail, toolbar, railOpen, ownMain, className, children }: Props) {
+  const staffLink = staff && <ButtonLink variant="plain" to="/admin">Staff</ButtonLink>;
   return (
     <div className="workspace">
       <div className={[rail ? 'app' : 'app app-solo', railOpen && 'is-rail-open', className].filter(Boolean).join(' ')}>
@@ -34,6 +37,7 @@ export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, rail
             {rail}
             <div className="rail-foot">
               <span className="account">{username}</span>
+              {staffLink}
               <ButtonLink variant="plain" to="/settings">Settings</ButtonLink>
               <Button variant="plain" onClick={onLogOut}>Log out</Button>
             </div>
@@ -45,6 +49,7 @@ export function WorkspaceLayout({ title, username, onLogOut, rail, toolbar, rail
             <h1 className="toolbar-title">{title}</h1>
             {rail ? toolbar : (
               <div className="toolbar-actions">
+                {staffLink}
                 <ButtonLink variant="plain" to="/settings">Settings</ButtonLink>
                 <Button variant="plain" onClick={onLogOut}>Log out</Button>
                 {toolbar}

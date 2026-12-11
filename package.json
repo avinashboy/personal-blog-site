@@ -10,6 +10,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "make-admin": "node server/scripts/make-admin.ts",
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces",

@@ -37,7 +37,7 @@ export function TrashPage() {
   }
 
   return (
-    <WorkspaceLayout title="My posts" username={user?.username ?? ''} onLogOut={onLogOut}>
+    <WorkspaceLayout title="My posts" username={user?.username ?? ''} staff={user?.role === 'admin'} onLogOut={onLogOut}>
       {logOutError && <Alert>{logOutError}</Alert>}
       <PostListTabs current="trash" />
       <p className="dash-count">{EXPLAIN}</p>

@@ -212,7 +212,7 @@ a { color: inherit; }
 .post-meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); font-size: var(--text-meta); color: var(--ink-3);
   font-variant-numeric: tabular-nums; }
 .rail-foot { display: flex; align-items: center; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--border) solid var(--line); }
-.account { margin-right: auto; padding-left: var(--s-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.account { min-width: 0; margin-right: auto; padding-left: var(--s-2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .rail-foot .btn { padding: 0 var(--s-2); color: var(--ink-2); font-weight: 400; }
 
 /* Main pane of the workspace (dashboard, settings) */

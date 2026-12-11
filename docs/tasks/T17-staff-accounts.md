@@ -9,13 +9,13 @@ A server script `npm run make-admin -- <email>` gives an account the admin role.
 Admin panel, Role-based access, Pagination
 
 ## Done when
-- [ ] `npm run make-admin -- <email>` makes that account an admin and prints a clear message; an unknown email prints an error and changes nothing.
-- [ ] (Admin panel) Only admins can open the admin area. A normal user is refused on every admin page and action.
-- [ ] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role: visitor, writer and admin against every admin route.
-- [ ] Suspending ends the account's sessions immediately and hides its posts and writer page; unsuspending brings them back.
-- [ ] An admin account can't be suspended, including by itself (400).
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row: 50 accounts per page with "Newer" / "Older".
-- [ ] Search by username or email prefix finds matches; no match shows an empty state.
+- [x] `npm run make-admin -- <email>` makes that account an admin and prints a clear message; an unknown email prints an error and changes nothing.
+- [x] (Admin panel) Only admins can open the admin area. A normal user is refused on every admin page and action.
+- [x] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role: visitor, writer and admin against every admin route.
+- [x] Suspending ends the account's sessions immediately and hides its posts and writer page; unsuspending brings them back.
+- [x] An admin account can't be suspended, including by itself (400).
+- [x] (Pagination) Long lists load a page at a time. No request returns every row: 50 accounts per page with "Newer" / "Older".
+- [x] Search by username or email prefix finds matches; no match shows an empty state.
 
 ## How to test
 - Code tests: the make-admin script, role checks on every admin route, suspension effects, admin protection, paging and search.

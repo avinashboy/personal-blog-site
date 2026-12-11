@@ -21,5 +21,5 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   // The logger is the one place allowed to write to the console; scripts print to the terminal.
-  { files: ['server/src/lib/logger.ts', 'scripts/**'], rules: { 'no-console': 'off' } },
+  { files: ['server/src/lib/logger.ts', 'scripts/**', 'server/scripts/**'], rules: { 'no-console': 'off' } },
 );

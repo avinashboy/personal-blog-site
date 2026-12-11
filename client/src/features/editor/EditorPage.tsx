@@ -116,7 +116,7 @@ export function EditorPage() {
 
   const rail = <PostRail posts={myPosts} currentId={doc.saved?.id} onRetry={myPosts.reload} />;
   const frame = (main: ReactNode) => (
-    <WorkspaceLayout username={user?.username ?? ''} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain
+    <WorkspaceLayout username={user?.username ?? ''} staff={user?.role === 'admin'} onLogOut={onLogOut} rail={rail} railOpen={railOpen} ownMain
       className={['app-editor', view === 'preview' && 'is-preview'].filter(Boolean).join(' ')}>
       <main className="pane-editor">
         <div className="toolbar">

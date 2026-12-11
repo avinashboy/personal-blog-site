@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { SiteLayout } from './SiteLayout.tsx';
 import { WorkspaceLayout } from './WorkspaceLayout.tsx';
 
-function renderSite(user?: { username: string }) {
+function renderSite(user?: { username: string; role?: 'writer' | 'admin' }) {
   return renderToStaticMarkup(
     <MemoryRouter>
       <Routes>
@@ -33,6 +33,11 @@ describe('SiteLayout', () => {
     const html = renderSite({ username: 'sara' });
     expect(html).toMatch(/href="\/dashboard"[^>]*>My posts</);
     expect(html).not.toContain('Log in');
+    expect(html).not.toContain('Staff');
+  });
+
+  it('adds a Staff link for an admin', () => {
+    expect(renderSite({ username: 'boss', role: 'admin' })).toMatch(/href="\/admin"[^>]*>Staff</);
   });
 });
 
@@ -66,5 +71,17 @@ describe('WorkspaceLayout', () => {
     expect(html).not.toContain('class="rail"');
     expect(html).toMatch(/class="toolbar"><a class="wordmark"/);
     expect(html).toMatch(/class="toolbar-actions">.*Settings<\/a>.*Log out<\/button>/);
+    expect(html).not.toContain('Staff');
+  });
+
+  it('gives admins a Staff link beside Settings, in the rail and in the solo toolbar', () => {
+    for (const rail of [<ul key="r" className="post-list" />, undefined]) {
+      const html = renderToStaticMarkup(
+        <MemoryRouter>
+          <WorkspaceLayout title="My posts" username="boss" staff onLogOut={noop} rail={rail}><p>x</p></WorkspaceLayout>
+        </MemoryRouter>,
+      );
+      expect(html).toMatch(/href="\/admin"[^>]*>Staff<\/a>.*Settings<\/a>/);
+    }
   });
 });

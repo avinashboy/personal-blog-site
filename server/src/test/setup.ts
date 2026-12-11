@@ -11,6 +11,8 @@ export const TEST_ENV = { CLIENT_ORIGIN: TEST_ORIGIN, SESSION_SECRET: 'test-sess
 /** Every email the test app sends lands here. */
 export const outbox = fakeSender();
 let mongo: MongoMemoryServer | undefined;
+/** The throwaway database's address, for scripts a test runs. */
+export const testDbUri = () => mongo!.getUri();
 
 export async function startTestApp() {
   mongo = await MongoMemoryServer.create();

@@ -3,8 +3,8 @@ import { Link, Outlet } from 'react-router';
 import { ButtonLink } from '../components/Button.tsx';
 
 interface Props {
-  /** The logged-in user, if any. Wired to the session in the login task. */
-  user?: { username: string } | null;
+  /** The logged-in user, if any. Admins also get a Staff link. */
+  user?: { username: string; role?: 'writer' | 'admin' } | null;
 }
 
 export function SiteLayout({ user = null }: Props) {
@@ -13,7 +13,10 @@ export function SiteLayout({ user = null }: Props) {
       <header className="site-header">
         <Link className="wordmark" to="/">Plainpost</Link>
         {user ? (
-          <ButtonLink to="/dashboard">My posts</ButtonLink>
+          <>
+            {user.role === 'admin' && <ButtonLink variant="plain" to="/admin">Staff</ButtonLink>}
+            <ButtonLink to="/dashboard">My posts</ButtonLink>
+          </>
         ) : (
           <>
             <ButtonLink variant="plain" to="/login">Log in</ButtonLink>

@@ -51,7 +51,7 @@ export function DashboardPage() {
   return (
     <WorkspaceLayout
       title="My posts"
-      username={user?.username ?? ''}
+      username={user?.username ?? ''} staff={user?.role === 'admin'}
       onLogOut={onLogOut}
       toolbar={<ButtonLink variant="primary" to="/write/new">{plusIcon}New post</ButtonLink>}
     >
