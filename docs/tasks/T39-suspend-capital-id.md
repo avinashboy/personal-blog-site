@@ -10,9 +10,9 @@ Milestone: M4 · Type: fix · Depends on: T17 · Seriousness: low (from M4 revie
 - Ids that match no account still answer 404, and no error-level log entry appears for this case.
 
 ## Done when
-- [ ] Suspending with the capitalised id answers 204 and the writer's open session gets 401.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "T39: suspending by an id written in capitals > suspends the writer, ends their sessions and answers 204" (server/src/admin/review-m4.test.ts) is removed, and the test passes.
+- [x] Suspending with the capitalised id answers 204 and the writer's open session gets 401.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "T39: suspending by an id written in capitals > suspends the writer, ends their sessions and answers 204" (server/src/admin/review-m4.test.ts) is removed, and the test passes.
 
 ## Blocks
 HTTP status codes, Error handling, Regression tests

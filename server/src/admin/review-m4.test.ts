@@ -1,5 +1,7 @@
 // Findings from the milestone 4 review (T20). Each failing finding is marked it.fails until its fix task lands.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import mongoose from 'mongoose';
+import { logger } from '../lib/logger.ts';
 import { browser, clearDb, startTestApp, stopTestApp } from '../test/setup.ts';
 import { User } from '../users/model.ts';
 import { makeAdmin } from './service.ts';
@@ -51,11 +53,25 @@ describe('M4 review probes that hold', () => {
 describe('T39: suspending by an id written in capitals', () => {
   // The same ObjectId in capitals passes the id check and suspends the account, then endSessionsOf refuses the id and
   // throws: the admin gets a 500 and an error log for a change that was made, and the account's sessions stay stored.
-  it.fails('suspends the writer, ends their sessions and answers 204', async () => {
+  it('suspends the writer, ends their sessions and answers 204', async () => {
     const boss = await admin();
     const sara = await writer('sara');
-    const res = await boss.post(`/api/admin/accounts/${(await idOf('sara')).toUpperCase()}/suspend`);
-    expect(res.status).toBe(204);
+    const saraId = await idOf('sara');
+    const errors = vi.spyOn(logger, 'error');
+    try {
+      const res = await boss.post(`/api/admin/accounts/${saraId.toUpperCase()}/suspend`);
+      expect(res.status).toBe(204);
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
+    }
+    const sessions = mongoose.connection.collection('sessions');
+    expect(await sessions.countDocuments({ session: { $regex: `"userId":"${saraId}"` } })).toBe(0);
     expect((await sara.get('/api/posts/mine')).status).toBe(401);
+  });
+
+  it('an id in capitals that matches no account still answers 404', async () => {
+    const boss = await admin();
+    expect((await boss.post(`/api/admin/accounts/${'ABCDEF0123456789ABCDEF01'}/suspend`)).status).toBe(404);
   });
 });

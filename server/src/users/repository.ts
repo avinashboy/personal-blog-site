@@ -95,10 +95,11 @@ export async function makeAdminByEmail(email: string): Promise<UserDoc | null> {
 }
 
 /** Suspends or unsuspends a writer account in one write; admins never match. True when a writer was found. */
-export async function setWriterSuspended(id: string, suspended: boolean): Promise<boolean> {
-  if (!mongoose.isValidObjectId(id)) return false;
-  const { matchedCount } = await User.updateOne({ _id: id, role: 'writer' }, { $set: { suspended } });
-  return matchedCount > 0;
+/** Returns the canonical (lowercase) id of the writer it updated, or null when no writer has that id. */
+export async function setWriterSuspended(id: string, suspended: boolean): Promise<string | null> {
+  if (!mongoose.isValidObjectId(id)) return null;
+  const updated = await User.findOneAndUpdate({ _id: id, role: 'writer' }, { $set: { suspended } }, { projection: { _id: 1 } }).lean();
+  return updated ? updated._id.toString() : null;
 }
 
 export interface AccountRow {

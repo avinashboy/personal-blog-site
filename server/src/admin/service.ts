@@ -59,8 +59,10 @@ export type SuspendResult = 'done' | 'not-found' | 'admin';
 
 /** Suspends (ending every session at once) or unsuspends a writer. Admin accounts, the caller's own included, are refused. */
 export async function setSuspended(userId: string, suspended: boolean): Promise<SuspendResult> {
-  if (await setWriterSuspended(userId, suspended)) {
-    if (suspended) await endSessionsOf(userId);
+  const writerId = await setWriterSuspended(userId, suspended);
+  if (writerId) {
+    // The canonical id, since the route also accepts the same id written in capitals.
+    if (suspended) await endSessionsOf(writerId);
     return 'done';
   }
   return (await findUserById(userId)) ? 'admin' : 'not-found';
