@@ -12,7 +12,7 @@ The packages the app uses. Try to break:
 - Areas skipped because they do not apply: file uploads, payments, AI features.
 
 ## Blocks to check
-- [ ] (Dependency scanning) The check command scans the project's packages for known security problems, and fails when it finds a serious one.
+- [x] (Dependency scanning) The check command scans the project's packages for known security problems, and fails when it finds a serious one.
 
 ## How to rate a finding
 Rate each finding against this app as it is really used: a public text blog service: anyone can sign up free as a writer, readers need no account, and the platform owner has admin staff tools; it runs on the owner's own machine for now and will go live on the internet.
@@ -33,11 +33,29 @@ Every finding says what an attacker gains. A good practice that was skipped, wit
 ## Findings
 Filled in by the reviewer, worst first. "None" when nothing was found.
 
+- **low:** `npm run audit` uses `--audit-level=high`, so a moderate advisory passes the check without anyone seeing it. For this app the packages that matter most are the client sanitizer and renderer (`dompurify`, `marked`): a sanitizer bypass there is stored XSS, which can lead to account takeover. Some past DOMPurify bypass advisories were rated moderate, so this setting would have let them through. Right now there are 0 advisories at every level, so an attacker gains nothing today. This is hardening: fail on moderate for production dependencies (for example a second `npm audit --omit=dev --audit-level=moderate`) or at least print moderate findings.
+- **low:** the scan only runs when someone runs `npm run check` by hand. There is no CI and no scheduled scan (plan.md leaves CI/CD until before going live), so a new advisory against a package that is already installed goes unseen until the next manual run. There is nothing to gain today. It matters once the app is live.
+
 ## Tried and held
 Filled in by the reviewer: what was tried and did not break, in a few lines.
+
+- `npm audit` at every level, plus `--workspaces` and `--omit=dev`: 0 vulnerabilities (461 packages, 119 prod), checked 2026-12-12.
+- Workspace coverage: there is one root `package-lock.json` (v3) that holds both `server/` and `client/`, and no other package.json or lockfile exists. The root `npm audit` therefore covers all workspaces. `npm ls` shows express, express-session, connect-mongo, mongoose, dompurify and marked resolved from it.
+- Fails when it should: a scratch project (outside the repo) that pins lodash 4.17.4 made `npm audit --audit-level=high` exit 1 on a critical advisory.
+- Fails closed: with the registry unreachable (`--registry=http://127.0.0.1:9`), `npm audit --audit-level=high` exits 1, so a network failure does not count as a pass.
+- Lockfile: every entry resolves from registry.npmjs.org with an integrity hash, apart from the workspace links and tailwind's optional wasm32 bundled packages (these are not installed on this machine). The project has no git, file or http dependencies and no overrides.
+- `npm outdated`: all runtime dependencies are on their latest wanted version. Only dev tools (playwright, eslint, jsdom, typescript major) are behind.
 
 ## Noted
 Filled in by the reviewer: things seen that are not findings, one line each.
 
+- Install scripts run only in dev-only packages: `mongodb-memory-server` (it downloads a mongod binary for tests) and `fsevents` (macOS only).
+- npm audit does not cover non-npm binaries: the mongod test binary, Playwright's Chromium and gitleaks. All are dev/test only.
+- In `npm run check` the audit runs after the slow e2e step (`&&` chain), so a failing test hides the audit result until the test is fixed.
+
 ## Not tested
 Filled in by the reviewer: what this task did not cover.
+
+- Advisories that npm's database does not list (zero-days, malicious versions not yet reported). npm audit signatures and provenance were not checked.
+- Reading the dependencies' source code. Licences.
+- Areas that do not apply: file uploads, payments, AI features.

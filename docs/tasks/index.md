@@ -62,4 +62,4 @@ Milestones:
 | T49 | Security: hostile input | M5 | security | T21 | done |  |
 | T50 | Security: private data in storage, logs and errors | M5 | security | T21 | done |  |
 | T51 | Security: secrets in the code and git history | M5 | security | T21 | done |  |
-| T52 | Security: dependencies | M5 | security | T21 | todo |  |
+| T52 | Security: dependencies | M5 | security | T21 | done |  |
