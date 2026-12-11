@@ -296,6 +296,7 @@ a { color: inherit; }
   .btn, .seg button { min-height: var(--touch); }
   .input, .field-slug, .field-md { font-size: var(--text-field-phone); }
   .input { height: var(--touch); }
+  .field-title, .field-slug { min-height: var(--touch); }
   .toolbar { height: auto; min-height: var(--touch); flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
   .main-body { padding: var(--s-5) var(--s-4); }
   .pane-editor { flex: 1; border-right: 0; }

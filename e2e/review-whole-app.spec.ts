@@ -1,6 +1,6 @@
 // Findings from the whole-app review (T21). Each test is marked test.fail until its fix task lands.
 import { expect, test, type Page } from '@playwright/test';
-import { seriousA11yProblems, signUp, writePost } from './helpers.ts';
+import { noSideScroll, seriousA11yProblems, signUp, writePost } from './helpers.ts';
 
 const PASSWORD = 'correct horse battery'; // the password helpers.signUp uses
 
@@ -71,7 +71,7 @@ test('T44: the editor and Settings at desktop width in light mode have no seriou
 });
 
 // T45: on phones the editor's title and slug fields are 31 px and 28 px tall; docs/design.md asks 44 px for every control.
-test.fail('T45: the editor title and slug fields are at least 44 px tall at 375px', async ({ page }) => {
+test('T45: the editor title and slug fields are at least 44 px tall at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await signUp(page, 'tapsize');
   await page.goto('/write/new');
@@ -80,4 +80,5 @@ test.fail('T45: the editor title and slug fields are at least 44 px tall at 375p
     const box = await page.getByLabel(label, { exact: true }).boundingBox();
     expect(box?.height, label).toBeGreaterThanOrEqual(44);
   }
+  expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
 });

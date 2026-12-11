@@ -10,9 +10,9 @@ At 375 px the editor's title field is 31 px tall and the slug field 28 px. docs/
 - Styles change in client/src/styles/app.css with existing tokens, no one-off values.
 
 ## Done when
-- [ ] At 375 px both fields measure at least 44 px tall, and the editor still has no sideways scroll.
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "T45: the editor title and slug fields are at least 44 px tall at 375px" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
+- [x] At 375 px both fields measure at least 44 px tall, and the editor still has no sideways scroll.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "T45: the editor title and slug fields are at least 44 px tall at 375px" (e2e/review-whole-app.spec.ts) is removed, and the test passes.
 
 ## Blocks
 Responsive design, Design, Regression tests
