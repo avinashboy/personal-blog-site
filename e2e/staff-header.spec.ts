@@ -30,6 +30,8 @@ for (const width of [375, 1440]) {
       const made = await (await page.request.get(`${API}/e2e/make-admin?email=${encodeURIComponent(`${name}@example.com`)}`)).json();
       expect(made).toMatchObject({ ok: true });
       await page.getByRole('button', { name: 'Log out', exact: true }).click();
+      // Log out ends with a full page load to /; going on before it lands races that load (T46).
+      await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
       await logIn(page, name);
 
       for (const path of ['/dashboard', '/', '/admin', '/admin/posts']) {

@@ -10,9 +10,9 @@ The first full `npm run check` of this review failed on "Account links at 1440px
 - No other test changes its meaning.
 
 ## Done when
-- [ ] The test passes 20 runs in a row (`npx playwright test e2e/staff-header.spec.ts --repeat-each=10`, twice).
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "Account links at 375px/1440px > an admin, logged in again, sees Staff, Settings and Log out on every screen and can log out" (e2e/staff-header.spec.ts) is removed, and the test passes. (This review added no mark: the flaky test is that existing test itself, which must keep running unmarked.)
+- [x] The test passes 20 runs in a row (`npx playwright test e2e/staff-header.spec.ts --repeat-each=10`, twice).
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "Account links at 375px/1440px > an admin, logged in again, sees Staff, Settings and Log out on every screen and can log out" (e2e/staff-header.spec.ts) is removed, and the test passes. (This review added no mark: the flaky test is that existing test itself, which must keep running unmarked.)
 
 ## Blocks
 Testing, Playwright
