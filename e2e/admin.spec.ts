@@ -78,3 +78,49 @@ for (const width of [375, 1440]) {
     });
   });
 }
+
+for (const width of [375, 1440]) {
+  test.describe(`Staff posts at ${width}px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test('an admin hides a post so it is Not found and the writer sees the notice, then unhides it', async ({ page, browser }) => {
+      const writerContext = await browser.newContext({ viewport: { width, height: 900 } });
+      const writer = await writerContext.newPage();
+      const name = await signUp(writer, `h${width}`);
+      const title = `A post to hide ${width}`;
+      const slug = await writePost(writer, { title, markdown: 'Some text.' });
+
+      await signUpAdmin(page, `staff${width}`);
+      await page.goto('/admin');
+      await page.getByRole('navigation', { name: 'Staff lists' }).getByRole('link', { name: 'Posts' }).click();
+      await expect(page).toHaveURL(/\/admin\/posts$/);
+      const filter = page.getByLabel('Filter by writer username');
+      await filter.fill(name);
+      await filter.press('Enter');
+      const row = page.getByRole('row').filter({ hasText: title });
+      await expect(row).toHaveCount(1);
+      await expect(row).toContainText('Published');
+      expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
+      expect(await seriousA11yProblems(page)).toEqual([]);
+
+      await row.getByRole('button', { name: `Hide post ${title}` }).click();
+      await expect(row).toContainText('Hidden by staff');
+      await expect(row.getByRole('button', { name: `Unhide post ${title}` })).toBeVisible();
+
+      await writer.goto(`/@${name}/${slug}`);
+      await expect(writer.getByRole('heading', { level: 1, name: "This page doesn't exist" })).toBeVisible();
+      await writer.goto('/dashboard');
+      await writer.getByRole('link', { name: `Edit ${title}` }).click();
+      await expect(writer.getByRole('status').filter({ hasText: 'Hidden by staff.' }))
+        .toContainText("Readers can't see this post. You can still edit, unpublish or delete it.");
+      expect(await noSideScroll(writer)).toBeLessThanOrEqual(0);
+      expect(await seriousA11yProblems(writer)).toEqual([]);
+
+      await row.getByRole('button', { name: `Unhide post ${title}` }).click();
+      await expect(row).toContainText('Published');
+      await writer.goto(`/@${name}/${slug}`);
+      await expect(writer.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await writerContext.close();
+    });
+  });
+}

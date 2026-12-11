@@ -9,11 +9,11 @@ The Posts tab of `/admin` lists published posts (hidden ones included) newest fi
 Role-based access, Pagination
 
 ## Done when
-- [ ] Hide post removes the post from Home, the writer page and its post page (Not found); Unhide post brings it back.
-- [ ] The writer can still edit, unpublish or trash a hidden post, and it stays hidden after republishing.
-- [ ] The staff list never includes drafts or trashed posts, even with a crafted request.
-- [ ] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role: a writer can't hide or unhide any post.
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row: 50 posts per page, filtered by writer.
+- [x] Hide post removes the post from Home, the writer page and its post page (Not found); Unhide post brings it back.
+- [x] The writer can still edit, unpublish or trash a hidden post, and it stays hidden after republishing.
+- [x] The staff list never includes drafts or trashed posts, even with a crafted request.
+- [x] (Role-based access) Each role can do exactly its allowed actions. A test tries each forbidden action as each role: a writer can't hide or unhide any post.
+- [x] (Pagination) Long lists load a page at a time. No request returns every row: 50 posts per page, filtered by writer.
 
 ## How to test
 - Code tests: hide and unhide, list filters, role checks.

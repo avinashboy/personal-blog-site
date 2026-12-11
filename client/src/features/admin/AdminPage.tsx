@@ -4,9 +4,11 @@ import { Button } from '../../components/Button.tsx';
 import { Loading } from '../../components/Loading.tsx';
 import { NotFound } from '../../components/NotFound.tsx';
 import { useAuth } from '../auth/AuthContext.tsx';
+import { Tabs } from '../../components/Tabs.tsx';
 import { AccountsTab } from './AccountsTab.tsx';
+import { PostsTab } from './PostsTab.tsx';
 
-export function AdminPage() {
+export function AdminPage({ tab }: { tab: 'accounts' | 'posts' }) {
   const { status, user, retry } = useAuth();
   if (status === 'loading') return <main className="site-main"><Loading label="Loading" rows={3} /></main>;
   if (status === 'error') {
@@ -21,7 +23,11 @@ export function AdminPage() {
     <main className="site-main is-wide">
       <h1 className="page-title">Staff</h1>
       <p className="page-lede">Hide a post or suspend an account. Staff never see drafts or trash.</p>
-      <AccountsTab />
+      <Tabs label="Staff lists" tabs={[
+        { to: '/admin', label: 'Accounts', current: tab === 'accounts' },
+        { to: '/admin/posts', label: 'Posts', current: tab === 'posts' },
+      ]} />
+      {tab === 'accounts' ? <AccountsTab /> : <PostsTab />}
     </main>
   );
 }

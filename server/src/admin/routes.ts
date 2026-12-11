@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { requireAdmin } from '../auth/requireAdmin.ts';
 import { logger } from '../lib/logger.ts';
-import { findAccounts, setSuspended } from './service.ts';
+import { findAccounts, findPosts, setHidden, setSuspended } from './service.ts';
 
 export const adminRouter = Router();
 adminRouter.use('/admin', requireAdmin);
@@ -22,5 +22,22 @@ for (const [action, suspended] of [['suspend', true], ['unsuspend', false]] as c
       logger.info(suspended ? 'Account suspended' : 'Account unsuspended', { adminId: req.user!.id, userId: req.params.id });
       res.status(204).end();
     }
+  });
+}
+
+adminRouter.get('/admin/posts', async (req, res) => {
+  const page = await findPosts(req.query);
+  if (!page) res.status(400).json({ error: 'Use a page number of 1 or more and a writer username of 30 characters or fewer.' });
+  else res.json(page);
+});
+
+for (const [action, hidden] of [['hide', true], ['unhide', false]] as const) {
+  adminRouter.post(`/admin/posts/:id/${action}`, async (req, res) => {
+    if (!(await setHidden(req.params.id, hidden))) {
+      res.status(404).json({ error: 'Not found' });
+      return;
+    }
+    logger.info(hidden ? 'Post hidden' : 'Post unhidden', { adminId: req.user!.id, postId: req.params.id });
+    res.status(204).end();
   });
 }

@@ -48,6 +48,7 @@ export async function browser(app: App) {
     cookie: () => string;
     get: (path: string) => Promise<request.Response>;
     post: (path: string, body?: object, headers?: Record<string, string>) => Promise<request.Response>;
+    put: (path: string, body: object) => Promise<request.Response>;
   } = {
     csrfToken: '',
     cookie: () => cookie,
@@ -55,6 +56,7 @@ export async function browser(app: App) {
     /** POST with this client's CSRF token unless headers say otherwise. */
     post: (path: string, body?: object, headers: Record<string, string> = { 'X-CSRF-Token': client.csrfToken }) =>
       send(request(app).post(path).send(body ?? {}), headers),
+    put: (path: string, body: object) => send(request(app).put(path).send(body), { 'X-CSRF-Token': client.csrfToken }),
   };
   client.csrfToken = (await client.get('/api/auth/session')).body.csrfToken;
   return client;

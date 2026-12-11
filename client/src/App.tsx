@@ -27,7 +27,8 @@ export function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-        <Route path="admin" element={<AdminPage />} />
+        <Route path="admin" element={<AdminPage tab="accounts" />} />
+        <Route path="admin/posts" element={<AdminPage tab="posts" />} />
         <Route path=":handle" element={<WriterPage />} />
         <Route path=":handle/:slug" element={<PostPage />} />
         <Route path="*" element={<NotFoundPage />} />

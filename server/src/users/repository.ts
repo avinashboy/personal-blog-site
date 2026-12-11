@@ -75,6 +75,11 @@ export async function findActiveUserByUsername(username: string): Promise<UserDo
   return User.findOne({ username, suspended: false }).lean<UserDoc>();
 }
 
+/** Any account with this username, suspended or not (staff filters). */
+export async function findUserByUsername(username: string): Promise<UserDoc | null> {
+  return User.findOne({ username }).lean<UserDoc>();
+}
+
 /** Stores a new password hash and clears any login lock. */
 export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string): Promise<void> {
   await User.updateOne({ _id: id }, { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null } });

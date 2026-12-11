@@ -153,6 +153,45 @@ export async function listPublicFeed(skip: number, limit: number, userId?: mongo
   return { rows: result?.rows ?? [], total: result?.total[0]?.n ?? 0 };
 }
 
+/** What staff may see: published posts, hidden ones included. Never drafts or the trash. */
+const STAFF_FILTER = { status: 'published', deletedAt: null } as const;
+
+export interface StaffPostRow {
+  _id: mongoose.Types.ObjectId;
+  title: string;
+  slug: string;
+  hidden: boolean;
+  firstPublishedAt: Date;
+  username: string;
+}
+
+/** One page of published posts (of one writer if given), newest first, with each writer's username, in one aggregate. */
+export async function listStaffPosts(skip: number, limit: number, userId?: mongoose.Types.ObjectId): Promise<{ rows: StaffPostRow[]; total: number }> {
+  const [result] = await Post.aggregate<{ rows: StaffPostRow[]; total: { n: number }[] }>([
+    { $match: { ...STAFF_FILTER, ...(userId && { userId }) } },
+    { $sort: { firstPublishedAt: -1, _id: -1 } },
+    {
+      $facet: {
+        rows: [
+          { $skip: skip },
+          { $limit: limit },
+          { $lookup: { from: User.collection.name, localField: 'userId', foreignField: '_id', pipeline: [{ $project: { _id: 0, username: 1 } }], as: 'writer' } },
+          { $unwind: '$writer' },
+          { $project: { title: 1, slug: 1, hidden: 1, firstPublishedAt: 1, username: '$writer.username' } },
+        ],
+        total: [{ $count: 'n' }],
+      },
+    },
+  ]);
+  return { rows: result?.rows ?? [], total: result?.total[0]?.n ?? 0 };
+}
+
+/** Hides or unhides a published, not-trashed post; false if there is no such post. */
+export async function setPostHidden(id: string, hidden: boolean): Promise<boolean> {
+  if (!mongoose.isValidObjectId(id)) return false;
+  return (await Post.updateOne({ _id: id, ...STAFF_FILTER }, { $set: { hidden } })).matchedCount > 0;
+}
+
 /** How many posts the writer has in all, trash included, and how many of those are in the trash. */
 export async function countAllOwnPosts(userId: string): Promise<{ total: number; trashed: number }> {
   const [total, trashed] = await Promise.all([

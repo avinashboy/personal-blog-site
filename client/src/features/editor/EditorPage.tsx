@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { WorkspaceLayout } from '../../layouts/WorkspaceLayout.tsx';
-import { Alert, AlertIcon } from '../../components/Alert.tsx';
+import { Alert, AlertIcon, Notice } from '../../components/Alert.tsx';
 import { Button } from '../../components/Button.tsx';
 import { FieldError } from '../../components/FormField.tsx';
 import { NotFound } from '../../components/NotFound.tsx';
@@ -28,6 +28,13 @@ type Save = { state: 'idle' | 'saving' } | { state: 'failed'; reason: string };
 
 const postsIcon = (
   <svg className="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" fill="none" /></svg>
+);
+
+const hiddenIcon = (
+  <svg className="icon" viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" />
+  </svg>
 );
 
 export function EditorPage() {
@@ -127,6 +134,9 @@ export function EditorPage() {
         </div>
         {logOutError && <Alert>{logOutError}</Alert>}
         {trashError && <Alert>{trashError}</Alert>}
+        {doc.load === 'ready' && doc.saved?.hidden && (
+          <Notice icon={hiddenIcon}><span className="msg-title">Hidden by staff.</span> Readers can&apos;t see this post. You can still edit, unpublish or delete it.</Notice>
+        )}
         <MoveToTrashDialog post={askTrash ? doc.saved ?? null : null} onConfirm={onTrash} onCancel={() => setAskTrash(false)} />
         {main}
       </main>

@@ -2,7 +2,8 @@
 import { z } from 'zod';
 import { email as emailRule } from '../auth/validation.ts';
 import { endSessionsOf } from '../auth/session.ts';
-import { findUserById, listAccounts, makeAdminByEmail, setWriterSuspended } from '../users/repository.ts';
+import { findUserById, findUserByUsername, listAccounts, makeAdminByEmail, setWriterSuspended } from '../users/repository.ts';
+import { listStaffPosts, setPostHidden } from '../posts/repository.ts';
 
 /** Staff lists load 50 rows a page. */
 export const STAFF_PAGE_SIZE = 50;
@@ -64,3 +65,43 @@ export async function setSuspended(userId: string, suspended: boolean): Promise<
   }
   return (await findUserById(userId)) ? 'admin' : 'not-found';
 }
+
+export interface StaffPost {
+  id: string;
+  title: string;
+  slug: string;
+  username: string;
+  hidden: boolean;
+  firstPublishedAt: string;
+}
+
+export interface StaffPostsPage {
+  posts: StaffPost[];
+  page: number;
+  pageSize: number;
+  total: number;
+  writer: string;
+}
+
+const postsQuery = z.object({
+  page: accountsQuery.shape.page,
+  writer: z.string().trim().toLowerCase().max(30).default(''),
+});
+
+/** One page of published posts (hidden ones included), newest first, of one writer if `writer` is a username; null for bad input. */
+export async function findPosts(query: unknown): Promise<StaffPostsPage | null> {
+  const parsed = postsQuery.safeParse(query);
+  if (!parsed.success) return null;
+  const { page, writer } = parsed.data;
+  const empty = { posts: [], page, pageSize: STAFF_PAGE_SIZE, total: 0, writer };
+  const user = writer ? await findUserByUsername(writer) : null;
+  if (writer && !user) return empty;
+  const { rows, total } = await listStaffPosts((page - 1) * STAFF_PAGE_SIZE, STAFF_PAGE_SIZE, user?._id);
+  const posts = rows.map((r) => ({
+    id: r._id.toString(), title: r.title, slug: r.slug, username: r.username, hidden: r.hidden, firstPublishedAt: r.firstPublishedAt.toISOString(),
+  }));
+  return { ...empty, posts, total };
+}
+
+/** Hides or unhides a published post; false if there is no published, not-trashed post with that id. */
+export const setHidden = setPostHidden;
