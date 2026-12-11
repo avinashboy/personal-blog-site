@@ -1,6 +1,7 @@
 // Data access for posts: the only place that queries the Post collection. Every lookup is scoped to its owner.
 import mongoose from 'mongoose';
 import { Post, type PostDoc } from './model.ts';
+import { User } from '../users/model.ts';
 
 export interface PostFields {
   title: string;
@@ -79,4 +80,44 @@ export const PUBLIC_FILTER = { status: 'published', hidden: false, deletedAt: nu
 /** The writer's public post with this slug, or null. */
 export async function findPublicPost(userId: mongoose.Types.ObjectId, slug: string): Promise<PostDoc | null> {
   return Post.findOne({ ...PUBLIC_FILTER, userId, slug }).lean<PostDoc>();
+}
+
+export interface FeedRow {
+  title: string;
+  slug: string;
+  excerpt: string;
+  firstPublishedAt: Date;
+  username: string;
+}
+
+/**
+ * One page of public posts, newest first by first-published date, with each writer's username, in a single aggregate:
+ * the $lookup joins the writer and drops posts of suspended writers, so there is never a query per post.
+ */
+export async function listPublicFeed(skip: number, limit: number, userId?: mongoose.Types.ObjectId): Promise<{ rows: FeedRow[]; total: number }> {
+  const [result] = await Post.aggregate<{ rows: FeedRow[]; total: { n: number }[] }>([
+    { $match: { ...PUBLIC_FILTER, ...(userId && { userId }) } },
+    { $sort: { firstPublishedAt: -1, _id: -1 } },
+    {
+      $lookup: {
+        from: User.collection.name,
+        localField: 'userId',
+        foreignField: '_id',
+        pipeline: [{ $match: { suspended: false } }, { $project: { _id: 0, username: 1 } }],
+        as: 'writer',
+      },
+    },
+    { $unwind: '$writer' },
+    {
+      $facet: {
+        rows: [
+          { $skip: skip },
+          { $limit: limit },
+          { $project: { _id: 0, title: 1, slug: 1, excerpt: 1, firstPublishedAt: 1, username: '$writer.username' } },
+        ],
+        total: [{ $count: 'n' }],
+      },
+    },
+  ]);
+  return { rows: result?.rows ?? [], total: result?.total[0]?.n ?? 0 };
 }

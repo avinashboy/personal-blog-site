@@ -2,15 +2,13 @@
 import { Router } from 'express';
 import { requireUser } from '../auth/requireUser.ts';
 import { logger } from '../lib/logger.ts';
-import { z } from 'zod';
+import { pageFrom } from './validation.ts';
 import { getOwnPost, listOwn, publishPost, savePost, unpublishPost, type SaveResult } from './service.ts';
 
 export const postsRouter = Router();
 postsRouter.use('/posts', requireUser);
 
 const NOT_FOUND = { error: 'Not found' };
-
-const pageQuery = z.object({ page: z.coerce.number().int().min(1).max(100_000).default(1) });
 
 function sendSave(res: import('express').Response, result: SaveResult, created: boolean, error = 'Check the fields marked below.') {
   if (!result.ok) {
@@ -22,12 +20,8 @@ function sendSave(res: import('express').Response, result: SaveResult, created: 
 }
 
 postsRouter.get('/posts/mine', async (req, res) => {
-  const query = pageQuery.safeParse(req.query);
-  if (!query.success) {
-    res.status(400).json({ error: 'Use a page number of 1 or more.' });
-    return;
-  }
-  res.json(await listOwn(req.user!.id, query.data.page));
+  const page = pageFrom(req.query, res);
+  if (page !== null) res.json(await listOwn(req.user!.id, page));
 });
 
 postsRouter.post('/posts', async (req, res) => {

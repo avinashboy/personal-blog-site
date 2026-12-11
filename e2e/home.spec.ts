@@ -10,6 +10,8 @@ for (const width of widths) {
       test.use({ viewport: { width, height: 900 }, colorScheme });
 
       test('shows the site frame and the empty Home, with no serious accessibility problems', async ({ page }) => {
+        // Other tests publish posts in parallel, so the empty Home is forced rather than assumed.
+        await page.route('**/api/feed*', (route) => route.fulfill({ json: { posts: [], page: 1, pageSize: 20, total: 0 } }));
         await page.goto('/');
 
         const header = page.getByRole('banner');

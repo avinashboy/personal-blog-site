@@ -7,17 +7,20 @@ interface Props {
   total: number;
   /** The address of a page of this list. */
   hrefFor: (page: number) => string;
+  /** What the list holds, for the links: "Older posts". Plain "Newer" / "Older" without it. */
+  noun?: string;
 }
 
-export function Pager({ page, pageSize, total, hrefFor }: Props) {
+export function Pager({ page, pageSize, total, hrefFor, noun }: Props) {
+  const label = (word: string) => (noun ? `${word} ${noun}` : word);
   const first = Math.min((page - 1) * pageSize + 1, total);
   const last = Math.min(page * pageSize, total);
   return (
     <nav className="pager" aria-label="Pages">
       <span className="num">Showing {first.toLocaleString('en')}–{last.toLocaleString('en')} of {total.toLocaleString('en')}</span>
       <span>
-        {page > 1 && <ButtonLink to={hrefFor(page - 1)}>Newer</ButtonLink>}{' '}
-        {last < total && <ButtonLink to={hrefFor(page + 1)}>Older</ButtonLink>}
+        {page > 1 && <ButtonLink to={hrefFor(page - 1)}>{label('Newer')}</ButtonLink>}{' '}
+        {last < total && <ButtonLink to={hrefFor(page + 1)}>{label('Older')}</ButtonLink>}
       </span>
     </nav>
   );

@@ -8,7 +8,7 @@ import { Prose } from '../../components/Prose.tsx';
 import { longDate } from '../../lib/dates.ts';
 import { useLoad, type Loaded } from '../../lib/useLoad.ts';
 import { getPublicPost, type PublicPost } from './readingApi.ts';
-import { usernameFromHandle, writerPath } from './handle.ts';
+import { usernameFromHandle, writerPath } from '../../lib/handle.ts';
 
 export function PostPage() {
   const { handle, slug = '' } = useParams();

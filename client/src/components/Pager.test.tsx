@@ -22,3 +22,13 @@ describe('Pager', () => {
     expect(last).not.toContain('Older');
   });
 });
+
+describe('Pager with a noun', () => {
+  it('names what the links lead to', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter><Pager page={2} pageSize={20} total={60} hrefFor={(p) => `/?page=${p}`} noun="posts" /></MemoryRouter>,
+    );
+    expect(html).toContain('>Newer posts</a>');
+    expect(html).toContain('>Older posts</a>');
+  });
+});

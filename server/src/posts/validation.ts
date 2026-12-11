@@ -1,4 +1,5 @@
-// Input rules for saving a post, with one plain message per field.
+// Input rules for saving a post, with one plain message per field, and for list page numbers.
+import type { Response } from 'express';
 import { z } from 'zod';
 import { SLUG_MAX } from './slug.ts';
 
@@ -25,3 +26,13 @@ export const savePostSchema = z.object({
 });
 
 export type SavePostInput = z.infer<typeof savePostSchema>;
+
+const pageQuery = z.object({ page: z.coerce.number().int().min(1).max(100_000).default(1) });
+
+/** The ?page= number of a list, or null after answering 400 for a bad one. */
+export function pageFrom(query: unknown, res: Response): number | null {
+  const parsed = pageQuery.safeParse(query);
+  if (parsed.success) return parsed.data.page;
+  res.status(400).json({ error: 'Use a page number of 1 or more.' });
+  return null;
+}

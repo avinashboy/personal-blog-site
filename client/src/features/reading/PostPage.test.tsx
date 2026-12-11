@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { PostScreen } from './PostPage.tsx';
 import type { Loaded } from '../../lib/useLoad.ts';
 import type { PublicPost } from './readingApi.ts';
-import { usernameFromHandle } from './handle.ts';
+import { usernameFromHandle } from '../../lib/handle.ts';
 
 const render = (post: Loaded<PublicPost>) => renderToStaticMarkup(<MemoryRouter><PostScreen post={post} onRetry={() => {}} /></MemoryRouter>);
 

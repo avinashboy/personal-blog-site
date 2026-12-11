@@ -9,6 +9,7 @@ import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { EditorPage } from './features/editor/EditorPage.tsx';
 import { useAuth } from './features/auth/AuthContext.tsx';
 import { PostPage } from './features/reading/PostPage.tsx';
+import { WriterPage } from './features/reading/WriterPage.tsx';
 import { NotFoundPage } from './components/NotFound.tsx';
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path=":handle" element={<WriterPage />} />
         <Route path=":handle/:slug" element={<PostPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -26,7 +26,7 @@ Milestones:
 | T08 | The editor shows a safe live preview | M2 | build | T07 | done |  |
 | T09 | Writers manage posts and publish them | M2 | build | T08 | done |  |
 | T10 | Anyone can read a published post | M2 | build | T08 | done |  |
-| T11 | Visitors browse the home page and writer pages | M2 | build | T10 | todo |  |
+| T11 | Visitors browse the home page and writer pages | M2 | build | T10 | done |  |
 | T12 | Review milestone 2 | M2 | review | T07, T08, T09, T10, T11 | todo |  |
 | T13 | Writers can move posts to the trash and restore them | M3 | build | T09 | todo |  |
 | T14 | Writers can reset a forgotten password | M3 | build | T05, T02 | todo |  |

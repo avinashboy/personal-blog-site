@@ -9,12 +9,12 @@ Home `/` lists the latest published posts from all writers, newest first by firs
 Pagination, N+1 queries
 
 ## Done when
-- [ ] Home and writer pages show only published, not-hidden, not-trashed posts of active writers, newest first.
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row: 20 per page, and "Older posts" shows the next 20.
-- [ ] (N+1 queries) Loading a list runs a small, fixed number of queries, not one per item. A test counts them: Home with 20 posts from 20 writers runs the same number of queries as with 1.
-- [ ] A suspended writer's posts disappear from Home at once, and their page shows Not found.
-- [ ] An empty Home says "No posts yet. Be the first to write one."; a writer with no published posts has an empty state too.
-- [ ] A failed load shows "Couldn't load posts" with "Try again".
+- [x] Home and writer pages show only published, not-hidden, not-trashed posts of active writers, newest first.
+- [x] (Pagination) Long lists load a page at a time. No request returns every row: 20 per page, and "Older posts" shows the next 20.
+- [x] (N+1 queries) Loading a list runs a small, fixed number of queries, not one per item. A test counts them: Home with 20 posts from 20 writers runs the same number of queries as with 1.
+- [x] A suspended writer's posts disappear from Home at once, and their page shows Not found.
+- [x] An empty Home says "No posts yet. Be the first to write one."; a writer with no published posts has an empty state too.
+- [x] A failed load shows "Couldn't load posts" with "Try again".
 
 ## How to test
 - Code tests: filters (draft, hidden, trashed, suspended), sort order, page size, query count.
