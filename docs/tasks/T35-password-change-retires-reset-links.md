@@ -11,8 +11,8 @@ Changing the password from Settings ends the other sessions but leaves every res
 - The reset tokens are still never stored or logged in plain form.
 
 ## Done when
-- [ ] `npm run check` passes.
-- [ ] The expected-failure mark on "retires waiting reset links when the password is changed in Settings" (server/src/settings/review-m3.test.ts) is removed, and the test passes.
+- [x] `npm run check` passes.
+- [x] The expected-failure mark on "retires waiting reset links when the password is changed in Settings" (server/src/settings/review-m3.test.ts) is removed, and the test passes.
 
 ## Blocks
 Account recovery, Regression tests

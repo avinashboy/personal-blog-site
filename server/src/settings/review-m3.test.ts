@@ -45,8 +45,8 @@ describe('review M3', () => {
     expect(outbox.outbox.length).toBeLessThanOrEqual(3);
   });
 
-  // T35: a password change from Settings leaves every reset link already emailed still working.
-  it.fails('retires waiting reset links when the password is changed in Settings', async () => {
+  // T35 (fixed): a password change from Settings used to leave every reset link already emailed still working.
+  it('retires waiting reset links when the password is changed in Settings', async () => {
     const sara = await writer('sara', 'old password');
     await requestReset({ email: 'sara@example.com' }, deps);
     const token = tokenFromLastEmail();
@@ -55,6 +55,16 @@ describe('review M3', () => {
     const visitor = await browser(app);
     const res = await visitor.post('/api/auth/reset-password', { token, password: 'attacker password' });
     expect(res.status).toBe(410);
+  });
+
+  it('keeps waiting reset links when a Settings password change fails', async () => {
+    const sara = await writer('sara', 'old password');
+    await requestReset({ email: 'sara@example.com' }, deps);
+    const token = tokenFromLastEmail();
+    expect((await sara.post('/api/settings/password', { currentPassword: 'wrong', newPassword: 'new password 1' })).status).toBe(400);
+    expect((await sara.post('/api/settings/password', { currentPassword: 'old password', newPassword: 'short' })).status).toBe(400);
+    const res = await (await browser(app)).post('/api/auth/reset-password', { token, password: 'reset password 1' });
+    expect(res.status).toBe(200);
   });
 
   // T36: Settings checked the lock before comparing the password and never again, so parallel guesses all slipped past it.

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { fieldErrors, password, type FieldErrors } from '../auth/validation.ts';
 import { checkPassword, hashPassword } from '../auth/passwords.ts';
 import { CLEARED, failedLoginUpdate, isLocked, notLockedAt } from '../auth/lockout.ts';
-import { deleteResetTokens } from '../auth/resetTokens.ts';
+import { deleteResetTokens, retireResetTokens } from '../auth/resetTokens.ts';
 import { endSessionsOf } from '../auth/session.ts';
 import { deleteUser, findUserById, setLoginCountersIf, setPassword, updateLoginCounters } from '../users/repository.ts';
 import type { UserDoc } from '../users/model.ts';
@@ -41,7 +41,7 @@ async function confirmPassword(user: UserDoc, plain: string, field: string, now:
 
 const changeSchema = z.object({ currentPassword: z.string({ error: WRONG_PASSWORD }).max(200, WRONG_PASSWORD), newPassword: password });
 
-/** Sets a new password after checking the current one, and logs out every session but `keepSessionId`. */
+/** Sets a new password after checking the current one, retires waiting reset links and logs out every session but `keepSessionId`. */
 export async function changePassword(userId: string, input: unknown, keepSessionId: string, now = new Date()): Promise<SettingsResult> {
   const parsed = changeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid', fields: fieldErrors(parsed.error) };
@@ -50,6 +50,7 @@ export async function changePassword(userId: string, input: unknown, keepSession
   const confirmed = await confirmPassword(user, parsed.data.currentPassword, 'currentPassword', now);
   if (!confirmed.ok) return confirmed;
   await setPassword(user._id, await hashPassword(parsed.data.newPassword));
+  await retireResetTokens(user._id, now);
   await endSessionsOf(userId, keepSessionId);
   return { ok: true };
 }
