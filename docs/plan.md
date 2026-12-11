@@ -40,16 +40,17 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 ## What people can do
 
 ### Home `/` (public)
-- See the latest published posts from all writers, newest first by first-published date: title, writer, date, short excerpt (first 200 characters of the text with Markdown stripped). 20 per page, "Older posts" to page on by page number.
+- See the latest published posts from all writers, newest first by first-published date: title, writer, date, short excerpt (first 200 characters of the text with Markdown stripped). 20 per page, "Older posts" to page on by page number. The pager is the shared one used on the writer page and My posts: a "Showing 1–20 of N" line with "Newer posts" / "Older posts".
 - Hidden posts, trashed posts and posts of suspended writers never appear.
 - Open a post or a writer page.
 - Log in / sign up links (or "My posts" when logged in).
-- Empty state when there are no posts yet.
+- Empty state when there are no posts yet; it offers "Sign up" to a visitor and "New post" to a logged-in writer.
+- A page number past the last page shows "Nothing on this page" with "The list is shorter than this page number."; the writer page and My posts use the same text.
 - If posts fail to load: "Couldn't load posts" with a "Try again" button.
 
 ### Writer page `/@username` (public)
 - See that writer's published, not-hidden posts, newest first, 20 per page.
-- Empty state when the writer has no published posts.
+- Empty state when the writer has no published posts: "No posts yet." / "<name> hasn't published anything yet.", with no button.
 - "Not found" if the username doesn't exist or the account is suspended.
 
 ### Post page `/@username/post-slug` (public)
@@ -91,7 +92,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 ### Editor `/write/new` and `/write/:id` (logged in, own posts only)
 - "New post" opens `/write/new`; the post is created on its first save, then the address becomes `/write/:id`.
 - Title (up to 200 characters), slug, Markdown text (up to 100,000 characters, with a counter).
-- Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the slug is taken (typed by the writer or made from the title), `-2`, `-3`… is added and the editor shows the slug actually saved. While a draft's slug still matches its title, it follows the title as it is typed.
+- Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the slug is taken (typed by the writer or made from the title), `-2`, `-3`… is added and the editor shows the slug actually saved. A base slug can be used by at most 1,000 of a writer's posts; past that the save is refused with a plain error on the slug field. While a draft's slug still matches its title, it follows the title as it is typed.
 - Live preview beside the text on wide screens; a Write / Preview toggle on phones. In the preview the title is an h2 and the text's headings move down one level (`##` becomes h3).
 - A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. It has no Posts / Trash tabs until the trash is built (T13).
 - A draft can be saved with an empty title (shown as "Untitled", slug `untitled`, then `untitled-2`…). Publishing needs a title and some text.
@@ -107,7 +108,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - GitHub-flavoured Markdown: headings, lists, quotes, code blocks, tables, links. A single line break shows as a line break.
 - Task-list checkboxes are dropped; their text stays.
 - Image syntax `![text](url)` shows as a link with that text, never as an image.
-- Raw HTML is cleaned to safe tags only. Links get `rel="nofollow ugc noopener"`.
+- Raw HTML is cleaned to safe tags only, so a raw `<script>` in the text is removed, not printed; a script typed as code, or in a title, shows as text. Nothing runs either way. Links get `rel="nofollow ugc noopener"`.
 
 ### Settings `/settings` (logged in)
 - Account: username and email shown read-only, with a note that changing them isn't possible yet.
@@ -242,6 +243,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - A bad ?page= in the address shows page 1, while the API answers 400 for one; the post-handle helper lives in client/src/lib so shared components do not import from a feature (left to Claude, during the build)
 - The slug rule is copied in the client so the link follows the title as it is typed; the server stays the authority, and both copies are tested with the same cases (left to Claude, during the build)
 - Markdown HTML is cleaned to an allowlist (text, headings, lists, quotes, code, tables, links; only href/title/align/start/class, class only for the renderer's own); task-list checkboxes are dropped (left to Claude, during the build)
+- Home is one database query that skips suspended writers and counts the total; each page still scans every public post, fine for v1, with an index to add when posts grow (Indexing, later) (left to Claude, during the build)
+- A free slug is found in one query, with `-2` up to `-1000` and up to 6 tries; racing saves pick at random among the next free slugs, and when none is left the save gets a 409 with the error on the slug field, logged as a warning (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
