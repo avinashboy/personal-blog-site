@@ -4,14 +4,18 @@ import request from 'supertest';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../db/connect.ts';
 import { createApp } from '../app.ts';
+import { fakeSender } from '../email/fake.ts';
 
 export const TEST_ORIGIN = 'http://localhost:5173';
+export const TEST_ENV = { CLIENT_ORIGIN: TEST_ORIGIN, SESSION_SECRET: 'test-session-secret-at-least-32-chars-long', APP_URL: TEST_ORIGIN };
+/** Every email the test app sends lands here. */
+export const outbox = fakeSender();
 let mongo: MongoMemoryServer | undefined;
 
 export async function startTestApp() {
   mongo = await MongoMemoryServer.create();
   await connectDb(mongo.getUri());
-  return createApp({ CLIENT_ORIGIN: TEST_ORIGIN, SESSION_SECRET: 'test-session-secret-at-least-32-chars-long' });
+  return createApp(TEST_ENV, outbox);
 }
 
 export async function stopTestApp() {

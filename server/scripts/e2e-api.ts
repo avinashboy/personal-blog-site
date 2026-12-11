@@ -4,13 +4,20 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDb, disconnectDb } from '../src/db/connect.ts';
 import { createApp } from '../src/app.ts';
 import { logger } from '../src/lib/logger.ts';
+import { fakeSender } from '../src/email/fake.ts';
 
 const port = Number(process.env.E2E_API_PORT ?? 3100);
 const clientOrigin = process.env.E2E_CLIENT_ORIGIN ?? 'http://localhost:5180';
 
 const mongo = await MongoMemoryServer.create();
 await connectDb(mongo.getUri());
-const server = (await createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex') })).listen(port, () => logger.info('E2E API started', { port }));
+const outbox = fakeSender();
+const app = await createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex'), APP_URL: clientOrigin }, outbox);
+// Test-only: the browser tests read reset links from here. Outside /api, so the web app can't reach it through its proxy.
+app.get('/e2e/emails', (req, res) => {
+  res.json(outbox.outbox.filter((e) => e.to === req.query.to));
+});
+const server = app.listen(port, () => logger.info('E2E API started', { port }));
 
 async function shutdown() {
   server.close();

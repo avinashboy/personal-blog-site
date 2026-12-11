@@ -49,6 +49,19 @@ export async function setLoginCountersIf(
   return matchedCount > 0;
 }
 
+/** Records one reset email if fewer than `max` went out in the `windowMs` before `now`, atomically. True when recorded. */
+export async function reserveResetEmail(id: mongoose.Types.ObjectId, now: Date, max: number, windowMs: number): Promise<boolean> {
+  const recent = {
+    $filter: { input: { $ifNull: ['$resetEmailsAt', []] }, cond: { $gt: ['$$this', new Date(now.getTime() - windowMs)] } },
+  };
+  const { modifiedCount } = await User.updateOne(
+    { _id: id, $expr: { $lt: [{ $size: recent }, max] } },
+    [{ $set: { resetEmailsAt: { $concatArrays: [recent, [now]] } } }],
+    { updatePipeline: true },
+  );
+  return modifiedCount > 0;
+}
+
 /** True when a MongoDB unique-index error was caused by the given field. */
 export function isDuplicateKey(err: unknown, field: string): boolean {
   const e = err as { code?: number; keyPattern?: Record<string, unknown> } | null;
@@ -58,4 +71,13 @@ export function isDuplicateKey(err: unknown, field: string): boolean {
 /** The writer behind a public address; null when the username is unknown or the account is suspended. */
 export async function findActiveUserByUsername(username: string): Promise<UserDoc | null> {
   return User.findOne({ username, suspended: false }).lean<UserDoc>();
+}
+
+/** Stores a new password hash and clears any login lock. */
+export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string): Promise<void> {
+  await User.updateOne({ _id: id }, { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null } });
+}
+
+export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {
+  await User.deleteOne({ _id: id });
 }

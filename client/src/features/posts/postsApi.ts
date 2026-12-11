@@ -44,3 +44,21 @@ export const publishPost = (id: string) =>
   api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}/publish`, { method: 'POST' }).then((r) => r.post);
 export const unpublishPost = (id: string) =>
   api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}/unpublish`, { method: 'POST' }).then((r) => r.post);
+
+/** Posts in the trash are deleted for good this many days after deletion (the server's TTL index). */
+export const TRASH_DAYS = 30;
+export interface TrashedPost {
+  id: string;
+  title: string;
+  deletedAt: string;
+}
+export interface TrashPage {
+  posts: TrashedPost[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+export const listMyTrash = (page = 1) => api<TrashPage>(`/posts/trash?page=${page}`);
+export const trashPost = (id: string) => api<unknown>(`/posts/${encodeURIComponent(id)}/trash`, { method: 'POST' });
+export const restorePost = (id: string) =>
+  api<{ post: OwnPost }>(`/posts/${encodeURIComponent(id)}/restore`, { method: 'POST' }).then((r) => r.post);

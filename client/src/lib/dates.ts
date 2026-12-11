@@ -21,3 +21,10 @@ export function timeAgo(iso: string, now: number = Date.now(), timeZone?: string
 export function longDate(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone }).format(new Date(iso));
 }
+
+const DAY = 24 * HOUR;
+
+/** Whole days until a post deleted at `deletedIso` is removed for good `keepDays` later: 30 on the day it is deleted, never below 0. */
+export function daysLeft(deletedIso: string, keepDays: number, now: number = Date.now()): number {
+  return Math.max(0, Math.ceil((new Date(deletedIso).getTime() + keepDays * DAY - now) / DAY));
+}

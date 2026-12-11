@@ -1,4 +1,4 @@
-// My posts /dashboard: the writer's own posts, 50 a page, with the counts line, publish and unpublish.
+// My posts /dashboard: the writer's own posts, 50 a page, with the counts line, publish, unpublish and move to trash.
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { WorkspaceLayout } from '../../layouts/WorkspaceLayout.tsx';
@@ -8,11 +8,12 @@ import { EmptyState } from '../../components/EmptyState.tsx';
 import { Loading } from '../../components/Loading.tsx';
 import { Pager } from '../../components/Pager.tsx';
 import { PastTheEnd } from '../../components/PastTheEnd.tsx';
-import { Tabs } from '../../components/Tabs.tsx';
 import { ApiError, GENERIC_ERROR } from '../../lib/api.ts';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { useLogOut } from '../auth/useLogOut.ts';
-import { publishPost, unpublishPost, type PostSummary } from '../posts/postsApi.ts';
+import { MoveToTrashDialog } from '../posts/MoveToTrashDialog.tsx';
+import { PostListTabs } from '../posts/PostListTabs.tsx';
+import { publishPost, trashPost, unpublishPost, type PostSummary } from '../posts/postsApi.ts';
 import { useMyPosts } from '../posts/useMyPosts.ts';
 import { countsLine } from './countsLine.ts';
 import { PostsTable } from './PostsTable.tsx';
@@ -32,6 +33,7 @@ export function DashboardPage() {
   const list = useMyPosts(page);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [toTrash, setToTrash] = useState<PostSummary | null>(null);
 
   async function change(post: PostSummary, action: (id: string) => Promise<unknown>) {
     setBusyId(post.id);
@@ -54,7 +56,7 @@ export function DashboardPage() {
       toolbar={<ButtonLink variant="primary" to="/write/new">{plusIcon}New post</ButtonLink>}
     >
       {logOutError && <Alert>{logOutError}</Alert>}
-      <Tabs label="Post lists" tabs={[{ to: '/dashboard', label: 'Posts', current: true }]} />
+      <PostListTabs current="posts" />
       {list.status === 'loading' && <Loading label="Loading your posts" />}
       {list.status === 'error' && (
         <Alert action={<Button onClick={list.reload}>Try again</Button>}>Couldn&apos;t load your posts. Check your connection and try again.</Alert>
@@ -69,13 +71,21 @@ export function DashboardPage() {
           <p className="dash-count num">{countsLine(list.counts)}</p>
           {actionError && <Alert>{actionError}</Alert>}
           {list.posts.length > 0 ? (
-            <PostsTable posts={list.posts} busyId={busyId} onPublish={(p) => change(p, publishPost)} onUnpublish={(p) => change(p, unpublishPost)} />
+            <PostsTable posts={list.posts} busyId={busyId} onPublish={(p) => change(p, publishPost)} onUnpublish={(p) => change(p, unpublishPost)} onTrash={setToTrash} />
           ) : (
             <PastTheEnd firstPage="/dashboard" />
           )}
           {list.total > list.pageSize && <Pager page={page} pageSize={list.pageSize} total={list.total} hrefFor={pageHref} />}
         </>
       )}
+      <MoveToTrashDialog
+        post={toTrash}
+        onCancel={() => setToTrash(null)}
+        onConfirm={() => {
+          if (toTrash) void change(toTrash, trashPost);
+          setToTrash(null);
+        }}
+      />
     </WorkspaceLayout>
   );
 }

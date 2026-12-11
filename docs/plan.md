@@ -79,6 +79,8 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - The link works once and expires after 1 hour. An expired or used link shows "This link has expired" with a way to ask for a new one.
 - Setting a new password logs them in on this browser and ends all their other sessions.
 - If the email service fails after retries, the screen still says the same thing and the failure is logged.
+- A badly formed email on the forgot-password screen gets the normal field error; it reveals nothing about accounts.
+- The reset page learns a link is used or expired only when the new password is submitted; a bad new password does not use up the link, and using a link retires the account's other open links.
 
 ### My posts `/dashboard` (logged in)
 - See own posts with status: draft, published, hidden by staff, as one full-width list (no sidebar on this page); each row has Edit, Publish post / Unpublish and Move to trash.
@@ -88,13 +90,14 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - A line of counts under the tabs that always shows published and drafts, e.g. "0 published · 1 draft" (singular for 1), and adds "N hidden by staff" only when there are any.
 - Empty state when they have no posts; an empty trash says "The trash is empty".
 - Links to Settings and Log out.
+- The trash is a Trash tab next to Posts on My posts and the editor rail. Days left round up: 30 on the day of deletion, "1 day left" on the last day.
 
 ### Editor `/write/new` and `/write/:id` (logged in, own posts only)
 - "New post" opens `/write/new`; the post is created on its first save, then the address becomes `/write/:id`.
 - Title (up to 200 characters), slug, Markdown text (up to 100,000 characters, with a counter).
 - Slug: made from the title automatically, editable; lowercase letters, numbers and `-`; unique among all of this writer's posts, trashed ones included, so a restore never clashes. If the slug is taken (typed by the writer or made from the title), `-2`, `-3`… is added and the editor shows the slug actually saved. A base slug can be used by at most 1,000 of a writer's posts; past that the save is refused with a plain error on the slug field. While a draft's slug still matches its title, it follows the title as it is typed.
 - Live preview beside the text on wide screens; a Write / Preview toggle on phones. In the preview the title is an h2 and the text's headings move down one level (`##` becomes h3).
-- A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. It has no Posts / Trash tabs until the trash is built (T13).
+- A rail lists the writer's newest 50 posts and, when there are more, a "See all N posts" link to My posts. Posts / Trash tabs sit above the list.
 - A draft can be saved with an empty title (shown as "Untitled", slug `untitled`, then `untitled-2`…). Publishing needs a title and some text.
 - A draft has "Save draft" and "Publish". A published post has "Update", which makes the change live at once, and "Unpublish", which turns it back into a draft. Publishing again keeps the first-published date.
 - "Publish post" and "Unpublish" first save what is on screen, then change the status. "Publish post" is disabled with the hint "Add a title to publish" or "Add some text to publish" (spaces alone are not text).
@@ -103,6 +106,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - If a save fails (no connection, login expired), the text stays in the editor with an error and a retry button; nothing typed is lost.
 - Opening another writer's post, or a post that doesn't exist, shows "Not found".
 - A post hidden by staff can still be edited, unpublished or deleted by its writer; it stays hidden until staff unhide it.
+- "Move to trash" shows only for a saved post; once confirmed it drops unsaved edits without the leave warning and goes to My posts.
 
 ### Markdown
 - GitHub-flavoured Markdown: headings, lists, quotes, code blocks, tables, links. A single line break shows as a line break.
@@ -114,6 +118,8 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - Account: username and email shown read-only, with a note that changing them isn't possible yet.
 - Change password: current password + new password. Ends all other sessions. A wrong current password shows "That's not your current password."
 - Delete account: type the password in the Delete account section, then a final dialog warns that it is permanent and how many posts go with it. Removes the account, all its posts (trash included), sessions and reset tokens, for good. The username becomes free again.
+- Wrong passwords typed on Settings (change password, delete account) count towards the same 5-in-15-minutes login lock.
+- The delete-account password is checked when the final dialog is confirmed; a wrong one closes the dialog and shows the error under the field.
 
 ### Staff page `/admin` (admin role only)
 - Accounts: list newest first, 50 per page; find by username or email (starts with), searching when Enter is pressed; "Newer" / "Older" to page. Each account shows Active or Suspended (icon + word); admin rows say "Admins can't be suspended" instead of a button.
@@ -245,6 +251,14 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - Markdown HTML is cleaned to an allowlist (text, headings, lists, quotes, code, tables, links; only href/title/align/start/class, class only for the renderer's own); task-list checkboxes are dropped (left to Claude, during the build)
 - Home is one database query that skips suspended writers and counts the total; each page still scans every public post, fine for v1, with an index to add when posts grow (Indexing, later) (left to Claude, during the build)
 - A free slug is found in one query, with `-2` up to `-1000` and up to 6 tries; racing saves pick at random among the next free slugs, and when none is left the save gets a 409 with the error on the slug field, logged as a warning (left to Claude, during the build)
+- Confirm dialogs use the browser's own modal dialog (focus kept inside, Escape cancels), tested in the browser tests (left to Claude, during the build)
+- The forgot-password request answers before the email is sent, so neither the reply nor its timing shows whether an account exists (left to Claude, during the build)
+- A hanging email call is dropped after 10 seconds and not retried; only server errors and network errors get the 3 retries (left to Claude, during the build)
+- A wrong current password on Settings answers 400 with a field error, so the app never mistakes it for being logged out (left to Claude, during the build)
+- The 3-an-hour reset email limit is kept on the user record and checked and recorded in one database write (left to Claude, during the build)
+- A request already past the login check when its session is ended elsewhere finishes normally; the browser's next request gets 401 (left to Claude, during the build)
+- Other sessions are ended by matching the user id inside connect-mongo's stored session text; a connect-mongo change to that format would leave other devices logged in (left to Claude, during the build)
+- A session ended mid-request is recognised by connect-mongo's error wording; a reworded message brings the error log back, which the T37 test catches (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.

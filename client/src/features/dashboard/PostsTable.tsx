@@ -1,4 +1,4 @@
-// My posts table: one row per post with status glyph + word, updated date, and Edit, Publish post / Unpublish.
+// My posts table: one row per post with status glyph + word, updated date, and Edit, Publish post / Unpublish and Move to trash.
 import { Button, ButtonLink } from '../../components/Button.tsx';
 import { StatusMarker, postStatus } from '../../components/StatusMarker.tsx';
 import { shortDate } from '../../lib/dates.ts';
@@ -10,9 +10,10 @@ interface Props {
   busyId: string | null;
   onPublish: (post: PostSummary) => void;
   onUnpublish: (post: PostSummary) => void;
+  onTrash: (post: PostSummary) => void;
 }
 
-export function PostsTable({ posts, busyId, onPublish, onUnpublish }: Props) {
+export function PostsTable({ posts, busyId, onPublish, onUnpublish, onTrash }: Props) {
   return (
     <table className="table">
       <thead>
@@ -40,7 +41,8 @@ export function PostsTable({ posts, busyId, onPublish, onUnpublish }: Props) {
                   <Button variant="plain" disabled={busy || !p.title} title={p.title ? undefined : 'Add a title to publish'} onClick={() => onPublish(p)}>
                     Publish post<span className="sr-only"> {name}</span>
                   </Button>
-                )}
+                )}{' '}
+                <Button variant="plain" disabled={busy} onClick={() => onTrash(p)}>Move to trash<span className="sr-only"> {name}</span></Button>
               </td>
             </tr>
           );
