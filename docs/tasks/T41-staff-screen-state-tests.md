@@ -10,9 +10,9 @@ CLAUDE.md's Screen states rule says every screen that loads data shows a loading
 - No change to the screens is needed unless the test finds one.
 
 ## Done when
-- [ ] Tests force loading and error on both staff tabs, and Try again loads the list after the error.
-- [ ] `npm run check` passes.
-- [ ] No expected-failure mark applies: this finding is a missing test, which cannot be written as a failing one; the new tests themselves close it.
+- [x] Tests force loading and error on both staff tabs, and Try again loads the list after the error.
+- [x] `npm run check` passes.
+- [x] No expected-failure mark applies: this finding is a missing test, which cannot be written as a failing one; the new tests themselves close it.
 
 ## Blocks
 Screen states, Testing

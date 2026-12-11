@@ -124,3 +124,29 @@ for (const width of [375, 1440]) {
     });
   });
 }
+
+// T41: both staff tabs show their loading and error states, and Try again loads the list after an error.
+for (const [tab, path, api, noun] of [
+  ['Accounts', '/admin', '**/api/admin/accounts*', 'accounts'],
+  ['Posts', '/admin/posts', '**/api/admin/posts*', 'posts'],
+] as const) {
+  test(`the staff ${tab} tab shows loading, then an error, and Try again loads the list`, async ({ page }) => {
+    await signUpAdmin(page, `state${noun}`);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let fail = true;
+    await page.route(api, async (route) => {
+      await held;
+      await (fail ? route.fulfill({ status: 500, json: { error: 'Something went wrong' } }) : route.fallback());
+    });
+    await page.goto(path);
+    await expect(page.getByRole('status', { name: tab === 'Accounts' ? 'Loading accounts' : 'Loading posts' })).toBeVisible();
+    release();
+    await expect(page.getByRole('alert')).toContainText(`Couldn't load the ${noun}`);
+    expect(await seriousA11yProblems(page)).toEqual([]);
+    fail = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('table').or(page.getByText('No published posts yet'))).toBeVisible();
+  });
+}
