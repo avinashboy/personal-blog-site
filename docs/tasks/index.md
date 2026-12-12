@@ -7,6 +7,7 @@ Milestones:
 - **M3: Trash, reset and settings**: trash and restore, reset a forgotten password by email, change your password, delete your account.
 - **M4: Staff tools**: find and suspend accounts, hide posts, and a review of the whole app.
 - **M5: Security check**: a fresh reviewer tries to break each area; findings are written down, nothing is fixed.
+- **M6: Security check after the fixes**: fresh reviewers try to break the code the M5 fixes changed; findings are written down, nothing is fixed.
 
 | ID  | Title | Milestone | Type | Depends on | Status | Note |
 |-----|-------|-----------|------|------------|--------|------|
@@ -77,3 +78,5 @@ Milestones:
 | T64 | A log in with the old password cannot slip through while that password is being reset | M5 | fix | T63 | done | gap was real (reset and Settings); fixed with a password version on accounts and sessions |
 | T65 | An account cannot be deleted, or a suspended login kept, by a request caught mid-check | M5 | fix | T64 | done | both gaps were real; a delete must match the stored password, a suspension moves the password version on |
 | T66 | A delete gives way to a suspension, and a failed delete does not lock the password | M5 | fix | T65 | done | both gaps were real; a suspended account cannot be deleted, and the delete mark ends with a failed delete or after a minute |
+| T67 | Security: logins, sessions, limits and account deletion, after the fixes | M6 | security | T66 | todo |  |
+| T68 | Security: logs, error messages and the two scans, after the fixes | M6 | security | T66 | todo |  |
