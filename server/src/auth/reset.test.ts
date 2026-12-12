@@ -130,7 +130,12 @@ describe('reset routes', () => {
   it('a new password logs this browser in, ends every other session and clears the login lock', async () => {
     const other = await loggedIn();
     expect((await other.get('/api/posts/mine')).status).toBe(200);
-    for (let i = 0; i < 6; i++) await (await browser(app)).post('/api/auth/login', { email: 'sara@example.com', password: 'wrong guess' });
+    app.set('trust proxy', true); // guesses from 6 addresses, so the per-source limit (T54) does not stop them first
+    for (let i = 0; i < 6; i++) {
+      const guesser = await browser(app);
+      await guesser.post('/api/auth/login', { email: 'sara@example.com', password: 'wrong guess' }, { 'X-CSRF-Token': guesser.csrfToken, 'X-Forwarded-For': `203.0.113.${i}` });
+    }
+    app.set('trust proxy', false);
     expect((await User.findOne({ username: 'sara' }).lean())!.lockUntil).not.toBeNull();
 
     const visitor = await browser(app);

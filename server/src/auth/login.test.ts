@@ -61,7 +61,13 @@ describe('POST /api/auth/login', () => {
   it('locks the email after 5 wrong passwords within 15 minutes, and unlocks 15 minutes later', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-06-01T10:00:00Z'));
-    for (let i = 0; i < 5; i++) expect((await logIn(wrong)).res.status).toBe(401);
+    app.set('trust proxy', true); // guesses from 5 addresses, so the per-source limit (T54) does not stop them first
+    for (let i = 0; i < 5; i++) {
+      const agent = await browser(app);
+      const res = await agent.post('/api/auth/login', wrong, { 'X-CSRF-Token': agent.csrfToken, 'X-Forwarded-For': `203.0.113.${i}` });
+      expect(res.status).toBe(401);
+    }
+    app.set('trust proxy', false);
 
     const sixth = (await logIn(right)).res;
     expect(sixth.status).toBe(429);
@@ -108,7 +114,7 @@ describe('requireUser', () => {
   async function guarded() {
     const g = express();
     g.use(express.json(), await sessionMiddleware('test-session-secret-at-least-32-chars-long'), csrfProtection);
-    g.use('/api', authRouter);
+    g.use('/api', authRouter());
     g.get('/api/private', requireUser, (req, res) => {
       res.json({ username: req.user?.username });
     });

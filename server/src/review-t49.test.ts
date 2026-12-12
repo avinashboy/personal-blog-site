@@ -45,7 +45,7 @@ describe('T49: wrong types and operator injection in JSON bodies', () => {
     for (const bad of INJECTIONS) {
       for (const body of [{ email: bad, password: 'right password' }, { email: 'tom@example.com', password: bad }]) {
         const res = await visitor.post('/api/auth/login', body);
-        expect(res.status).toBe(401);
+        expect([401, 429]).toContain(res.status); // 429 once the per-source limit (T54) is reached; never a login
         expect(res.body.user).toBeUndefined();
       }
     }

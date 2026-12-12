@@ -19,9 +19,13 @@ describe('T47 security review: logins', () => {
   // so an attacker learns the password from one batch, waits out the lock and logs in.
   it.fails('the right password, sent among 19 wrong ones at the same time, gets the same answer as the wrong guesses', async () => {
     await User.create({ username: 'sara', email: 'sara@example.com', passwordHash: await hashPassword('right password') });
+    // From 20 addresses, so the per-source limit (T54) does not answer first and this tests the account's own lock.
+    app.set('trust proxy', true);
     const agents = await Promise.all(Array.from({ length: 20 }, () => browser(app)));
     const res = await Promise.all(agents.map((a, i) =>
-      a.post('/api/auth/login', { email: 'sara@example.com', password: i === 19 ? 'right password' : `wrong guess ${i}` })));
+      a.post('/api/auth/login', { email: 'sara@example.com', password: i === 19 ? 'right password' : `wrong guess ${i}` },
+        { 'X-CSRF-Token': a.csrfToken, 'X-Forwarded-For': `203.0.113.${i}` })));
+    app.set('trust proxy', false);
     const wrongStatuses = res.slice(0, 19).map((r) => r.status);
     expect(res[19]!.status).toBe(mostCommon(wrongStatuses));
   });

@@ -10,10 +10,13 @@ import { makeAdmin } from '../src/admin/service.ts';
 const port = Number(process.env.E2E_API_PORT ?? 3100);
 const clientOrigin = process.env.E2E_CLIENT_ORIGIN ?? 'http://localhost:5180';
 
+// Every browser test comes from one address, so the per-source limits are raised here (never in the real entry).
+const E2E_LIMITS = { wrongLogins: { max: 10_000, windowMs: 60_000 } };
+
 const mongo = await MongoMemoryServer.create();
 await connectDb(mongo.getUri());
 const outbox = fakeSender();
-const app = await createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex'), APP_URL: clientOrigin }, outbox);
+const app = await createApp({ CLIENT_ORIGIN: clientOrigin, SESSION_SECRET: randomBytes(32).toString('hex'), APP_URL: clientOrigin }, outbox, E2E_LIMITS);
 // Test-only: the browser tests read reset links from here. Outside /api, so the web app can't reach it through its proxy.
 app.get('/e2e/emails', (req, res) => {
   res.json(outbox.outbox.filter((e) => e.to === req.query.to));

@@ -12,6 +12,8 @@ import { settingsRouter } from './settings/routes.ts';
 import { adminRouter } from './admin/routes.ts';
 import { sessionMiddleware } from './auth/session.ts';
 import { csrfProtection } from './auth/csrf.ts';
+import { SOURCE_LIMITS, type SourceLimits } from './auth/sourceLimits.ts';
+import { ensureRateLimitIndex } from './lib/rateLimit.ts';
 import { logger, errorDetail } from './lib/logger.ts';
 
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
@@ -21,17 +23,21 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
 };
 
 /** Call after connectDb: sessions are stored through the open MongoDB connection. */
-export async function createApp(env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET' | 'APP_URL'>, mailer: EmailSender) {
+/** `limits` is raised only by the throwaway e2e API, whose tests all come from one address; the real entry keeps the defaults. */
+export async function createApp(
+  env: Pick<Env, 'CLIENT_ORIGIN' | 'SESSION_SECRET' | 'APP_URL'>, mailer: EmailSender, limits: SourceLimits = SOURCE_LIMITS,
+) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '1mb' })); // a 100,000-character post can be 400 kB in UTF-8, more once JSON-escaped
+  await ensureRateLimitIndex();
   app.use(await sessionMiddleware(env.SESSION_SECRET));
   app.use(csrfProtection);
 
   const api = express.Router();
   api.use(healthRouter);
-  api.use(authRouter);
+  api.use(authRouter(limits));
   api.use(resetRouter({ mailer, appUrl: env.APP_URL }));
   api.use(publicPostsRouter);
   api.use(postsRouter);
