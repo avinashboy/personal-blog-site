@@ -1,0 +1,23 @@
+# Dependency scan on every push and once a day, so a new advisory is seen without anyone running the check.
+# A failing scan fails the run, and the host emails the owner. Needs no secret.
+name: Dependency scan
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run audit

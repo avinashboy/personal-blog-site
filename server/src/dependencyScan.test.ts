@@ -47,3 +47,16 @@ describe('the dependency scan', () => {
     expect(auditWith(MODERATE, 'dependencies', { npm_config_registry: 'http://127.0.0.1:9/', npm_config_fetch_retries: '0' })).not.toBe(0);
   }, 60_000);
 });
+
+describe('the scheduled dependency scan', () => {
+  const workflow = () => readFileSync(join(ROOT, '.github', 'workflows', 'audit.yml'), 'utf8');
+
+  it('runs npm ci and npm run audit on every push and once a day, with no secret', () => {
+    const text = workflow();
+    expect(text).toMatch(/^on:\s*\n(\s+.*\n)*?\s+push:/m);
+    expect(text).toMatch(/schedule:\s*\n\s+- cron: '\d+ \d+ \* \* \*'/);
+    expect(text).toMatch(/run: npm ci\n/);
+    expect(text).toMatch(/run: npm run audit\n/);
+    expect(text).not.toMatch(/secrets\.|continue-on-error/);
+  });
+});
