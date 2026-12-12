@@ -38,7 +38,7 @@ export async function createApp(
   const api = express.Router();
   api.use(healthRouter);
   api.use(authRouter(limits));
-  api.use(resetRouter({ mailer, appUrl: env.APP_URL }));
+  api.use(resetRouter({ mailer, appUrl: env.APP_URL, limits }));
   api.use(publicPostsRouter);
   api.use(postsRouter);
   api.use(settingsRouter);

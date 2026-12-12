@@ -11,7 +11,8 @@ const port = Number(process.env.E2E_API_PORT ?? 3100);
 const clientOrigin = process.env.E2E_CLIENT_ORIGIN ?? 'http://localhost:5180';
 
 // Every browser test comes from one address, so the per-source limits are raised here (never in the real entry).
-const E2E_LIMITS = { wrongLogins: { max: 10_000, windowMs: 60_000 } };
+const RAISED = { max: 10_000, windowMs: 60_000 };
+const E2E_LIMITS = { wrongLogins: RAISED, logins: RAISED, signups: RAISED, forgotPasswords: RAISED };
 
 const mongo = await MongoMemoryServer.create();
 await connectDb(mongo.getUri());

@@ -6,7 +6,7 @@ import { destroy, startLogin, SESSION_COOKIE } from './session.ts';
 import { findUserById, toPublicUser } from '../users/repository.ts';
 import { logger } from '../lib/logger.ts';
 import { release } from '../lib/rateLimit.ts';
-import { claimForSource, sourceKey, SOURCE_LIMITS, type SourceLimits } from './sourceLimits.ts';
+import { claimForSource, sourceKey, SOURCE_LIMITS, SOURCE_REFUSED, type SourceLimits } from './sourceLimits.ts';
 
 const LOGIN_REFUSED = {
   // Same message and status for a wrong email and a wrong password.
@@ -25,6 +25,10 @@ router.get('/auth/session', async (req, res) => {
 });
 
 router.post('/auth/signup', async (req, res) => {
+  if (!(await claimForSource('signups', req, limits))) {
+    res.status(429).json(SOURCE_REFUSED);
+    return;
+  }
   const result = await signUp(req.body);
   if (!result.ok) {
     const status = result.reason === 'taken' ? 409 : 400;
@@ -40,12 +44,13 @@ router.post('/auth/login', async (req, res) => {
   // Claimed before the password is checked, so guesses sent together cannot all slip under the limit.
   const email = typeof req.body?.email === 'string' ? req.body.email : ''; // input not checked yet: never String() it
   const now = new Date(); // one clock for the source limit and the account lock
-  if (!(await claimForSource('wrongLogins', req, limits, email, now))) {
+  const allowed = (await claimForSource('logins', req, limits, '', now)) && (await claimForSource('wrongLogins', req, limits, email, now));
+  if (!allowed) {
     res.status(429).json({ error: LOGIN_REFUSED.locked.error, reason: 'locked' });
     return;
   }
   const result = await logIn(req.body, now);
-  if (result.ok) await release(sourceKey('wrongLogins', req, email));
+  if (result.ok) await Promise.all([release(sourceKey('logins', req)), release(sourceKey('wrongLogins', req, email))]);
   if (!result.ok) {
     const { status, error } = LOGIN_REFUSED[result.reason];
     logger.info('Login refused', { reason: result.reason });

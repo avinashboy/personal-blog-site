@@ -31,7 +31,7 @@ describe('T47 security review: logins', () => {
   });
 
   // medium: one source can try a common password on every account without ever being slowed (password spraying).
-  it.fails('one source trying one wrong password on each of 20 accounts is slowed down or refused', async () => {
+  it('one source trying one wrong password on each of 20 accounts is slowed down or refused', async () => {
     const passwordHash = await hashPassword('a strong password');
     await User.insertMany(Array.from({ length: 20 }, (_, i) => ({ username: `writer${i}`, email: `writer${i}@example.com`, passwordHash })));
     const agent = await browser(app);

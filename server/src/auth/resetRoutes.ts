@@ -6,11 +6,17 @@ import { issueCsrfToken } from './csrf.ts';
 import { endSessionsOf, startLogin } from './session.ts';
 import type { EmailSender } from '../email/sender.ts';
 import { logger, errorDetail } from '../lib/logger.ts';
+import { claimForSource, SOURCE_LIMITS, SOURCE_REFUSED, type SourceLimits } from './sourceLimits.ts';
 
-export function resetRouter(deps: { mailer: EmailSender; appUrl: string }) {
+export function resetRouter(deps: { mailer: EmailSender; appUrl: string; limits?: SourceLimits }) {
+  const limits = deps.limits ?? SOURCE_LIMITS;
   const router = Router();
 
-  router.post('/auth/forgot-password', (req, res) => {
+  router.post('/auth/forgot-password', async (req, res) => {
+    if (!(await claimForSource('forgotPasswords', req, limits))) {
+      res.status(429).json(SOURCE_REFUSED);
+      return;
+    }
     const parsed = forgotSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Check the fields marked below.', fields: fieldErrors(parsed.error) });

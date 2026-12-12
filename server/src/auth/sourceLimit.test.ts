@@ -3,6 +3,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { browser, clearDb, startTestApp, stopTestApp } from '../test/setup.ts';
 import { signUp } from './service.ts';
 import { User } from '../users/model.ts';
+import { logger } from '../lib/logger.ts';
+import { SOURCE_LIMITS } from './sourceLimits.ts';
 
 let app: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
@@ -92,5 +94,53 @@ describe('wrong log ins per source', () => {
     for (let i = 0; i < 4; i++) expect((await stranger.login(wrong)).status).toBe(401);
     vi.setSystemTime(START + QUARTER_HOUR_MS + 1); // the account's count has started over; the source's has not
     expect((await stranger.login(wrong)).status).toBe(429);
+  });
+});
+
+describe('all log ins, sign ups and reset requests per source (T60)', () => {
+  const post = async (ip: string, path: string, body: object) => {
+    const agent = await browser(app);
+    return agent.post(path, body, { 'X-CSRF-Token': agent.csrfToken, 'X-Forwarded-For': ip });
+  };
+  const signupBody = (i: number) => ({ username: `writer${i}`, email: `writer${i}@example.com`, password: 'a strong password' });
+
+  it('one source past the sign up limit gets 429 with a plain message, and nothing is saved', async () => {
+    for (let i = 0; i < SOURCE_LIMITS.signups.max; i++) expect((await post('203.0.113.7', '/api/auth/signup', signupBody(i))).status).toBe(201);
+    const res = await post('203.0.113.7', '/api/auth/signup', signupBody(99));
+    expect(res.status).toBe(429);
+    expect(res.body.error).toBe('Too many attempts from your connection. Try again in an hour.');
+    expect(await User.exists({ username: 'writer99' })).toBeNull();
+    app.set('trust proxy', true); // a fresh source still signs up
+    expect((await post('198.51.100.2', '/api/auth/signup', signupBody(99))).status).toBe(201);
+  });
+
+  it('a faked X-Forwarded-For does not reset the sign up count', async () => {
+    for (let i = 0; i < SOURCE_LIMITS.signups.max; i++) await post(`203.0.113.${i}`, '/api/auth/signup', signupBody(i));
+    expect((await post('203.0.113.99', '/api/auth/signup', signupBody(99))).status).toBe(429);
+  });
+
+  it('one source past the reset request limit gets 429; a fresh source still asks for a link', async () => {
+    const forgot = (ip: string) => post(ip, '/api/auth/forgot-password', { email: 'sara@example.com' });
+    for (let i = 0; i < SOURCE_LIMITS.forgotPasswords.max; i++) expect((await forgot('203.0.113.7')).status).toBe(202);
+    const res = await forgot('203.0.113.7');
+    expect(res.status).toBe(429);
+    expect(res.body.error).toBe('Too many attempts from your connection. Try again in an hour.');
+    app.set('trust proxy', true);
+    expect((await forgot('198.51.100.2')).status).toBe(202);
+  });
+
+  it('wrong log ins on many accounts from one source are refused, logged without the email or password', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    const statuses: number[] = [];
+    for (let i = 0; i <= SOURCE_LIMITS.logins.max; i++) {
+      statuses.push((await post('203.0.113.7', '/api/auth/login', { email: `writer${i}@example.com`, password: 'Password1' })).status);
+    }
+    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.slice(0, -1).every((s) => s === 401)).toBe(true);
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).toMatch(/Source past its limit/);
+    expect(logged).not.toMatch(/writer\d+@example\.com|Password1/);
+    app.set('trust proxy', true);
+    expect((await post('198.51.100.2', '/api/auth/login', right)).status).toBe(200);
   });
 });

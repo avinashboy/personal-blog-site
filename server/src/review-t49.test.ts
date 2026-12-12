@@ -11,7 +11,10 @@ beforeAll(async () => {
   app = await startTestApp();
 });
 afterAll(stopTestApp);
-beforeEach(clearDb);
+beforeEach(async () => {
+  app.set('trust proxy', false);
+  await clearDb();
+});
 
 type Client = Awaited<ReturnType<typeof browser>>;
 
@@ -23,15 +26,20 @@ async function writer(username: string): Promise<Client> {
   return agent;
 }
 
+// Each probe from its own address (trust proxy on for that test), so the per-source limits (T60) do not answer before validation.
+let nextSource = 0;
+const freshSource = (agent: Client) => ({ 'X-CSRF-Token': agent.csrfToken, 'X-Forwarded-For': `203.0.113.${nextSource++ % 250}` });
+
 const INJECTIONS: unknown[] = [{ $gt: '' }, { $ne: null }, ['a', 'b'], 42, true, null, { toString: 'x' }];
 
 describe('T49: wrong types and operator injection in JSON bodies', () => {
   it('refuses operator objects and wrong types in sign-up fields with 400 and saves nothing', async () => {
     const agent = await browser(app);
+    app.set('trust proxy', true);
     for (const bad of INJECTIONS) {
       for (const field of ['username', 'email', 'password']) {
         const body = { username: 'tom', email: 'tom@example.com', password: 'right password', [field]: bad };
-        const res = await agent.post('/api/auth/signup', body);
+        const res = await agent.post('/api/auth/signup', body, freshSource(agent));
         expect(res.status, `${field}=${JSON.stringify(bad)}`).toBe(400);
         expect(res.body.fields[field]).toEqual(expect.any(String));
       }
@@ -53,8 +61,9 @@ describe('T49: wrong types and operator injection in JSON bodies', () => {
 
   it('refuses operator objects in forgot-password (400) and reset-password (410, unusable link)', async () => {
     const visitor = await browser(app);
+    app.set('trust proxy', true);
     for (const bad of INJECTIONS) {
-      expect((await visitor.post('/api/auth/forgot-password', { email: bad })).status).toBe(400);
+      expect((await visitor.post('/api/auth/forgot-password', { email: bad }, freshSource(visitor))).status).toBe(400);
       const res = await visitor.post('/api/auth/reset-password', { token: bad, password: 'new password!' });
       expect(res.status).toBe(410); // a mangled token is an unusable link by design
       expect(res.body.user).toBeUndefined();
