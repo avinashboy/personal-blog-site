@@ -16,7 +16,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "e2e": "playwright test",
-    "audit": "npm audit --audit-level=high",
+    "audit": "npm audit --audit-level=high && npm audit --omit=dev --audit-level=moderate",
     "secrets": "node scripts/secret-scan.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run e2e && npm run audit && npm run secrets"
   },

@@ -7,9 +7,9 @@ Milestone: M5 · Type: fix · Depends on: T52
 Once fixed, the check fails on a moderate or worse advisory in a production dependency, and still fails on high for dev ones.
 
 ## Done when
-- [ ] `npm run audit` also runs `npm audit --omit=dev --audit-level=moderate` (or the same rule another way), and `npm run check` runs it
-- [ ] Dev-only dependencies still fail the check at high
-- [ ] A failing registry still fails the scan, as before
+- [x] `npm run audit` also runs `npm audit --omit=dev --audit-level=moderate` (or the same rule another way), and `npm run check` runs it
+- [x] Dev-only dependencies still fail the check at high
+- [x] A failing registry still fails the scan, as before
 
 ## How to test
 - Write the test first and see it fail: a test runs the audit command against a scratch project outside the repo that pins a production package with a known moderate advisory, and expects a non-zero exit.
