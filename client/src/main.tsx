@@ -12,8 +12,10 @@ import '@fontsource-variable/source-serif-4/wght-italic.css';
 import './styles/app.css';
 import { App } from './App.tsx';
 import { AuthProvider } from './features/auth/AuthContext.tsx';
+import { RenderErrorPage } from './components/RenderError.tsx';
 
 // A data router (one catch-all route; App holds the real routes) so the editor can block leaving with unsaved changes.
+// Its error element covers every screen, so a drawing error never shows React Router's page with the stack.
 const router = createBrowserRouter([
   {
     path: '*',
@@ -22,6 +24,7 @@ const router = createBrowserRouter([
         <App />
       </AuthProvider>
     ),
+    errorElement: <RenderErrorPage />,
   },
 ]);
 

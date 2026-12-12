@@ -66,7 +66,7 @@ Milestones:
 | T53 | A login session ends at a fixed total age, however often it is used | M5 | fix | T47 | done | from T47, low (report #5) |
 | T54 | One source cannot keep another person's account locked | M5 | fix | T47 | done | reopened and fixed: trimmed email key, sliding window |
 | T55 | A visit without a cookie does not store a new session each time | M5 | fix | T47 | done | from T47, low (report #7) |
-| T56 | A page that fails while drawing shows a plain message, not the error and stack | M5 | fix | T50 | todo | from T50, low (report #8) |
+| T56 | A page that fails while drawing shows a plain message, not the error and stack | M5 | fix | T50 | in-progress | from T50, low (report #8) |
 | T57 | A weak SESSION_SECRET stops the app from starting | M5 | fix | T51 | todo | from T51, low (report #9) |
 | T58 | The dependency scan fails on a moderate advisory in a production dependency | M5 | fix | T52 | todo | from T52, low (report #10) |
 | T59 | The dependency scan runs on its own, not only by hand | M5 | fix | T52 | todo | from T52, low (report #11) |
