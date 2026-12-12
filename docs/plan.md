@@ -64,6 +64,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - Email: valid format, unique, stored lowercase. If it is taken: "This email already has an account. Log in or reset your password." (Without email verification this can't be hidden.)
 - Password: 8–72 characters and at most 72 bytes (bcrypt ignores anything past 72 bytes). Over 72 bytes but within 72 characters: "That password is too long. Use fewer or simpler characters."
 - Each field shows its own error: "Use 3 to 30 characters.", "Use only lowercase letters, numbers, - and _.", "This username is reserved. Choose another one.", "Enter an email address like name@example.com.", "Use 8 to 72 characters.". On success, logged in and sent to My posts.
+- At most 5 sign ups per hour from one internet address, then "Too many attempts from your connection. Try again in an hour."
 
 ### Log in `/login`
 - Email + password. Clear error on wrong details (doesn't say which one was wrong).
@@ -72,10 +73,14 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - "Forgot password?" link.
 - After login, return to the page they came from (only paths on this site; anything else, or anything that cannot be read, goes to My posts; an odd but on-site path such as `/[` just shows not found).
 - A login lasts 30 days from the last visit, then they log in again.
+- However often it is used, a login ends 90 days after log in.
+- Per internet address (an IPv6 /64 counts as one): at most 4 wrong passwords per email and 10 failed log ins in total every 15 minutes, then the "too many wrong passwords" message. People behind one address share these.
+- A right password among the first 5 tries logs in and clears the misses, even if wrong guesses arrive at the same moment. A suspended writer's right password also clears them, so they keep seeing "suspended".
 
 ### Forgot / reset password `/forgot-password`, `/reset-password`
 - Enter email. If an active (not suspended) account exists, a reset link is emailed. The screen says the same thing either way.
 - At most 3 reset emails per account per hour; extra requests show the same screen and send nothing.
+- At most 5 reset requests per hour from one internet address, then "Too many attempts from your connection. Try again in an hour."
 - The link works once and expires after 1 hour. An expired or used link shows "This link has expired" with a way to ask for a new one.
 - Setting a new password logs them in on this browser and ends all their other sessions.
 - If the email service fails after retries, the screen still says the same thing and the failure is logged.
@@ -197,6 +202,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 
 **Before going live:** Edge front door, TLS, Security headers, Content Security Policy, Trusted client IP, Rate limiting, Backups & restore drills, Environments, CI/CD, Domain & DNS, Error tracking, Uptime monitoring, Core Web Vitals, Compression, Social preview, noindex.
 
+**Trusted client IP is a must before going live (T22):** behind a hosting front door every visitor looks like one address and shares the per-address limits until Express `trust proxy` is set to that front door. Until then the API only logs a warning at startup in production.
+
 **Later, when the app has users:** CAPTCHA / Turnstile, Content moderation, Audit trail, Data retention, Secret rotation, Indexing, Slow-query monitoring, Caching, CDN & edge, Health probes, Metrics, Request IDs, New-error alerts, Business metrics.
 
 ## Technical decisions
@@ -269,7 +276,7 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - A staff POST without the app's CSRF token gets 403 from the CSRF check before the role check; with the token, everyone but an admin gets 404 (accepted, during the build)
 - The browser tests make an admin through a test-only GET /e2e/make-admin that exists only on the throwaway e2e API; that API must never be deployed (accepted, during the build)
 - The post rail's dates and "Untitled" use --ink-2 instead of --ink-3, since --ink-3 on the rail misses 4.5:1 contrast (accepted, during the build)
-- The Settings lock race test holds the right password's check until the wrong guesses have locked the account, instead of relying on bcrypt timing (left to Claude, during the build)
+- The Settings lock race test holds 5 wrong guesses mid-check and shows the right password is refused, and covers the right password coming first (accepted, during the build)
 - Per-source counts live in MongoDB (rate_limits, TTL index), not memory, so each count is one atomic step and survives restarts (left to Claude, during the build)
 - Per-source limiter is now a sliding window (stores up to max claim times per key) instead of a fixed window, so two windows cannot add up to the 5-miss lock; keeps limit 4/15 min rather than lowering it (left to Claude, during the build)
 - Source limit window = account lock window + 1 minute (CLOCK_MARGIN_MS) and one clock per login request; covers clock drift up to a minute between API copies (left to Claude, during the build)
@@ -278,6 +285,13 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - the T49 hostile-input probes now send each request from its own X-Forwarded-For address (trust proxy on for that test only) so the new per-source limits do not answer before validation (left to Claude, during the build)
 - the throwaway e2e API raises all four per-source limits to 10,000 a minute (E2E_LIMITS in server/scripts/e2e-api.ts), as every browser test comes from one address; server/src/index.ts passes no limits, so the real app always has the defaults (left to Claude, during the build)
 - every password check (log in and Settings) goes through checkPasswordWithLock (server/src/auth/passwordLock.ts), which counts the attempt as a miss first and clears the misses if the password is right. If the API dies in the moment between, that attempt stays counted as a miss (left to Claude, during the build)
+- A screen that fails while drawing says "Something went wrong" / "This page could not be shown. Please try again later." with a "Go to the home page" button (accepted, during the build)
+- When a source passes its limit the log records its address (IPv4, or the IPv6 /64), never the email or password (accepted, during the build)
+- The dependency scan also runs as a GitHub Actions workflow on every push and daily at 06:17 UTC; it does nothing until the code is on GitHub, and another host needs its own file (accepted, during the build)
+- The secret scan does not count a MongoDB address on a reserved example domain as a secret, and misses very simple database passwords such as "pass" or "root" (accepted, during the build)
+- A visitor who is not logged in has the CSRF token in an HttpOnly cookie, not a stored session; risk: a sibling subdomain that can set cookies could plant one (log in CSRF only) (left to Claude, during the build)
+- The dependency scan test pins micromatch 4.0.5 and nanoid 3.1.30 and needs the npm registry; risk: it needs other packages if those advisories are re-rated (left to Claude, during the build)
+- The secret scan treats any ERR or FTL line from gitleaks as a failed scan, since gitleaks 8.30 exits 0 after stopping early; risk: a changed log format would break this (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
