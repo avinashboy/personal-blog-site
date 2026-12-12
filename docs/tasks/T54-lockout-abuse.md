@@ -19,3 +19,4 @@ Once fixed, wrong passwords from one source past a small limit are refused befor
 - Code tests: the account lock still triggers for guesses spread across sources; a right password from another source still logs in; the e2e suite passes in full.
 
 Note (worker 32): the limiter is server/src/lib/rateLimit.ts (counts in MongoDB) with the limits in server/src/auth/sourceLimits.ts; T60 adds its actions there.
+Note (worker 33, reopened): the limit key now trims and lowercases the email as login does, and the limiter counts over a sliding window (claim times kept, at most the limit), so misses on both sides of a window's end cannot reach the account lock. Regression tests in server/src/auth/sourceLimit.test.ts.

@@ -66,4 +66,23 @@ describe('wrong log ins per source', () => {
     const agent = await from('203.0.113.7');
     for (let i = 0; i < 8; i++) expect((await agent.login(right)).status).toBe(200);
   });
+  it('an email with spaces or capitals around it counts as the same email (T54 reopened)', async () => {
+    const stranger = await from('203.0.113.7');
+    const padded = ['sara@example.com', ' sara@example.com', 'SARA@example.com ', '\tsara@example.com', '  Sara@Example.com  '];
+    for (const email of padded.slice(0, 4)) expect((await stranger.login({ ...wrong, email })).status).toBe(401);
+    expect((await stranger.login({ ...wrong, email: padded[4] })).status).toBe(429);
+    expect((await User.findOne({ username: 'sara' }).lean())!.lockUntil ?? null).toBeNull();
+  });
+
+  it('misses on both sides of a window boundary still stay under the account lock (T54 reopened)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const stranger = await from('203.0.113.7');
+    vi.setSystemTime(START);
+    expect((await stranger.login(right)).status).toBe(200); // a claim that is taken back, so a fixed window would open here
+    vi.setSystemTime(START + 14 * 60 * 1000);
+    for (let i = 0; i < 4; i++) expect((await stranger.login(wrong)).status).toBe(401);
+    vi.setSystemTime(START + 16 * 60 * 1000);
+    expect((await stranger.login(wrong)).status).toBe(429);
+    expect((await User.findOne({ username: 'sara' }).lean())!.lockUntil ?? null).toBeNull();
+  });
 });

@@ -14,9 +14,9 @@ export const SOURCE_LIMITS: SourceLimits = Object.freeze({
   wrongLogins: { max: MAX_FAILED_LOGINS - 1, windowMs: WINDOW_MS },
 });
 
-/** `scope` narrows the count (for example to one email); it is hashed, so no address is stored in the clear. */
+/** `scope` narrows the count (for example to one email), trimmed and lowercased as login does; hashed, so no address is stored in the clear. */
 export const sourceKey = (action: string, req: Request, scope = '') =>
-  `${action}:${req.ip ?? 'unknown'}:${createHash('sha256').update(scope.toLowerCase()).digest('base64url')}`;
+  `${action}:${req.ip ?? 'unknown'}:${createHash('sha256').update(scope.trim().toLowerCase()).digest('base64url')}`;
 
 /** Claims one attempt of `action` for this request's source; false (and logged) once the source is past its limit. */
 export async function claimForSource(action: keyof SourceLimits, req: Request, limits: SourceLimits, scope = ''): Promise<boolean> {
