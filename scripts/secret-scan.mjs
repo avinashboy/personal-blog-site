@@ -1,8 +1,11 @@
 // Secret scan for `npm run check`: runs gitleaks (found on PATH) over the git history and over
-// tracked files with uncommitted changes. Ignored files such as .env are never read.
+// tracked files with uncommitted changes, with the rules in .gitleaks.toml. Ignored files such as .env are never read.
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const base = ['--no-banner', '--redact', '-v'];
+// The project's rules (defaults plus the app's own keys), whichever folder the scan runs in.
+const config = fileURLToPath(new URL('../.gitleaks.toml', import.meta.url));
+const base = ['--no-banner', '--redact', '-v', '--config', config];
 const scans = [
   { name: 'git history', args: ['git', ...base] },
   { name: 'staged changes', args: ['git', '--pre-commit', '--staged', ...base] },

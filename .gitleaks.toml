@@ -1,0 +1,25 @@
+# gitleaks rules for `npm run secrets`: the default rules plus this app's own two keys, which the defaults miss.
+title = "Plainpost secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mongodb-uri-with-password"
+description = "MongoDB connection string that holds a password"
+regex = '''mongodb(?:\+srv)?://[^\s:/@'"`<>]+:([^\s/@'"`<>]+)@[^\s'"`<>]+'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["mongodb"]
+# Hosts on the reserved example domains (RFC 2606) can never be a real database; tests use them for fake addresses.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''@([a-z0-9-]+\.)*example(\.(com|net|org))?(:\d+)?(/|$)''']
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend API key"
+regex = '''\b(re_[A-Za-z0-9_]{20,})\b'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["re_"]

@@ -1,6 +1,6 @@
 // Findings from the security review of secrets in the code and git history (T51). Each failing finding is marked it.fails until its fix task lands.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +19,6 @@ function scanRepoWith(file: string, content: string) {
   const dir = mkdtempSync(join(tmpdir(), 'plainpost-t51-'));
   dirs.push(dir);
   git(dir, 'init', '-q');
-  // A gitleaks config the project may add later applies here too.
-  if (existsSync(join(ROOT, '.gitleaks.toml'))) copyFileSync(join(ROOT, '.gitleaks.toml'), join(dir, '.gitleaks.toml'));
   writeFileSync(join(dir, file), content);
   git(dir, 'add', file);
   git(dir, 'commit', '-q', '-m', 'add config');
@@ -39,11 +37,15 @@ describe('T51: the secret scan catches the app\'s own credentials', () => {
     expect(scanRepoWith('app.ts', `app.use(session({ secret: '${'f3a9c1e7b2d84a6f'.repeat(4)}' }));\n`)).not.toBe(0);
   });
 
-  it.fails('a committed MongoDB Atlas connection string with its password fails the scan', () => {
+  it('a committed MongoDB Atlas connection string with its password fails the scan', () => {
     expect(scanRepoWith('db.ts', `export const uri = '${FAKE_URI}';\n`)).not.toBe(0);
   });
 
-  it.fails('a committed Resend API key fails the scan', () => {
+  it('control: a MongoDB address without a password (as in .env.example) passes the scan', () => {
+    expect(scanRepoWith('db.ts', "export const uri = 'mongodb://localhost:27017/plainpost';\n")).toBe(0);
+  });
+
+  it('a committed Resend API key fails the scan', () => {
     expect(scanRepoWith('mail.ts', `const sender = resendSender('${FAKE_RESEND_KEY}', 'hello@example.com');\n`)).not.toBe(0);
   });
 
