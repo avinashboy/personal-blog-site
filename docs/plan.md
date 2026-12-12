@@ -84,6 +84,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - At most 5 reset requests per hour from one internet address, then "Too many attempts from your connection. Try again in an hour."
 - The link works once and expires after 1 hour. An expired or used link shows "This link has expired" with a way to ask for a new one.
 - Setting a new password logs them in on this browser and ends all their other sessions.
+- A reset that a suspension has overtaken does not set the new password; the link says it no longer works.
 - If the email service fails after retries, the screen still says the same thing and the failure is logged.
 - A badly formed email on the forgot-password screen gets the normal field error; it reveals nothing about accounts.
 - The reset page learns a link is used or expired only when the new password is submitted; a bad new password does not use up the link, and using a link retires the account's other open links.
@@ -122,7 +123,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 
 ### Settings `/settings` (logged in)
 - Account: username and email shown read-only, with a note that changing them isn't possible yet.
-- Change password: current password + new password. Ends all other sessions. A wrong current password shows "That's not your current password." The same message refuses a change that a reset or another change has overtaken, so the newer password stands.
+- Change password: current password + new password. Ends all other sessions. A wrong current password shows "That's not your current password." The same message refuses a change that a reset, another change or a suspension has overtaken, and an account delete that a reset has overtaken, so the newer password stands.
 - Delete account: type the password in the Delete account section, then a final dialog warns that it is permanent and how many posts go with it. Removes the account, all its posts (trash included), sessions and reset tokens, for good. The username becomes free again.
 - Wrong passwords typed on Settings (change password, delete account) count towards the same 5-in-15-minutes login lock.
 - The delete-account password is checked when the final dialog is confirmed; a wrong one closes the dialog and shows the error under the field.
@@ -293,7 +294,8 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - A visitor who is not logged in has the CSRF token in an HttpOnly cookie, not a stored session; risk: a sibling subdomain that can set cookies could plant one (log in CSRF only) (left to Claude, during the build)
 - The dependency scan test pins micromatch 4.0.5 and nanoid 3.1.30 and needs the npm registry; risk: it needs other packages if those advisories are re-rated (left to Claude, during the build)
 - The secret scan treats any ERR or FTL line from gitleaks as a failed scan, since gitleaks 8.30 exits 0 after stopping early; risk: a changed log format would break this (left to Claude, during the build)
-- Each user has a password version that goes up with every new password, and each session stores the one it was checked against; sessionUser (server/src/auth/session.ts) compares them in every login guard; risk: a route that reads req.session.userId directly skips the check (left to Claude, during the build)
+- Each user has a password version that goes up with every new password and every suspension, and each session stores the one it was checked against; sessionUser (server/src/auth/session.ts) compares them in every login guard; risk: a route that reads req.session.userId directly skips the check (left to Claude, during the build)
+- A confirmed delete first marks the account `deleting`, if the checked password is still the stored one; a new password is then refused. Posts are removed before the account; risk: if the database fails part way, that account can still log in and delete again, but cannot change or reset its password until the delete is finished (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
