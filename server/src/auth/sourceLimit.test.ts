@@ -144,6 +144,25 @@ describe('all log ins, sign ups and reset requests per source (T60)', () => {
     app.set('trust proxy', true);
     expect((await post('198.51.100.2', '/api/auth/login', right)).status).toBe(200);
   });
+
+  it.each(['one after another', 'at the same time'])('log ins to your own account between wrong guesses on others, %s, give no extra guesses', async (order) => {
+    const source = await from('203.0.113.7'); // sara is the attacker's own account here
+    const guess = (i: number) => () => source.login({ email: `writer${i}@example.com`, password: 'Password1' });
+    const ownLogin = () => source.login(right);
+    const attempts = Array.from({ length: SOURCE_LIMITS.logins.max * 2 }, (_, i) => [ownLogin, guess(i)]).flat();
+    const statuses: { own: boolean; status: number }[] = [];
+    const run = async (attempt: () => ReturnType<typeof ownLogin>) => statuses.push({ own: attempt === ownLogin, status: (await attempt()).status });
+    if (order === 'at the same time') await Promise.all(attempts.map(run));
+    else for (const attempt of attempts) await run(attempt);
+
+    const guesses = statuses.filter((s) => !s.own).map((s) => s.status);
+    const checked = guesses.filter((s) => s === 401).length;
+    expect(guesses.filter((s) => s !== 401).every((s) => s === 429)).toBe(true);
+    expect(statuses.some((s) => s.own && s.status === 200)).toBe(true);
+    // Sent together, own log ins still being checked hold places too, so fewer guesses may fit; never more.
+    if (order === 'at the same time') expect(checked).toBeLessThanOrEqual(SOURCE_LIMITS.logins.max);
+    else expect(checked).toBe(SOURCE_LIMITS.logins.max);
+  });
 });
 
 describe('the source address (T60 review)', () => {
