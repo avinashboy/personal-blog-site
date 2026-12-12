@@ -1,4 +1,4 @@
-// Findings from the security review of secrets in the code and git history (T51). Each failing finding is marked it.fails until its fix task lands.
+// Findings from the security review of secrets in the code and git history (T51).
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -57,7 +57,8 @@ describe('T51: the secret scan catches the app\'s own credentials', () => {
     expect(scanRepoWith('mail.ts', `const sender = resendSender('${FAKE_RESEND_KEY}', 'hello@example.com');\n`)).not.toBe(0);
   });
 
-  it.fails('an unsaved secret in a tracked file fails the scan even when git warns about line endings in another file', () => {
+  /** A repo where an edited file has Windows line endings, which makes `git diff` print a warning, as happens on this machine. */
+  function repoWithCrlfWarning(appSource: string) {
     const dir = mkdtempSync(join(tmpdir(), 'plainpost-t51-'));
     dirs.push(dir);
     git(dir, 'init', '-q');
@@ -66,11 +67,42 @@ describe('T51: the secret scan catches the app\'s own credentials', () => {
     git(dir, 'add', '.');
     git(dir, 'commit', '-q', '-m', 'start');
     git(dir, 'config', 'core.autocrlf', 'input');
-    // Windows line endings in an edited file make `git diff` print a warning, as happens on this machine.
+    writeFileSync(join(dir, 'app.ts'), appSource);
     writeFileSync(join(dir, 'notes.md'), 'hello\r\nworld\r\n');
-    writeFileSync(join(dir, 'app.ts'), `app.use(session({ secret: '${'f3a9c1e7b2d84a6f'.repeat(4)}' }));\n`);
+    expect(git(dir, 'diff').stderr).toMatch(/CRLF will be replaced/);
+    return dir;
+  }
+  function scan(dir: string) {
     const run = spawnSync(process.execPath, [SCAN], { cwd: dir, encoding: 'utf8' });
-    expect(`${run.stdout}${run.stderr}`).not.toMatch(/could not run/);
-    expect(run.status).not.toBe(0);
+    const out = `${run.stdout}${run.stderr}`;
+    expect(out).not.toMatch(/could not run/);
+    return { status: run.status, out };
+  }
+  const SECRET_LINE = `app.use(session({ secret: '${'f3a9c1e7b2d84a6f'.repeat(4)}' }));\n`;
+
+  it('an unsaved secret in a tracked file fails the scan even when git warns about line endings in another file', () => {
+    const { status, out } = scan(repoWithCrlfWarning(SECRET_LINE));
+    expect(status).not.toBe(0);
+    expect(out).toMatch(/Secret scan failed on unstaged changes/);
+  });
+
+  it('a staged secret fails the scan even when git warns about line endings in another file', () => {
+    const dir = repoWithCrlfWarning(SECRET_LINE);
+    git(dir, 'add', 'app.ts');
+    const { status, out } = scan(dir);
+    expect(status).not.toBe(0);
+    expect(out).toMatch(/Secret scan failed on staged changes/);
+  });
+
+  it('changes without a secret pass the scan when git warns about line endings', () => {
+    expect(scan(repoWithCrlfWarning('z\n')).status).toBe(0);
+  });
+
+  it('a scan that gitleaks stops early fails with a plain message', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'plainpost-t51-')); // not a git repo, so git fails and gitleaks still says "no leaks found"
+    dirs.push(dir);
+    const { status, out } = scan(dir);
+    expect(status).toBe(1);
+    expect(out).toMatch(/Secret scan stopped early on git history/);
   });
 });

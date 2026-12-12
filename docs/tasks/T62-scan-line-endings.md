@@ -7,10 +7,10 @@ When an edited tracked file has Windows line endings, `git diff` prints a CRLF w
 Once fixed, the unstaged and staged scans finish despite the warning, and any scan that stops early fails the check instead of passing.
 
 ## Done when
-- [ ] The unstaged and staged scans scan the changes even when git prints a line-ending warning (for example by silencing that warning for the scan's git calls)
-- [ ] If gitleaks stops a scan early for any reason, the scan script fails the check with a plain message
-- [ ] `npm run check` still passes on the real repo
-- [ ] The expected-failure mark on "an unsaved secret in a tracked file fails the scan even when git warns about line endings in another file" (server/src/review-t51.test.ts) is removed, and the test passes
+- [x] The unstaged and staged scans scan the changes even when git prints a line-ending warning (for example by silencing that warning for the scan's git calls)
+- [x] If gitleaks stops a scan early for any reason, the scan script fails the check with a plain message
+- [x] `npm run check` still passes on the real repo
+- [x] The expected-failure mark on "an unsaved secret in a tracked file fails the scan even when git warns about line endings in another file" (server/src/review-t51.test.ts) is removed, and the test passes
 
 ## How to test
 - Code tests: the finding's own test, the same case for staged changes, and a clean tree with a CRLF warning that still passes.

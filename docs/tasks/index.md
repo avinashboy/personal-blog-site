@@ -72,5 +72,5 @@ Milestones:
 | T59 | The dependency scan runs on its own, not only by hand | M5 | fix | T52 | done | from T52, low (report #11) |
 | T60 | One source is slowed down or refused after many log ins, sign ups or reset requests | M5 | fix | T47 | done | from T47, medium (report #2) |
 | T61 | The secret scan catches a MongoDB address with its password and a Resend key | M5 | fix | T51 | done | from T51, medium (report #3) |
-| T62 | The scan of unsaved changes fails, never passes, when git warns about line endings | M5 | fix | T51 | in-progress | from T51, medium (report #4) |
-| T63 | Password guesses sent at the same moment all get the same answer, so the lock stops guessing | M5 | fix | T47 | todo | from T47, high (report #1) |
+| T62 | The scan of unsaved changes fails, never passes, when git warns about line endings | M5 | fix | T51 | done | from T51, medium (report #4) |
+| T63 | Password guesses sent at the same moment all get the same answer, so the lock stops guessing | M5 | fix | T47 | in-progress | from T47, high (report #1) |
