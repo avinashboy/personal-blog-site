@@ -53,14 +53,14 @@ test('asks before leaving with unsaved changes, and shows Not found for a post t
   await signUp(page, 1440);
   await page.goto('/write/new');
   await page.getByLabel('Post text in Markdown').fill('Unsaved words');
-  let asked = '';
-  page.once('dialog', (d) => {
-    asked = d.message();
-    void d.dismiss();
+  // The question opens a moment after the click returns, so wait for it; the address alone proves nothing, as it starts out the same.
+  const asked = page.waitForEvent('dialog').then(async (d) => {
+    await d.dismiss();
+    return d.message();
   });
   await page.getByRole('link', { name: 'Plainpost' }).click();
+  expect(await asked).toBe('Leave without saving? Your changes will be lost.');
   await expect(page).toHaveURL(/\/write\/new$/);
-  expect(asked).toBe('Leave without saving? Your changes will be lost.');
   await expect(page.getByLabel('Post text in Markdown')).toHaveValue('Unsaved words');
 
   await page.getByRole('button', { name: 'Save draft' }).click();
