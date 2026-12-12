@@ -5,9 +5,16 @@ const missing = (iss: { input?: unknown }) => (iss.input === undefined ? 'is mis
 const required = z.string({ error: missing }).trim().min(1, 'is missing');
 const url = z.url({ error: (iss) => missing(iss) ?? 'must be a full address, like http://localhost:5173' });
 
+// A random secret of 32+ characters has far more different characters than this; 'changeme' has 7.
+const MIN_DISTINCT_SECRET_CHARS = 10;
+const isRepeatedPiece = (s: string) => (s + s).indexOf(s, 1) < s.length;
+const looksRandom = (s: string) => new Set(s).size >= MIN_DISTINCT_SECRET_CHARS && !isRepeatedPiece(s);
+const sessionSecret = required.min(32, 'must be at least 32 characters').refine(looksRandom,
+  "is not random enough; make one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"");
+
 const envSchema = z.object({
   MONGODB_URI: required,
-  SESSION_SECRET: required.min(32, 'must be at least 32 characters'),
+  SESSION_SECRET: sessionSecret,
   CLIENT_ORIGIN: url,
   RESEND_API_KEY: required,
   EMAIL_FROM: required,

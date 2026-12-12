@@ -1,9 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { loadEnv, EnvError } from './env.ts';
 
 const valid = {
   MONGODB_URI: 'mongodb://localhost:27017/plainpost',
-  SESSION_SECRET: 'x'.repeat(32),
+  SESSION_SECRET: randomBytes(32).toString('hex'),
   CLIENT_ORIGIN: 'http://localhost:5173',
   RESEND_API_KEY: 'test-key',
   EMAIL_FROM: 'Plainpost <hello@example.com>',
@@ -35,5 +36,19 @@ describe('loadEnv', () => {
     } catch (err) {
       expect((err as Error).message).not.toContain('tooshort-secret');
     }
+  });
+
+  it.each([
+    ['one repeated character', 'a'.repeat(32)],
+    ['one short piece repeated', 'changeme'.repeat(4)],
+    ['a longer piece repeated', 'abcdefghijklmnop'.repeat(2)],
+    ['too few different characters', 'abababababababababababababababcd'],
+  ])('refuses a session secret that is %s, without printing it', (_case, secret) => {
+    expect(() => loadEnv({ ...valid, SESSION_SECRET: secret })).toThrow(/SESSION_SECRET is not random enough.*randomBytes/);
+    expect(() => loadEnv({ ...valid, SESSION_SECRET: secret })).not.toThrow(new RegExp(secret));
+  });
+
+  it('accepts a random 64-character secret', () => {
+    expect(loadEnv({ ...valid, SESSION_SECRET: randomBytes(32).toString('hex') }).SESSION_SECRET).toHaveLength(64);
   });
 });

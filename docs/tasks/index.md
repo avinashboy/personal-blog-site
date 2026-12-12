@@ -67,8 +67,8 @@ Milestones:
 | T54 | One source cannot keep another person's account locked | M5 | fix | T47 | done | reopened and fixed: trimmed email key, sliding window |
 | T55 | A visit without a cookie does not store a new session each time | M5 | fix | T47 | done | from T47, low (report #7) |
 | T56 | A page that fails while drawing shows a plain message, not the error and stack | M5 | fix | T50 | done | from T50, low (report #8) |
-| T57 | A weak SESSION_SECRET stops the app from starting | M5 | fix | T51 | in-progress | from T51, low (report #9) |
-| T58 | The dependency scan fails on a moderate advisory in a production dependency | M5 | fix | T52 | todo | from T52, low (report #10) |
+| T57 | A weak SESSION_SECRET stops the app from starting | M5 | fix | T51 | done | from T51, low (report #9) |
+| T58 | The dependency scan fails on a moderate advisory in a production dependency | M5 | fix | T52 | in-progress | from T52, low (report #10) |
 | T59 | The dependency scan runs on its own, not only by hand | M5 | fix | T52 | todo | from T52, low (report #11) |
 | T60 | One source is slowed down or refused after many log ins, sign ups or reset requests | M5 | fix | T47 | todo | from T47, medium (report #2) |
 | T61 | The secret scan catches a MongoDB address with its password and a Resend key | M5 | fix | T51 | todo | from T51, medium (report #3) |
