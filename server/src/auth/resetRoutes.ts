@@ -33,7 +33,7 @@ export function resetRouter(deps: { mailer: EmailSender; appUrl: string }) {
     await endSessionsOf(result.user.id);
     await startLogin(req, result.user.id);
     logger.info('Password reset', { userId: result.user.id });
-    res.json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
+    res.json({ user: result.user, csrfToken: issueCsrfToken(req, res) });
   });
 
   return router;

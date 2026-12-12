@@ -21,7 +21,7 @@ const router = Router();
 router.get('/auth/session', async (req, res) => {
   const user = req.session.userId ? await findUserById(req.session.userId) : null;
   const active = user && !user.suspended ? toPublicUser(user) : null;
-  res.json({ user: active, csrfToken: issueCsrfToken(req.session) });
+  res.json({ user: active, csrfToken: issueCsrfToken(req, res) });
 });
 
 router.post('/auth/signup', async (req, res) => {
@@ -33,7 +33,7 @@ router.post('/auth/signup', async (req, res) => {
   }
   await startLogin(req, result.user.id);
   logger.info('Account created', { userId: result.user.id });
-  res.status(201).json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
+  res.status(201).json({ user: result.user, csrfToken: issueCsrfToken(req, res) });
 });
 
 router.post('/auth/login', async (req, res) => {
@@ -54,7 +54,7 @@ router.post('/auth/login', async (req, res) => {
   }
   await startLogin(req, result.user.id);
   logger.info('Logged in', { userId: result.user.id });
-  res.json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
+  res.json({ user: result.user, csrfToken: issueCsrfToken(req, res) });
 });
 
 router.post('/auth/logout', async (req, res) => {

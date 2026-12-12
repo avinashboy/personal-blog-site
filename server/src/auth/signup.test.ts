@@ -101,8 +101,8 @@ describe('POST /api/auth/signup', () => {
 
 describe('session cookie', () => {
   it('is HttpOnly, Secure and SameSite, and lasts 30 days', async () => {
-    const res = await request(app).get('/api/auth/session').set('X-Forwarded-Proto', 'https');
-    const cookie = String(res.headers['set-cookie']);
+    const res = await (await browser(app)).post('/api/auth/signup', valid); // a visit alone stores no session (T55)
+    const cookie = String((res.headers['set-cookie'] as unknown as string[]).find((c) => c.startsWith('plainpost.sid=')));
     expect(cookie).toMatch(/^plainpost\.sid=/);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/Secure/);
@@ -112,8 +112,10 @@ describe('session cookie', () => {
   });
 
   it('is never sent over plain HTTP', async () => {
-    const res = await request(app).get('/api/auth/session');
-    expect(res.headers['set-cookie']).toBeUndefined();
+    const agent = await browser(app);
+    const res = await request(app).post('/api/auth/signup').send(valid)
+      .set({ Cookie: agent.cookie(), 'X-CSRF-Token': agent.csrfToken });
+    expect(String(res.headers['set-cookie'] ?? '')).not.toMatch(/plainpost\.sid=/);
   });
 
   it('a new session id is issued at sign-up', async () => {
