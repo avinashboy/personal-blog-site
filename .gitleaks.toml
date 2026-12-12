@@ -9,12 +9,12 @@ id = "mongodb-uri-with-password"
 description = "MongoDB connection string that holds a password"
 regex = '''mongodb(?:\+srv)?://[^\s:/@'"`<>]+:([^\s/@'"`<>]+)@[^\s'"`<>]+'''
 secretGroup = 1
-entropy = 2.5
+entropy = 2 # low, so a weak real password such as a name or "admin" still counts; placeholders such as "pass" do not
 keywords = ["mongodb"]
 # Hosts on the reserved example domains (RFC 2606) can never be a real database; tests use them for fake addresses.
 [[rules.allowlists]]
 regexTarget = "match"
-regexes = ['''@([a-z0-9-]+\.)*example(\.(com|net|org))?(:\d+)?(/|$)''']
+regexes = ['''^[^@]+@([a-z0-9-]+\.)*example(\.(com|net|org))?(:\d+)?(/|$)''']
 
 [[rules]]
 id = "resend-api-key"

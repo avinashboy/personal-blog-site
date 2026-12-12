@@ -41,6 +41,14 @@ describe('T51: the secret scan catches the app\'s own credentials', () => {
     expect(scanRepoWith('db.ts', `export const uri = '${FAKE_URI}';\n`)).not.toBe(0);
   });
 
+  it('a MongoDB address with a short, weak password fails the scan too', () => {
+    expect(scanRepoWith('db.ts', `export const uri = '${['mongodb://root', ':admin', '@db.internal:27017/plainpost'].join('')}';\n`)).not.toBe(0);
+  });
+
+  it('an example domain elsewhere in a real address does not hide its password', () => {
+    expect(scanRepoWith('db.ts', `export const uri = '${FAKE_URI}?appName=@example.com/';\n`)).not.toBe(0);
+  });
+
   it('control: a MongoDB address without a password (as in .env.example) passes the scan', () => {
     expect(scanRepoWith('db.ts', "export const uri = 'mongodb://localhost:27017/plainpost';\n")).toBe(0);
   });

@@ -7,11 +7,11 @@ Milestone: M5 · Type: fix · Depends on: T51
 Once fixed, the scan has rules for this app's own two keys on top of the default rules.
 
 ## Done when
-- [ ] A gitleaks config adds a rule for a MongoDB connection string that holds a password and a rule for a Resend API key, and keeps the default rules
-- [ ] The scan script uses that config for history, staged and unstaged scans
-- [ ] Nothing is ignored: CLAUDE.md's "Ignored scan findings: none" still holds, and `npm run check` passes on the real repo
-- [ ] The expected-failure mark on "a committed MongoDB Atlas connection string with its password fails the scan" (server/src/review-t51.test.ts) is removed, and the test passes
-- [ ] The expected-failure mark on "a committed Resend API key fails the scan" (server/src/review-t51.test.ts) is removed, and the test passes
+- [x] A gitleaks config adds a rule for a MongoDB connection string that holds a password and a rule for a Resend API key, and keeps the default rules
+- [x] The scan script uses that config for history, staged and unstaged scans
+- [x] Nothing is ignored: CLAUDE.md's "Ignored scan findings: none" still holds, and `npm run check` passes on the real repo
+- [x] The expected-failure mark on "a committed MongoDB Atlas connection string with its password fails the scan" (server/src/review-t51.test.ts) is removed, and the test passes
+- [x] The expected-failure mark on "a committed Resend API key fails the scan" (server/src/review-t51.test.ts) is removed, and the test passes
 
 ## How to test
 - Code tests: the finding's two tests, the passing control, and a MongoDB address without a password (as in `.env.example`) that does not fail the scan.

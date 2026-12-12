@@ -10,7 +10,7 @@ Check command: `npm run check` (added by T00: lint, type checks, every test, the
 - Layout: npm workspaces `server/` (Express + Mongoose, run directly by Node 24's TypeScript support, no build step) and `client/` (React + Vite + Tailwind). One folder per feature in each.
 - Styles: `client/src/styles/app.css` holds the design tokens (as the Tailwind theme) and the shared classes; it is now the source for the look.
 - Tests: Vitest in each workspace (`*.test.ts(x)` next to the code; the API uses an in-memory MongoDB), Playwright in `e2e/` (starts its own API on port 3100 and web app on 5180).
-- Ignored scan findings: none.
+- Ignored scan findings: none. (The app's own rules in `.gitleaks.toml` do not treat a MongoDB address on a reserved example domain as a secret.)
 
 ## Rules every change follows
 - (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
