@@ -7,10 +7,10 @@ The client router (client/src/main.tsx) has no error element, so any render erro
 Once fixed, a render error on any screen shows a plain message with a way back home, in the app's own look, and the detail never reaches the screen.
 
 ## Done when
-- [ ] The router has an error element for every route, a shared component that shows a plain message and a link home, with no error text or stack
-- [ ] It uses the colours, type, spacing and shared components in docs/design.md, works by keyboard, is usable at phone width and passes the accessibility scan
-- [ ] The post with about 99,000 `>` characters shows the plain message (or the post), never the raw error
-- [ ] The error detail goes to the console for the developer, not into the page
+- [x] The router has an error element for every route, a shared component that shows a plain message and a link home, with no error text or stack
+- [x] It uses the colours, type, spacing and shared components in docs/design.md, works by keyboard, is usable at phone width and passes the accessibility scan
+- [x] The post with about 99,000 `>` characters shows the plain message (or the post), never the raw error
+- [x] The error detail goes to the console for the developer, not into the page
 
 ## How to test
 - Write the test first and see it fail: an e2e test opens a post of about 99,000 `>` characters and expects the plain message and no "Unexpected Application Error" or stack text.
