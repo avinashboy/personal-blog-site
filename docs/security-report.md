@@ -12,21 +12,21 @@ This check lowers risk. It does not replace a professional security review, whic
 1 high, 3 medium, 7 low.
 
 ### High
-1. **Password guesses sent at the same moment give the right one away.** A stranger who knows an email sends a batch of guesses all at once: every guess is checked, and the right one is the only one answered "locked" instead of "wrong". The attacker waits out the 15-minute lock and logs in as that writer or admin. It takes only the email address. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix now. State: to fix: T63.
+1. **Password guesses sent at the same moment give the right one away.** A stranger who knows an email sends a batch of guesses all at once: every guess is checked, and the right one is the only one answered "locked" instead of "wrong". The attacker waits out the 15-minute lock and logs in as that writer or admin. It takes only the email address. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix now. State: fixed: T63.
 
 ### Medium
-2. **No limit per source, so one machine can try a common password on every account.** An attacker with a list of emails tries "Password1" on each, staying under 5 misses per account, and takes over the accounts that use it. It takes victims with a common password. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T60.
-3. **The secret scan does not recognise this app's own two keys.** A database address with its password or a Resend key pasted into a source file passes the check; if the code is then shared or pushed, whoever reads it gets the whole database or can send email as the app. It takes a second mistake: someone pastes the key into the code. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T61.
-4. **The scan of unsaved changes can stop early and still say "no leaks found".** When an edited file has Windows line endings, gitleaks quits that scan quietly and the check passes, so a pasted secret is caught only after it is committed. It takes a pasted secret, those line endings, and a push before the next check. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T62.
+2. **No limit per source, so one machine can try a common password on every account.** An attacker with a list of emails tries "Password1" on each, staying under 5 misses per account, and takes over the accounts that use it. It takes victims with a common password. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix before going live. State: fixed: T60.
+3. **The secret scan does not recognise this app's own two keys.** A database address with its password or a Resend key pasted into a source file passes the check; if the code is then shared or pushed, whoever reads it gets the whole database or can send email as the app. It takes a second mistake: someone pastes the key into the code. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: fixed: T61.
+4. **The scan of unsaved changes can stop early and still say "no leaks found".** When an edited file has Windows line endings, gitleaks quits that scan quietly and the check passes, so a pasted secret is caught only after it is committed. It takes a pasted secret, those line endings, and a push before the next check. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: fixed: T62.
 
 ### Low
-5. **A stolen login cookie can be kept alive forever.** The session renews on every use with no cap on its total age; no way to steal the cookie was found. Recommended: leave. State: to fix: T53.
-6. **Anyone can keep any account locked on purpose.** Five wrong passwords every 15 minutes keep a writer or admin locked out; a reset still lets them in. Recommended: leave. State: to fix: T54.
-7. **Every visit without a cookie stores a new session.** A script could fill the session store; no harm beyond storage was found. Recommended: leave. State: to fix: T55.
-8. **A page that fails while drawing shows the raw error and stack trace.** A writer can publish a post that crashes the renderer, so readers of that one post see technical text instead of a plain message; nothing private leaks. Recommended: leave. State: to fix: T56.
-9. **A weak SESSION_SECRET is accepted.** Only its length is checked; session ids are random and kept on the server, so nothing is gained. Recommended: leave. State: to fix: T57.
-10. **The dependency scan lets medium-level advisories pass unseen.** There are none today; a future one in the Markdown cleaner could matter. Recommended: leave. State: to fix: T58.
-11. **The dependency scan runs only by hand.** New advisories go unseen until someone runs the check; matters once the app is live. Recommended: leave. State: to fix: T59.
+5. **A stolen login cookie can be kept alive forever.** The session renews on every use with no cap on its total age; no way to steal the cookie was found. Recommended: leave. State: fixed: T53.
+6. **Anyone can keep any account locked on purpose.** Five wrong passwords every 15 minutes keep a writer or admin locked out; a reset still lets them in. Recommended: leave. State: fixed: T54.
+7. **Every visit without a cookie stores a new session.** A script could fill the session store; no harm beyond storage was found. Recommended: leave. State: fixed: T55.
+8. **A page that fails while drawing shows the raw error and stack trace.** A writer can publish a post that crashes the renderer, so readers of that one post see technical text instead of a plain message; nothing private leaks. Recommended: leave. State: fixed: T56.
+9. **A weak SESSION_SECRET is accepted.** Only its length is checked; session ids are random and kept on the server, so nothing is gained. Recommended: leave. State: fixed: T57.
+10. **The dependency scan lets medium-level advisories pass unseen.** There are none today; a future one in the Markdown cleaner could matter. Recommended: leave. State: fixed: T58.
+11. **The dependency scan runs only by hand.** New advisories go unseen until someone runs the check; matters once the app is live. Recommended: leave. State: fixed: T59.
 
 ## Noted
 - A locked account answers faster than a wrong password, and sign-up says which emails have accounts; the plan accepts this.

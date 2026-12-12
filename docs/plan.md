@@ -270,6 +270,14 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - The browser tests make an admin through a test-only GET /e2e/make-admin that exists only on the throwaway e2e API; that API must never be deployed (accepted, during the build)
 - The post rail's dates and "Untitled" use --ink-2 instead of --ink-3, since --ink-3 on the rail misses 4.5:1 contrast (accepted, during the build)
 - The Settings lock race test holds the right password's check until the wrong guesses have locked the account, instead of relying on bcrypt timing (left to Claude, during the build)
+- Per-source counts live in MongoDB (rate_limits, TTL index), not memory, so each count is one atomic step and survives restarts (left to Claude, during the build)
+- Per-source limiter is now a sliding window (stores up to max claim times per key) instead of a fixed window, so two windows cannot add up to the 5-miss lock; keeps limit 4/15 min rather than lowering it (left to Claude, during the build)
+- Source limit window = account lock window + 1 minute (CLOCK_MARGIN_MS) and one clock per login request; covers clock drift up to a minute between API copies (left to Claude, during the build)
+- the error page's accessibility scan at phone width is the Playwright axe scan at 375 px in e2e/review-t56.spec.ts, not a unit test, since the client unit tests have no axe helper and jsdom cannot check contrast (left to Claude, during the build)
+- SESSION_SECRET must have at least 10 different characters (MIN_DISTINCT_SECRET_CHARS) and not be one piece repeated; a hex or base64 random secret of 32+ characters always clears this (left to Claude, during the build)
+- the T49 hostile-input probes now send each request from its own X-Forwarded-For address (trust proxy on for that test only) so the new per-source limits do not answer before validation (left to Claude, during the build)
+- the throwaway e2e API raises all four per-source limits to 10,000 a minute (E2E_LIMITS in server/scripts/e2e-api.ts), as every browser test comes from one address; server/src/index.ts passes no limits, so the real app always has the defaults (left to Claude, during the build)
+- every password check (log in and Settings) goes through checkPasswordWithLock (server/src/auth/passwordLock.ts), which counts the attempt as a miss first and clears the misses if the password is right. If the API dies in the moment between, that attempt stays counted as a miss (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.
