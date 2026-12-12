@@ -5,7 +5,7 @@ import { hashPassword } from '../auth/passwords.ts';
 import { checkPasswordWithLock } from '../auth/passwordLock.ts';
 import { deleteResetTokens, retireResetTokens } from '../auth/resetTokens.ts';
 import { endSessionsOf } from '../auth/session.ts';
-import { deleteUser, findUserById, setPassword } from '../users/repository.ts';
+import { claimDeletion, deleteUser, findUserById, setPassword } from '../users/repository.ts';
 import type { UserDoc } from '../users/model.ts';
 import { countAllOwnPosts, deleteAllPostsOf } from '../posts/repository.ts';
 
@@ -54,7 +54,7 @@ export async function changePassword(
   const confirmed = await confirmPassword(user, parsed.data.currentPassword, 'currentPassword', now);
   if (!confirmed.ok) return confirmed;
   const passwordVersion = await setPassword(user._id, await hashPassword(parsed.data.newPassword), confirmed.checked.passwordHash);
-  if (passwordVersion === null) return wrongPassword('currentPassword'); // a reset replaced it while it was being checked
+  if (passwordVersion === null) return wrongPassword('currentPassword'); // replaced by a reset, or the account suspended, while it was being checked
   await retireResetTokens(user._id, now);
   await endSessionsOf(userId, keepSessionId);
   return { ok: true, passwordVersion };
@@ -70,6 +70,7 @@ export async function deleteAccount(userId: string, input: unknown, now = new Da
   if (!user) return { ok: false, reason: 'gone' };
   const confirmed = await confirmPassword(user, parsed.data.password, 'password', now);
   if (!confirmed.ok) return confirmed;
+  if (!(await claimDeletion(user._id, confirmed.checked.passwordHash))) return wrongPassword('password'); // a reset replaced it meanwhile (T65)
   // Posts first: if a step fails part way, the account is still there to try again, and no orphaned post is left behind it.
   await deleteAllPostsOf(user._id);
   await deleteResetTokens(user._id);

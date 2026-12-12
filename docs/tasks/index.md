@@ -75,4 +75,4 @@ Milestones:
 | T62 | The scan of unsaved changes fails, never passes, when git warns about line endings | M5 | fix | T51 | done | from T51, medium (report #4) |
 | T63 | Password guesses sent at the same moment all get the same answer, so the lock stops guessing | M5 | fix | T47 | done | from T47, high (report #1) |
 | T64 | A log in with the old password cannot slip through while that password is being reset | M5 | fix | T63 | done | gap was real (reset and Settings); fixed with a password version on accounts and sessions |
-| T65 | An account cannot be deleted, or a suspended login kept, by a request caught mid-check | M5 | fix | T64 | todo | from worker 38, unproven: test first |
+| T65 | An account cannot be deleted, or a suspended login kept, by a request caught mid-check | M5 | fix | T64 | done | both gaps were real; a delete must match the stored password, a suspension moves the password version on |

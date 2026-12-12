@@ -56,7 +56,7 @@ export async function resetPassword(input: unknown, now = new Date()): Promise<R
   const user = userId && (await findUserById(userId.toString()));
   if (!user || user.suspended) return { ok: false, reason: 'expired' };
   const passwordVersion = await setPassword(user._id, await hashPassword(parsed.data.password));
-  if (passwordVersion === null) return { ok: false, reason: 'expired' }; // the account was deleted meanwhile
+  if (passwordVersion === null) return { ok: false, reason: 'expired' }; // the account was deleted or suspended meanwhile
   await retireResetTokens(user._id, now);
   return { ok: true, user: toPublicUser(user), passwordVersion };
 }

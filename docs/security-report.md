@@ -1,6 +1,6 @@
 Covers commit: 1516140
 Security tasks: T47, T48, T49, T50, T51, T52
-Waiting for fixes: T65
+Waiting for fixes: none
 
 # Security report
 
@@ -9,7 +9,7 @@ Checked on 2026-12-12 by six fresh reviewers, one per area: logins and sessions,
 This check lowers risk. It does not replace a professional security review, which an app that handles money or sensitive data should have.
 
 ## Found
-1 high, 3 medium, 8 low (the last one found while fixing the first).
+1 high, 3 medium, 10 low (the last three found while fixing the others).
 
 ### High
 1. **Password guesses sent at the same moment give the right one away.** A stranger who knows an email sends a batch of guesses all at once: every guess is checked, and the right one is the only one answered "locked" instead of "wrong". The attacker waits out the 15-minute lock and logs in as that writer or admin. It takes only the email address. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix now. State: fixed: T63.
@@ -28,6 +28,8 @@ This check lowers risk. It does not replace a professional security review, whic
 10. **The dependency scan lets medium-level advisories pass unseen.** There are none today; a future one in the Markdown cleaner could matter. Recommended: leave. State: fixed: T58.
 11. **The dependency scan runs only by hand.** New advisories go unseen until someone runs the check; matters once the app is live. Recommended: leave. State: fixed: T59.
 12. **A log in with the old password could slip through while the password was being replaced.** Someone who already had the old password, and whose log in was being checked at the very moment a reset or a Settings password change finished, stayed logged in; a password change held the same way could even replace the owner's new password. It takes the old password and a window of well under a second. Found by worker 37 while fixing T63, after the six reviews, and proved with a test. Test: `server/src/auth/oldPasswordRace.test.ts`. State: fixed: T64.
+13. **An account could be deleted with the old password while that password was being replaced.** A Delete account request whose password was being checked at the very moment a reset finished still removed the account and all its posts, for good. It takes the old password, a browser already logged in, and a window of well under a second. Found while fixing T64 and proved with a test. Test: `server/src/auth/oldPasswordRace.test.ts`. State: fixed: T65.
+14. **A login started during a suspension could work again once the suspension was lifted.** A log in, a password reset or a Settings password change being processed at the very moment staff suspended the account left a stored session: refused while suspended, usable after. It takes the account's own password or reset link. Found while fixing T64 and proved with tests. Test: `server/src/auth/oldPasswordRace.test.ts`. State: fixed: T65.
 
 ## Noted
 - A locked account answers faster than a wrong password, and sign-up says which emails have accounts; the plan accepts this.

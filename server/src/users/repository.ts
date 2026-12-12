@@ -80,15 +80,21 @@ export async function findUserByUsername(username: string): Promise<UserDoc | nu
 
 /**
  * Stores a new password hash and clears any login lock. Returns the new password version, which every older session lacks.
- * With `replacing`, only if that is still the stored hash, in one atomic step; null when it is not (or the account is gone).
+ * In one atomic step, null when the account is gone, being deleted or suspended, or when `replacing` is given and is no longer
+ * the stored hash.
  */
 export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string, replacing?: string): Promise<number | null> {
   const updated = await User.findOneAndUpdate(
-    { _id: id, ...(replacing && { passwordHash: replacing }) },
+    { _id: id, deleting: { $ne: true }, suspended: { $ne: true }, ...(replacing && { passwordHash: replacing }) },
     { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null }, $inc: { passwordVersion: 1 } },
     { returnDocument: 'after' },
   ).lean<UserDoc>();
   return updated && updated.passwordVersion;
+}
+
+/** Marks the account as being deleted if `passwordHash` is still the stored one, in one atomic step. False when it is not. */
+export async function claimDeletion(id: mongoose.Types.ObjectId, passwordHash: string): Promise<boolean> {
+  return (await User.updateOne({ _id: id, passwordHash }, { $set: { deleting: true } })).matchedCount > 0;
 }
 
 export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {
@@ -100,11 +106,18 @@ export async function makeAdminByEmail(email: string): Promise<UserDoc | null> {
   return User.findOneAndUpdate({ email: email.toLowerCase() }, { $set: { role: 'admin', suspended: false } }).lean<UserDoc>();
 }
 
-/** Suspends or unsuspends a writer account in one write; admins never match. True when a writer was found. */
-/** Returns the canonical (lowercase) id of the writer it updated, or null when no writer has that id. */
+/**
+ * Suspends or unsuspends a writer account in one write; admins never match. Suspending also moves the password version on, so
+ * a log in that was being checked meanwhile stays worthless after the suspension is lifted (T65).
+ * Returns the canonical (lowercase) id of the writer it updated, or null when no writer has that id.
+ */
 export async function setWriterSuspended(id: string, suspended: boolean): Promise<string | null> {
   if (!mongoose.isValidObjectId(id)) return null;
-  const updated = await User.findOneAndUpdate({ _id: id, role: 'writer' }, { $set: { suspended } }, { projection: { _id: 1 } }).lean();
+  const updated = await User.findOneAndUpdate(
+    { _id: id, role: 'writer' },
+    { $set: { suspended }, ...(suspended && { $inc: { passwordVersion: 1 } }) },
+    { projection: { _id: 1 } },
+  ).lean();
   return updated ? updated._id.toString() : null;
 }
 

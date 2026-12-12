@@ -1,4 +1,4 @@
-// Guards API routes for logged-in writers: a visitor, or a session whose account is gone or suspended or whose password was replaced, gets 401.
+// Guards API routes for logged-in writers: a visitor, or a session whose account is gone or suspended or from before a new password or a suspension, gets 401.
 import type { RequestHandler } from 'express';
 import { toPublicUser, type PublicUser } from '../users/repository.ts';
 import { sessionUser } from './session.ts';

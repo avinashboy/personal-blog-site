@@ -1,23 +1,37 @@
-// T64: a password check that started before a reset or a password change cannot act with the old password after it.
+// T64, T65: a request caught mid-check cannot act on what it checked once a reset, password change or suspension has finished.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser, clearDb, outbox, startTestApp, stopTestApp } from '../test/setup.ts';
+import { Post } from '../posts/model.ts';
 import { User } from '../users/model.ts';
 import { signUp } from './service.ts';
 import { requestReset } from './reset.ts';
 
-// Holds the next password check after bcrypt has answered, so the order of the two requests is fixed, not left to timing.
-const hold = vi.hoisted(() => ({ next: null as null | (() => Promise<void>) }));
+// Holds the next call of one step after it has done its work, so the order of the two requests is fixed, not left to timing.
+type Step = 'check' | 'hash' | 'delete posts';
+const hold = vi.hoisted(() => ({
+  next: null as null | { step: Step; wait: () => Promise<void> },
+  async after<T>(step: Step, work: Promise<T>): Promise<T> {
+    const result = await work;
+    const held = hold.next;
+    if (held?.step !== step) return result;
+    hold.next = null;
+    await held.wait();
+    return result;
+  },
+}));
 vi.mock('./passwords.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('./passwords.ts')>();
   return {
     ...real,
-    checkPassword: async (plain: string, hash: string) => {
-      const matches = await real.checkPassword(plain, hash);
-      const held = hold.next;
-      hold.next = null;
-      await held?.();
-      return matches;
-    },
+    checkPassword: (plain: string, hash: string) => hold.after('check', real.checkPassword(plain, hash)),
+    hashPassword: (plain: string) => hold.after('hash', real.hashPassword(plain)),
+  };
+});
+vi.mock('../posts/repository.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../posts/repository.ts')>();
+  return {
+    ...real,
+    deleteAllPostsOf: (id: Parameters<typeof real.deleteAllPostsOf>[0]) => hold.after('delete posts', real.deleteAllPostsOf(id)),
   };
 });
 
@@ -49,12 +63,12 @@ async function loggedIn(password: string): Promise<Client> {
   return agent;
 }
 
-/** Starts `request`, waits until its password check is held, runs `meanwhile` to the end, then lets the request go on. */
-async function heldDuring<T>(request: () => Promise<T>, meanwhile: () => Promise<void>): Promise<T> {
+/** Starts `request`, waits until its `step` is held, runs `meanwhile` to the end, then lets the request go on. */
+async function heldDuring<T>(request: () => Promise<T>, meanwhile: () => Promise<void>, step: Step = 'check'): Promise<T> {
   let release = () => {};
   const released = new Promise<void>((resolve) => { release = resolve; });
   const entered = new Promise<void>((resolve) => {
-    hold.next = () => { resolve(); return released; };
+    hold.next = { step, wait: () => { resolve(); return released; } };
   });
   const pending = request();
   await entered;
@@ -66,11 +80,14 @@ async function heldDuring<T>(request: () => Promise<T>, meanwhile: () => Promise
   return pending;
 }
 
-async function resetPasswordIn(agent: Client) {
+async function useResetLink(agent: Client) {
   await requestReset({ email: EMAIL }, { mailer: outbox, appUrl: 'http://localhost:5173' });
   const token = new URL(outbox.outbox.at(-1)!.text.match(/http\S+/)![0]).searchParams.get('token')!;
-  const res = await agent.post('/api/auth/reset-password', { token, password: NEW });
-  expect(res.status).toBe(200);
+  return agent.post('/api/auth/reset-password', { token, password: NEW });
+}
+
+async function resetPasswordIn(agent: Client) {
+  expect((await useResetLink(agent)).status).toBe(200);
 }
 
 async function changePasswordIn(agent: Client) {
@@ -114,4 +131,79 @@ it('an account stored before password versions were kept logs in, keeps its brow
   await changePasswordIn(owner);
   expect(await usable(owner)).toBe(true);
   expect(await usable(other)).toBe(false);
+});
+
+describe('Delete account', () => {
+  const deleteIn = (agent: Client, password: string) => agent.post('/api/settings/delete-account', { password });
+  const writePost = async (agent: Client) =>
+    expect((await agent.post('/api/posts', { title: 'Kept', body: 'Words' })).status).toBe(201);
+  const left = async () => [await User.countDocuments(), await Post.countDocuments()];
+
+  it('held mid-check with the old password during a reset, leaves the account and its posts', async () => {
+    const thief = await loggedIn(OLD);
+    await writePost(thief);
+    const owner = await browser(app);
+    const res = await heldDuring(() => deleteIn(thief, OLD), () => resetPasswordIn(owner));
+    expect(await left()).toEqual([1, 1]);
+    expect(res.status).toBe(400);
+    expect(res.body.fields).toEqual({ password: "That's not your current password." });
+    expect(await usable(owner)).toBe(true);
+    expect(await usable(thief)).toBe(false);
+  });
+
+  it('once under way, is not overtaken by a reset that is told it worked', async () => {
+    const owner = await loggedIn(OLD);
+    await writePost(owner);
+    const other = await browser(app);
+    const res = await heldDuring(() => deleteIn(owner, OLD), async () => {
+      expect((await useResetLink(other)).status).toBe(410); // told the link no longer works
+    }, 'delete posts');
+    expect(res.status).toBe(204);
+    expect(await left()).toEqual([0, 0]);
+  });
+
+  it('with the current password, after a reset, removes the account and its posts', async () => {
+    const owner = await browser(app);
+    await resetPasswordIn(owner);
+    owner.csrfToken = (await owner.get('/api/auth/session')).body.csrfToken;
+    await writePost(owner);
+    expect((await deleteIn(owner, NEW)).status).toBe(204);
+    expect(await left()).toEqual([0, 0]);
+  });
+});
+
+describe('a suspension, later lifted', () => {
+  async function staff() {
+    await signUp({ username: 'boss', email: 'boss@example.com', password: OLD });
+    await User.updateOne({ username: 'boss' }, { role: 'admin' });
+    const agent = await browser(app);
+    agent.csrfToken = (await agent.post('/api/auth/login', { email: 'boss@example.com', password: OLD })).body.csrfToken;
+    const id = (await User.findOne({ email: EMAIL }).lean())!._id.toString();
+    return async (action: 'suspend' | 'unsuspend') =>
+      expect((await agent.post(`/api/admin/accounts/${id}/${action}`)).status).toBe(204);
+  }
+
+  it.each<[string, () => Promise<Client>, (agent: Client) => Promise<unknown>, Step]>([
+    ['a log in', () => browser(app), (agent) => logIn(agent, OLD), 'check'],
+    ['a reset', () => browser(app), useResetLink, 'hash'],
+    ['a password change in Settings', () => loggedIn(OLD),
+      (agent) => agent.post('/api/settings/password', { currentPassword: OLD, newPassword: NEW }), 'hash'],
+  ])('leaves no usable session to %s held while it was made', async (_, open, request, step) => {
+    const act = await staff();
+    const writer = await open();
+    await heldDuring(() => request(writer), () => act('suspend'), step);
+    expect(await usable(writer)).toBe(false);
+    await act('unsuspend');
+    expect(await usable(writer)).toBe(false);
+  });
+
+  it('refuses a log in while it lasts and lets the writer log in again after', async () => {
+    const act = await staff();
+    const before = await loggedIn(OLD);
+    await act('suspend');
+    expect((await logIn(await browser(app), OLD)).body.reason).toBe('suspended');
+    await act('unsuspend');
+    expect(await usable(before)).toBe(false);
+    expect(await usable(await loggedIn(OLD))).toBe(true);
+  });
 });

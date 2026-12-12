@@ -12,7 +12,7 @@ declare module 'express-session' {
     csrfToken?: string;
     /** When this login started (ms since epoch); the session ends SESSION_MAX_AGE_MS later however often it is used. */
     loginAt?: number;
-    /** The account's password version this login was made with; the session is worthless once the account's has moved on. */
+    /** The account's password version this login was made with; the session is worthless once the account's has moved on (new password or suspension). */
     passwordVersion?: number;
   }
 }
@@ -82,7 +82,7 @@ export async function startLogin(req: { session: ReqSession }, userId: string, p
   req.session.loginAt = Date.now();
 }
 
-/** The account this session is logged in to; null for a visitor, a gone account, or a login made with a replaced password. */
+/** The account this session is logged in to; null for a visitor, a gone account, or a login made before a new password or a suspension. */
 export async function sessionUser(req: { session: ReqSession }): Promise<UserDoc | null> {
   const user = req.session.userId ? await findUserById(req.session.userId) : null;
   // Accounts and sessions stored before versions were kept have none, which counts as 0.
