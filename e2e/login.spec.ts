@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { uniqueName } from './helpers.ts';
 
-let counter = 0;
 const PASSWORD = 'correct horse battery';
 
 async function signUpAndLogOut(page: Page, width: number) {
-  const name = `l${width}-${Date.now().toString(36)}-${counter++}`;
+  const name = uniqueName(`l${width}`);
   await page.goto('/signup');
   await page.getByLabel('Username').fill(name);
   await page.getByLabel('Email').fill(`${name}@example.com`);

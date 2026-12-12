@@ -1,8 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-
-let counter = 0;
-const unique = (width: number) => `w${width}-${Date.now().toString(36)}-${counter++}`;
+import { uniqueName } from './helpers.ts';
 
 async function fillSignup(page: Page, username: string, email: string, password = 'correct horse battery') {
   await page.getByLabel('Username').fill(username);
@@ -22,7 +20,7 @@ for (const width of [375, 1440]) {
     test.use({ viewport: { width, height: 900 } });
 
     test('a visitor signs up and lands on My posts; a taken username shows its field error', async ({ page, browser }) => {
-      const name = unique(width);
+      const name = uniqueName(`w${width}`);
       await page.goto('/');
       await page.getByRole('banner').getByRole('link', { name: 'Sign up' }).click();
       await expect(page).toHaveURL(/\/signup$/);

@@ -1,12 +1,15 @@
 // Shared steps for the browser tests: a fresh account, the side-scroll check and the accessibility scan.
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 let counter = 0;
 
+/** A username no other test has, even one started in the same millisecond by another worker. */
+export const uniqueName = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${test.info().workerIndex}-${counter++}`;
+
 /** Signs up a brand-new writer and waits for My posts. Returns the username. */
 export async function signUp(page: Page, prefix: string) {
-  const name = `${prefix}-${Date.now().toString(36)}-${counter++}`;
+  const name = uniqueName(prefix);
   await page.goto('/signup');
   await page.getByLabel('Username').fill(name);
   await page.getByLabel('Email').fill(`${name}@example.com`);
