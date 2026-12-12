@@ -1,0 +1,57 @@
+Covers commit: 1516140
+Security tasks: T47, T48, T49, T50, T51, T52
+Waiting for fixes: T53, T54, T55, T56, T57, T58, T59, T60, T61, T62, T63
+
+# Security report
+
+Checked on 2026-12-12 by six fresh reviewers, one per area: logins and sessions, who can see what, hostile input, private data, secrets, and dependencies. Everything ran against the app on this machine with an in-memory database and a fake email sender. What you said matters most: taking over accounts. Who might try: strangers, and any writer who signs up for free.
+
+This check lowers risk. It does not replace a professional security review, which an app that handles money or sensitive data should have.
+
+## Found
+1 high, 3 medium, 7 low.
+
+### High
+1. **Password guesses sent at the same moment give the right one away.** A stranger who knows an email sends a batch of guesses all at once: every guess is checked, and the right one is the only one answered "locked" instead of "wrong". The attacker waits out the 15-minute lock and logs in as that writer or admin. It takes only the email address. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix now. State: to fix: T63.
+
+### Medium
+2. **No limit per source, so one machine can try a common password on every account.** An attacker with a list of emails tries "Password1" on each, staying under 5 misses per account, and takes over the accounts that use it. It takes victims with a common password. Test: `server/src/auth/review-t47.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T60.
+3. **The secret scan does not recognise this app's own two keys.** A database address with its password or a Resend key pasted into a source file passes the check; if the code is then shared or pushed, whoever reads it gets the whole database or can send email as the app. It takes a second mistake: someone pastes the key into the code. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T61.
+4. **The scan of unsaved changes can stop early and still say "no leaks found".** When an edited file has Windows line endings, gitleaks quits that scan quietly and the check passes, so a pasted secret is caught only after it is committed. It takes a pasted secret, those line endings, and a push before the next check. Test: `server/src/review-t51.test.ts`, marked as an expected failure. Recommended: fix before going live. State: to fix: T62.
+
+### Low
+5. **A stolen login cookie can be kept alive forever.** The session renews on every use with no cap on its total age; no way to steal the cookie was found. Recommended: leave. State: to fix: T53.
+6. **Anyone can keep any account locked on purpose.** Five wrong passwords every 15 minutes keep a writer or admin locked out; a reset still lets them in. Recommended: leave. State: to fix: T54.
+7. **Every visit without a cookie stores a new session.** A script could fill the session store; no harm beyond storage was found. Recommended: leave. State: to fix: T55.
+8. **A page that fails while drawing shows the raw error and stack trace.** A writer can publish a post that crashes the renderer, so readers of that one post see technical text instead of a plain message; nothing private leaks. Recommended: leave. State: to fix: T56.
+9. **A weak SESSION_SECRET is accepted.** Only its length is checked; session ids are random and kept on the server, so nothing is gained. Recommended: leave. State: to fix: T57.
+10. **The dependency scan lets medium-level advisories pass unseen.** There are none today; a future one in the Markdown cleaner could matter. Recommended: leave. State: to fix: T58.
+11. **The dependency scan runs only by hand.** New advisories go unseen until someone runs the check; matters once the app is live. Recommended: leave. State: to fix: T59.
+
+## Noted
+- A locked account answers faster than a wrong password, and sign-up says which emails have accounts; the plan accepts this.
+- `proxy: true` trusts X-Forwarded-Proto from anyone; faking it only affects the faker's own cookie.
+- A trashed post can be restored for up to about a minute after its 30 days, until the database cleanup runs.
+- Ids show when an account or post was created.
+- A deleted account's username can be taken by a new sign-up, as planned.
+- Wrong-type login fields get 401 rather than 400; an over-1 MB body gets 413 with the vague text "Bad request".
+- No Content Security Policy or other security headers yet; the plan leaves them for before going live.
+- A startup failure logs the database host name, not its password.
+- `.env` also holds MONGODB_USERNAME and MONGODB_PASSWORD, which the app never reads.
+- In the check command, a failing test stops the run before the dependency scan.
+
+## Tested
+- Logins and sessions: lockout under parallel and spread guesses, session fixation, sessions ending on log out, password change, reset, suspension and deletion, reset tokens (randomness, hashing, one use, expiry), forgot-password replies and timing, cookie flags, test-only routes kept out of the real app.
+- Who can see what: one writer on another's posts by id in any casing for every action, extra fields in saves, public routes with drafts, hidden, trashed and suspended writers' posts, writers on staff routes, admins suspending admins, another account's id in settings.
+- Hostile input: operator injection and wrong types in every field, every length limit, oversized and broken bodies, query-string tricks, regex in staff search, CSRF on every changing endpoint, CORS from other origins, 25 Markdown/HTML attack payloads, HTML titles in a real browser on every screen that shows them, `/login?next=` redirect tricks.
+- Private data: what every answer shows to a visitor, another writer and staff; the logs after failed logins, lockouts and resets; errors that quote the database address; what is stored and why.
+- Secrets: gitleaks over all 69 commits and the working tree, the real key values matched against every commit and file (found nowhere), env files ignored, the app starting only with every setting present.
+- Dependencies: npm audit at every level over all workspaces, failing on a known-bad package and when the registry is unreachable, lockfile sources.
+
+## Not tested
+- Least privilege: the database user's roles and the email key's permissions can only be seen in the Atlas and Resend websites.
+- The real database, real email, and the hosting setup, TLS front door and live site, which do not exist yet.
+- The screens' own login guards were read, not driven, for logins and access; screens other than the post page were not forced to crash one by one.
+- Markdown cleaning in browsers other than Chromium.
+- Advisories npm does not list, package signatures, and the packages' own source code.
+- File uploads, payments and AI features: the app has none.
