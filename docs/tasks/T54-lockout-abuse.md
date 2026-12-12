@@ -20,3 +20,4 @@ Once fixed, wrong passwords from one source past a small limit are refused befor
 
 Note (worker 32): the limiter is server/src/lib/rateLimit.ts (counts in MongoDB) with the limits in server/src/auth/sourceLimits.ts; T60 adds its actions there.
 Note (worker 33, reopened): the limit key now trims and lowercases the email as login does, and the limiter counts over a sliding window (claim times kept, at most the limit), so misses on both sides of a window's end cannot reach the account lock. Regression tests in server/src/auth/sourceLimit.test.ts.
+Note (worker 33, review follow-up): the login route takes one `now` for the source claim and logIn, and the source window is the lock window plus one minute (CLOCK_MARGIN_MS), so clocks a little apart cannot reopen the gap. Regression test in sourceLimit.test.ts.

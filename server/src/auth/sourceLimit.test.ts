@@ -85,4 +85,12 @@ describe('wrong log ins per source', () => {
     expect((await stranger.login(wrong)).status).toBe(429);
     expect((await User.findOne({ username: 'sara' }).lean())!.lockUntil ?? null).toBeNull();
   });
+  it('the source window outlasts the account lock window, so clock drift cannot reopen the gap (T54 reopened)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const stranger = await from('203.0.113.7');
+    vi.setSystemTime(START);
+    for (let i = 0; i < 4; i++) expect((await stranger.login(wrong)).status).toBe(401);
+    vi.setSystemTime(START + QUARTER_HOUR_MS + 1); // the account's count has started over; the source's has not
+    expect((await stranger.login(wrong)).status).toBe(429);
+  });
 });

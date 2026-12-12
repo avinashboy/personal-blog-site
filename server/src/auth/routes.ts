@@ -39,11 +39,12 @@ router.post('/auth/signup', async (req, res) => {
 router.post('/auth/login', async (req, res) => {
   // Claimed before the password is checked, so guesses sent together cannot all slip under the limit.
   const email = typeof req.body?.email === 'string' ? req.body.email : ''; // input not checked yet: never String() it
-  if (!(await claimForSource('wrongLogins', req, limits, email))) {
+  const now = new Date(); // one clock for the source limit and the account lock
+  if (!(await claimForSource('wrongLogins', req, limits, email, now))) {
     res.status(429).json({ error: LOGIN_REFUSED.locked.error, reason: 'locked' });
     return;
   }
-  const result = await logIn(req.body);
+  const result = await logIn(req.body, now);
   if (result.ok) await release(sourceKey('wrongLogins', req, email));
   if (!result.ok) {
     const { status, error } = LOGIN_REFUSED[result.reason];
