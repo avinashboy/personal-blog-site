@@ -1,6 +1,6 @@
 Covers commit: 1516140
 Security tasks: T47, T48, T49, T50, T51, T52
-Waiting for fixes: T53, T54, T55, T56, T57, T58, T59, T60, T61, T62, T63
+Waiting for fixes: T65
 
 # Security report
 

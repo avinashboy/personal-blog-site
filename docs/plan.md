@@ -74,6 +74,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 - After login, return to the page they came from (only paths on this site; anything else, or anything that cannot be read, goes to My posts; an odd but on-site path such as `/[` just shows not found).
 - A login lasts 30 days from the last visit, then they log in again.
 - However often it is used, a login ends 90 days after log in.
+- A log in with the old password that is still being checked when the password changes looks like it worked, then asks to log in again on the next page. Another open tab of the browser that changed the password can rarely show "Please log in" once.
 - Per internet address (an IPv6 /64 counts as one): at most 4 wrong passwords per email and 10 failed log ins in total every 15 minutes, then the "too many wrong passwords" message. People behind one address share these.
 - A right password among the first 5 tries logs in and clears the misses, even if wrong guesses arrive at the same moment. A suspended writer's right password also clears them, so they keep seeing "suspended".
 
@@ -121,7 +122,7 @@ A modern, text-only blogging platform offered as a service. Anyone can sign up, 
 
 ### Settings `/settings` (logged in)
 - Account: username and email shown read-only, with a note that changing them isn't possible yet.
-- Change password: current password + new password. Ends all other sessions. A wrong current password shows "That's not your current password."
+- Change password: current password + new password. Ends all other sessions. A wrong current password shows "That's not your current password." The same message refuses a change that a reset or another change has overtaken, so the newer password stands.
 - Delete account: type the password in the Delete account section, then a final dialog warns that it is permanent and how many posts go with it. Removes the account, all its posts (trash included), sessions and reset tokens, for good. The username becomes free again.
 - Wrong passwords typed on Settings (change password, delete account) count towards the same 5-in-15-minutes login lock.
 - The delete-account password is checked when the final dialog is confirmed; a wrong one closes the dialog and shows the error under the field.
@@ -292,6 +293,7 @@ Code organisation: two apps, `server/` and `client/`. In each, one folder per fe
 - A visitor who is not logged in has the CSRF token in an HttpOnly cookie, not a stored session; risk: a sibling subdomain that can set cookies could plant one (log in CSRF only) (left to Claude, during the build)
 - The dependency scan test pins micromatch 4.0.5 and nanoid 3.1.30 and needs the npm registry; risk: it needs other packages if those advisories are re-rated (left to Claude, during the build)
 - The secret scan treats any ERR or FTL line from gitleaks as a failed scan, since gitleaks 8.30 exits 0 after stopping early; risk: a changed log format would break this (left to Claude, during the build)
+- Each user has a password version that goes up with every new password, and each session stores the one it was checked against; sessionUser (server/src/auth/session.ts) compares them in every login guard; risk: a route that reads req.session.userId directly skips the check (left to Claude, during the build)
 
 ## Things only you can do
 - Create a free MongoDB Atlas account and cluster (free tier, no card needed); give the connection string, with a database user limited to this app's database.

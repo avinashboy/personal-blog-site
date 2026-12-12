@@ -18,6 +18,7 @@ Check command: `npm run check` (added by T00: lint, type checks, every test, the
 - (HTTP status codes) Errors return the matching status code (not found, not allowed, bad input), never a success code with an error inside.
 - (Secure defaults) With a setting missing, the app takes the safe path: debug mode off, new things private, access refused.
 - (Authentication) Pages and actions for logged-in users refuse a visitor who is not logged in, including direct requests that skip the screen.
+- (Shared login check) Every server route that needs a logged-in user gets that user through `sessionUser` in server/src/auth/session.ts or a guard built on it, never by reading `req.session.userId` directly.
 - (Authorization) Every action checks on the server that this user may do it. Hiding a button does not count as the check.
 - (Owner-only access) A logged-in user who asks for another user's item by its id is refused, for reading, changing and deleting.
 - (Input validation) Every input is checked on the server for type, size and allowed values. Bad input gets a clear error and is never saved.
