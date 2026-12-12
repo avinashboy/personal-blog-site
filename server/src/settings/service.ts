@@ -28,27 +28,36 @@ export type SettingsResult =
   | { ok: false; reason: 'invalid'; fields: FieldErrors }
   | { ok: false; reason: 'locked' | 'gone' };
 
+type Refusal = Exclude<SettingsResult, { ok: true }>;
+const wrongPassword = (field: string): Refusal => ({ ok: false, reason: 'invalid', fields: { [field]: WRONG_PASSWORD } });
+
 /** Wrong guesses here count towards the same login lock, so a stolen session can't be used to guess the password. */
-async function confirmPassword(user: UserDoc, plain: string, field: string, now: Date): Promise<SettingsResult> {
-  const verdict = await checkPasswordWithLock(user._id, plain, now);
-  if (verdict === 'right') return { ok: true };
-  return verdict === 'locked' ? { ok: false, reason: 'locked' } : { ok: false, reason: 'invalid', fields: { [field]: WRONG_PASSWORD } };
+async function confirmPassword(user: UserDoc, plain: string, field: string, now: Date): Promise<{ ok: true; checked: UserDoc } | Refusal> {
+  const checked = await checkPasswordWithLock(user._id, plain, now);
+  if (checked === 'locked') return { ok: false, reason: 'locked' };
+  return checked === 'wrong' ? wrongPassword(field) : { ok: true, checked };
 }
 
 const changeSchema = z.object({ currentPassword: z.string({ error: WRONG_PASSWORD }).max(200, WRONG_PASSWORD), newPassword: password });
 
-/** Sets a new password after checking the current one, retires waiting reset links and logs out every session but `keepSessionId`. */
-export async function changePassword(userId: string, input: unknown, keepSessionId: string, now = new Date()): Promise<SettingsResult> {
+/**
+ * Sets a new password after checking the current one, retires waiting reset links and logs out every session but `keepSessionId`.
+ * The caller must put the returned version in that session, or it is logged out too.
+ */
+export async function changePassword(
+  userId: string, input: unknown, keepSessionId: string, now = new Date(),
+): Promise<{ ok: true; passwordVersion: number } | Refusal> {
   const parsed = changeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid', fields: fieldErrors(parsed.error) };
   const user = await findUserById(userId);
   if (!user) return { ok: false, reason: 'gone' };
   const confirmed = await confirmPassword(user, parsed.data.currentPassword, 'currentPassword', now);
   if (!confirmed.ok) return confirmed;
-  await setPassword(user._id, await hashPassword(parsed.data.newPassword));
+  const passwordVersion = await setPassword(user._id, await hashPassword(parsed.data.newPassword), confirmed.checked.passwordHash);
+  if (passwordVersion === null) return wrongPassword('currentPassword'); // a reset replaced it while it was being checked
   await retireResetTokens(user._id, now);
   await endSessionsOf(userId, keepSessionId);
-  return { ok: true };
+  return { ok: true, passwordVersion };
 }
 
 const deleteSchema = z.object({ password: z.string({ error: WRONG_PASSWORD }).max(200, WRONG_PASSWORD) });

@@ -130,7 +130,7 @@ describe('review M3', () => {
       const wrong = await Promise.all(Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)));
       expect(reasons(wrong)).toEqual([...Array(4).fill('invalid'), ...Array(6).fill('locked')]);
       release();
-      expect(await owner).toEqual({ ok: true });
+      expect(await owner).toMatchObject({ ok: true });
     });
   });
 

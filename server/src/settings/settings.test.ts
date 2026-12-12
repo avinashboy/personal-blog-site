@@ -47,7 +47,7 @@ describe('changePassword rules', () => {
   });
 
   it('stores only a salted bcrypt hash of the new password', async () => {
-    expect(await changePassword(await saraId(), { currentPassword: SARA.password, newPassword: 'brand new password' }, 'x')).toEqual({ ok: true });
+    expect(await changePassword(await saraId(), { currentPassword: SARA.password, newPassword: 'brand new password' }, 'x')).toEqual({ ok: true, passwordVersion: 1 });
     const hash = await storedHash();
     expect(hash).toMatch(/^\$2[aby]\$12\$/);
     expect(JSON.stringify(await User.findOne().lean())).not.toContain('brand new password');

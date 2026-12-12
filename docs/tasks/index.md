@@ -74,4 +74,4 @@ Milestones:
 | T61 | The secret scan catches a MongoDB address with its password and a Resend key | M5 | fix | T51 | done | from T51, medium (report #3) |
 | T62 | The scan of unsaved changes fails, never passes, when git warns about line endings | M5 | fix | T51 | done | from T51, medium (report #4) |
 | T63 | Password guesses sent at the same moment all get the same answer, so the lock stops guessing | M5 | fix | T47 | done | from T47, high (report #1) |
-| T64 | A log in with the old password cannot slip through while that password is being reset | M5 | fix | T63 | todo | from worker 37, unproven: test first |
+| T64 | A log in with the old password cannot slip through while that password is being reset | M5 | fix | T63 | done | gap was real (reset and Settings); fixed with a password version on accounts and sessions |

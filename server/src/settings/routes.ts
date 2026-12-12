@@ -11,7 +11,7 @@ settingsRouter.use('/settings', requireUser);
 const LOCKED = 'Too many wrong passwords. Try again in 15 minutes, or reset your password.';
 
 /** Answers a refusal; false when the result was a success and the caller should answer. */
-function refused(res: Response, result: SettingsResult): boolean {
+function refused<T extends SettingsResult>(res: Response, result: T): result is Extract<T, { ok: false }> {
   if (result.ok) return false;
   if (result.reason === 'invalid') res.status(400).json({ error: 'Check the fields marked below.', fields: result.fields });
   else if (result.reason === 'locked') res.status(429).json({ error: LOCKED });
@@ -28,6 +28,7 @@ settingsRouter.get('/settings', async (req, res) => {
 settingsRouter.post('/settings/password', async (req, res) => {
   const result = await changePassword(req.user!.id, req.body, req.sessionID);
   if (refused(res, result)) return;
+  req.session.passwordVersion = result.passwordVersion; // this browser stays logged in
   logger.info('Password changed', { userId: req.user!.id });
   res.json({ ok: true });
 });

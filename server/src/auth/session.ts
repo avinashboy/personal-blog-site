@@ -3,6 +3,8 @@ import session, { type Session, type SessionData } from 'express-session';
 import { MongoStore } from 'connect-mongo';
 import mongoose from 'mongoose';
 import { logger } from '../lib/logger.ts';
+import type { UserDoc } from '../users/model.ts';
+import { findUserById } from '../users/repository.ts';
 
 declare module 'express-session' {
   interface SessionData {
@@ -10,6 +12,8 @@ declare module 'express-session' {
     csrfToken?: string;
     /** When this login started (ms since epoch); the session ends SESSION_MAX_AGE_MS later however often it is used. */
     loginAt?: number;
+    /** The account's password version this login was made with; the session is worthless once the account's has moved on. */
+    passwordVersion?: number;
   }
 }
 
@@ -67,11 +71,22 @@ function regenerate(req: { session: ReqSession }): Promise<void> {
   return new Promise((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())));
 }
 
-/** Logs `userId` in on a fresh session id with a fresh start time (log in, sign up, reset). */
-export async function startLogin(req: { session: ReqSession }, userId: string): Promise<void> {
+/**
+ * Logs `userId` in on a fresh session id with a fresh start time (log in, sign up, reset). `passwordVersion` is the one
+ * the password was checked against, not the latest: a log in overtaken by a new password must not count (T64).
+ */
+export async function startLogin(req: { session: ReqSession }, userId: string, passwordVersion: number): Promise<void> {
   await regenerate(req);
   req.session.userId = userId;
+  req.session.passwordVersion = passwordVersion;
   req.session.loginAt = Date.now();
+}
+
+/** The account this session is logged in to; null for a visitor, a gone account, or a login made with a replaced password. */
+export async function sessionUser(req: { session: ReqSession }): Promise<UserDoc | null> {
+  const user = req.session.userId ? await findUserById(req.session.userId) : null;
+  // Accounts and sessions stored before versions were kept have none, which counts as 0.
+  return user && (user.passwordVersion ?? 0) === (req.session.passwordVersion ?? 0) ? user : null;
 }
 
 export function destroy(req: { session: ReqSession }): Promise<void> {

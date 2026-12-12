@@ -78,9 +78,17 @@ export async function findUserByUsername(username: string): Promise<UserDoc | nu
   return User.findOne({ username }).lean<UserDoc>();
 }
 
-/** Stores a new password hash and clears any login lock. */
-export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string): Promise<void> {
-  await User.updateOne({ _id: id }, { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null } });
+/**
+ * Stores a new password hash and clears any login lock. Returns the new password version, which every older session lacks.
+ * With `replacing`, only if that is still the stored hash, in one atomic step; null when it is not (or the account is gone).
+ */
+export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string, replacing?: string): Promise<number | null> {
+  const updated = await User.findOneAndUpdate(
+    { _id: id, ...(replacing && { passwordHash: replacing }) },
+    { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null }, $inc: { passwordVersion: 1 } },
+    { returnDocument: 'after' },
+  ).lean<UserDoc>();
+  return updated && updated.passwordVersion;
 }
 
 export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {

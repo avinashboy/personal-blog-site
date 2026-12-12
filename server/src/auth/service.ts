@@ -7,7 +7,7 @@ import {
 } from '../users/repository.ts';
 
 export type SignUpResult =
-  | { ok: true; user: PublicUser }
+  | { ok: true; user: PublicUser; passwordVersion: number }
   | { ok: false; reason: 'invalid' | 'taken'; fields: FieldErrors };
 
 export async function signUp(input: unknown): Promise<SignUpResult> {
@@ -21,7 +21,7 @@ export async function signUp(input: unknown): Promise<SignUpResult> {
 
   try {
     const user = await createUser({ username, email, passwordHash: await hashPassword(password) });
-    return { ok: true, user: toPublicUser(user) };
+    return { ok: true, user: toPublicUser(user), passwordVersion: user.passwordVersion };
   } catch (err) {
     // Two sign-ups racing for the same name or email: the unique index decides.
     const raced = takenFields(isDuplicateKey(err, 'username'), isDuplicateKey(err, 'email'));
@@ -38,7 +38,9 @@ function takenFields(username: boolean, email: boolean): FieldErrors | null {
   };
 }
 
-export type LogInResult = { ok: true; user: PublicUser } | { ok: false; reason: 'wrong' | 'locked' | 'suspended' };
+export type LogInResult =
+  | { ok: true; user: PublicUser; passwordVersion: number }
+  | { ok: false; reason: 'wrong' | 'locked' | 'suspended' };
 
 export async function logIn(input: unknown, now = new Date()): Promise<LogInResult> {
   const parsed = logInSchema.safeParse(input);
@@ -48,8 +50,8 @@ export async function logIn(input: unknown, now = new Date()): Promise<LogInResu
     await checkAgainstNothing(parsed.data.password);
     return { ok: false, reason: 'wrong' };
   }
-  const verdict = await checkPasswordWithLock(user._id, parsed.data.password, now);
-  if (verdict !== 'right') return { ok: false, reason: verdict };
-  if (user.suspended) return { ok: false, reason: 'suspended' };
-  return { ok: true, user: toPublicUser(user) };
+  const checked = await checkPasswordWithLock(user._id, parsed.data.password, now);
+  if (typeof checked === 'string') return { ok: false, reason: checked };
+  if (checked.suspended) return { ok: false, reason: 'suspended' };
+  return { ok: true, user: toPublicUser(checked), passwordVersion: checked.passwordVersion };
 }

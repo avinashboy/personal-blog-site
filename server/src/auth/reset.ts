@@ -40,7 +40,7 @@ export async function requestReset(
 const resetSchema = z.object({ token: z.string().min(1).max(200), password });
 
 export type ResetResult =
-  | { ok: true; user: PublicUser }
+  | { ok: true; user: PublicUser; passwordVersion: number }
   | { ok: false; reason: 'invalid'; fields: FieldErrors }
   | { ok: false; reason: 'expired' };
 
@@ -55,7 +55,8 @@ export async function resetPassword(input: unknown, now = new Date()): Promise<R
   const userId = await useResetToken(hashToken(parsed.data.token), now);
   const user = userId && (await findUserById(userId.toString()));
   if (!user || user.suspended) return { ok: false, reason: 'expired' };
-  await setPassword(user._id, await hashPassword(parsed.data.password));
+  const passwordVersion = await setPassword(user._id, await hashPassword(parsed.data.password));
+  if (passwordVersion === null) return { ok: false, reason: 'expired' }; // the account was deleted meanwhile
   await retireResetTokens(user._id, now);
-  return { ok: true, user: toPublicUser(user) };
+  return { ok: true, user: toPublicUser(user), passwordVersion };
 }

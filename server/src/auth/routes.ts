@@ -2,8 +2,8 @@
 import { Router } from 'express';
 import { logIn, signUp } from './service.ts';
 import { issueCsrfToken } from './csrf.ts';
-import { destroy, startLogin, SESSION_COOKIE } from './session.ts';
-import { findUserById, toPublicUser } from '../users/repository.ts';
+import { destroy, sessionUser, startLogin, SESSION_COOKIE } from './session.ts';
+import { toPublicUser } from '../users/repository.ts';
 import { logger } from '../lib/logger.ts';
 import { release } from '../lib/rateLimit.ts';
 import { claimForSource, sourceKey, SOURCE_LIMITS, SOURCE_REFUSED, type SourceLimits } from './sourceLimits.ts';
@@ -19,7 +19,7 @@ export function authRouter(limits: SourceLimits = SOURCE_LIMITS) {
 const router = Router();
 
 router.get('/auth/session', async (req, res) => {
-  const user = req.session.userId ? await findUserById(req.session.userId) : null;
+  const user = await sessionUser(req);
   const active = user && !user.suspended ? toPublicUser(user) : null;
   res.json({ user: active, csrfToken: issueCsrfToken(req, res) });
 });
@@ -35,7 +35,7 @@ router.post('/auth/signup', async (req, res) => {
     res.status(status).json({ error: 'Check the fields marked below.', fields: result.fields });
     return;
   }
-  await startLogin(req, result.user.id);
+  await startLogin(req, result.user.id, result.passwordVersion);
   logger.info('Account created', { userId: result.user.id });
   res.status(201).json({ user: result.user, csrfToken: issueCsrfToken(req, res) });
 });
@@ -57,7 +57,7 @@ router.post('/auth/login', async (req, res) => {
     res.status(status).json({ error, reason: result.reason });
     return;
   }
-  await startLogin(req, result.user.id);
+  await startLogin(req, result.user.id, result.passwordVersion);
   logger.info('Logged in', { userId: result.user.id });
   res.json({ user: result.user, csrfToken: issueCsrfToken(req, res) });
 });

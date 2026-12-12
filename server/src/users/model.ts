@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema(
     username: { type: String, required: true, unique: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     passwordHash: { type: String, required: true },
+    // Goes up with every new password; a login session only counts while it carries the current number.
+    passwordVersion: { type: Number, default: 0, required: true },
     role: { type: String, enum: ROLES, default: 'writer', required: true },
     suspended: { type: Boolean, default: false, required: true },
     failedLogins: { type: Number, default: 0, required: true },
