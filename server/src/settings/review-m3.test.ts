@@ -1,5 +1,5 @@
 // Findings from the milestone 3 review (T16). Each failing finding is marked it.fails until its fix task lands.
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoStore } from 'connect-mongo';
@@ -87,30 +87,51 @@ describe('review M3', () => {
     expect(res.status).toBe(200);
   });
 
-  // T36: Settings checked the lock before comparing the password and never again, so parallel guesses all slipped past it.
-  // T42: the right attempt is held after its bcrypt check until the wrong guesses have locked the account, so only the
-  // re-check in the same write can refuse it (the attempt read the account while it was still unlocked).
-  it.each([
+  // T36, T63: Settings read the lock, checked the password and only then counted the miss, so parallel guesses all got an answer.
+  // T42: password checks are held after bcrypt answers, so the order of the attempts is fixed, not left to timing.
+  describe.each([
     ['change password', (id: string, pw: string) => changePassword(id, { currentPassword: pw, newPassword: 'new password 1' }, 'none')],
     ['delete account', (id: string, pw: string) => deleteAccount(id, { password: pw })],
-  ])('%s refuses the right password once parallel wrong guesses have locked the account', async (_, attempt) => {
-    const signed = await signUp({ username: 'sara', email: 'sara@example.com', password: 'right password' });
-    const id = signed.ok ? signed.user.id : '';
+  ])('%s, with many guesses at once', (_, attempt) => {
+    const locked = { ok: false, reason: 'locked' };
+    const reasons = (results: { ok: boolean; reason?: string }[]) => results.map((r) => r.reason ?? 'ok').sort();
     let release = () => {};
-    const entered = new Promise<void>((resolve) => { hold.entered = resolve; });
-    hold.release = new Promise<void>((resolve) => { release = resolve; });
-    hold.plain = 'right password';
-    try {
-      const right = attempt(id, 'right password');
-      await entered;
-      await Promise.all(Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)));
-      release();
-      expect(await right).toEqual({ ok: false, reason: 'locked' });
-      expect(await User.countDocuments({ username: 'sara' })).toBe(1);
-    } finally {
+    let id = '';
+    beforeEach(async () => {
+      const signed = await signUp({ username: 'sara', email: 'sara@example.com', password: 'right password' });
+      id = signed.ok ? signed.user.id : '';
+      hold.release = new Promise<void>((resolve) => { release = resolve; });
+    });
+    afterEach(() => {
       hold.plain = '';
       release();
-    }
+    });
+    /** Resolves once `count` checks of `plain` are being held. */
+    const held = (plain: string, count: number) => new Promise<void>((resolve) => {
+      let seen = 0;
+      hold.plain = plain;
+      hold.entered = () => { if (++seen === count) resolve(); };
+    });
+
+    it('refuses the right password while 5 wrong guesses are still being checked', async () => {
+      const allHeld = held('wrong guess', 5);
+      const wrong = Array.from({ length: 5 }, () => attempt(id, 'wrong guess'));
+      await allHeld;
+      expect(await attempt(id, 'right password')).toEqual(locked);
+      release();
+      expect(reasons(await Promise.all(wrong))).toEqual(Array(5).fill('invalid'));
+      expect(await User.countDocuments({ username: 'sara' })).toBe(1);
+    });
+
+    it('answers only as many wrong guesses as the lock allows; a right password that came first still works', async () => {
+      const ownerHeld = held('right password', 1);
+      const owner = attempt(id, 'right password');
+      await ownerHeld;
+      const wrong = await Promise.all(Array.from({ length: 10 }, (__, i) => attempt(id, `guess ${i}`)));
+      expect(reasons(wrong)).toEqual([...Array(4).fill('invalid'), ...Array(6).fill('locked')]);
+      release();
+      expect(await owner).toEqual({ ok: true });
+    });
   });
 
   // T37: a session ended while one of its requests was in flight made the store's touch fail, logged as a server error.

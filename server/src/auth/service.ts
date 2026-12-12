@@ -1,10 +1,9 @@
 // Account rules: sign up and log in. Knows nothing about HTTP, so it can be tested on its own.
 import { signUpSchema, logInSchema, fieldErrors, MESSAGES, type FieldErrors } from './validation.ts';
-import { checkAgainstNothing, checkPassword, hashPassword } from './passwords.ts';
-import { CLEARED, failedLoginUpdate, isLocked, notLockedAt } from './lockout.ts';
+import { checkAgainstNothing, hashPassword } from './passwords.ts';
+import { checkPasswordWithLock } from './passwordLock.ts';
 import {
-  createUser, emailExists, findUserByEmail, isDuplicateKey, setLoginCountersIf, toPublicUser, updateLoginCounters,
-  usernameExists, type PublicUser,
+  createUser, emailExists, findUserByEmail, isDuplicateKey, toPublicUser, usernameExists, type PublicUser,
 } from '../users/repository.ts';
 
 export type SignUpResult =
@@ -49,13 +48,8 @@ export async function logIn(input: unknown, now = new Date()): Promise<LogInResu
     await checkAgainstNothing(parsed.data.password);
     return { ok: false, reason: 'wrong' };
   }
-  if (isLocked(user, now)) return { ok: false, reason: 'locked' };
-  if (!(await checkPassword(parsed.data.password, user.passwordHash))) {
-    await updateLoginCounters(user._id, failedLoginUpdate(now));
-    return { ok: false, reason: 'wrong' };
-  }
+  const verdict = await checkPasswordWithLock(user._id, parsed.data.password, now);
+  if (verdict !== 'right') return { ok: false, reason: verdict };
   if (user.suspended) return { ok: false, reason: 'suspended' };
-  // Re-checks the lock in the same write: guesses still in flight may have locked the account since it was read.
-  if (!(await setLoginCountersIf(user._id, notLockedAt(now), CLEARED))) return { ok: false, reason: 'locked' };
   return { ok: true, user: toPublicUser(user) };
 }

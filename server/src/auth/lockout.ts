@@ -8,15 +8,11 @@ export interface LoginCounters {
   lockUntil?: Date | null;
 }
 
-export function isLocked(c: Pick<LoginCounters, 'lockUntil'>, now: Date): boolean {
-  return !!c.lockUntil && c.lockUntil > now;
-}
-
 /**
- * One more wrong password, as a MongoDB update pipeline, so the database reads and writes the counters in one atomic
- * step and guesses sent at the same time each count. A miss outside the current 15-minute window starts a new count.
+ * One more attempt, counted as a miss until its password proves right, as a MongoDB update pipeline, so the database reads
+ * and writes the counters in one atomic step. An attempt outside the current 15-minute window starts a new count.
  */
-export function failedLoginUpdate(now: Date) {
+export function attemptUpdate(now: Date) {
   const fresh = {
     $or: [{ $not: ['$failedLoginsSince'] }, { $gt: [{ $subtract: [now, '$failedLoginsSince'] }, WINDOW_MS] }],
   };

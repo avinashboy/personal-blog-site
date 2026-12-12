@@ -36,19 +36,17 @@ export async function createUser(data: { username: string; email: string; passwo
   return user.toObject<UserDoc>();
 }
 
-/** Applies a login-counter update pipeline in one atomic step, so parallel requests can't overwrite each other. */
-export async function updateLoginCounters(id: mongoose.Types.ObjectId, pipeline: mongoose.PipelineStage[]): Promise<void> {
-  await User.updateOne({ _id: id }, pipeline, { updatePipeline: true });
+/** Applies a login-counter update pipeline if the user also matches `condition`, in one atomic step. Null when it does not match. */
+export async function claimLoginAttempt(
+  id: mongoose.Types.ObjectId, condition: mongoose.QueryFilter<UserDoc>, pipeline: mongoose.PipelineStage[],
+): Promise<UserDoc | null> {
+  return User.findOneAndUpdate({ _id: id, ...condition }, pipeline, { updatePipeline: true, returnDocument: 'after' }).lean<UserDoc>();
 }
 
-/** Sets the login counters only if the user also matches `condition`, atomically. True when it was set. */
-export async function setLoginCountersIf(
-  id: mongoose.Types.ObjectId,
-  condition: mongoose.QueryFilter<UserDoc>,
-  counters: { failedLogins: number; failedLoginsSince: Date | null; lockUntil: Date | null },
-): Promise<boolean> {
-  const { matchedCount } = await User.updateOne({ _id: id, ...condition }, { $set: counters });
-  return matchedCount > 0;
+export async function setLoginCounters(
+  id: mongoose.Types.ObjectId, counters: { failedLogins: number; failedLoginsSince: Date | null; lockUntil: Date | null },
+): Promise<void> {
+  await User.updateOne({ _id: id }, { $set: counters });
 }
 
 /** Records one reset email if fewer than `max` went out in the `windowMs` before `now`, atomically. True when recorded. */
