@@ -4,7 +4,7 @@ import { browser, clearDb, startTestApp, stopTestApp } from '../test/setup.ts';
 import { signUp } from './service.ts';
 import { User } from '../users/model.ts';
 import { logger } from '../lib/logger.ts';
-import { SOURCE_LIMITS } from './sourceLimits.ts';
+import { SOURCE_LIMITS, sourceAddress, warnIfNoTrustedProxy } from './sourceLimits.ts';
 
 let app: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
@@ -18,6 +18,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const right = { email: 'sara@example.com', password: 'right password' };
@@ -142,5 +143,44 @@ describe('all log ins, sign ups and reset requests per source (T60)', () => {
     expect(logged).not.toMatch(/writer\d+@example\.com|Password1/);
     app.set('trust proxy', true);
     expect((await post('198.51.100.2', '/api/auth/login', right)).status).toBe(200);
+  });
+});
+
+describe('the source address (T60 review)', () => {
+  it.each([
+    ['::ffff:203.0.113.7', '203.0.113.7'],
+    ['::FFFF:203.0.113.7', '203.0.113.7'],
+    ['203.0.113.7', '203.0.113.7'],
+    ['2001:db8:1:2:aaaa:bbbb:cccc:dddd', '2001:db8:1:2::/64'],
+    ['2001:DB8:1:2::1', '2001:db8:1:2::/64'],
+    ['2001:db8::1', '2001:db8:0:0::/64'],
+    ['::1', '0:0:0:0::/64'],
+    ['fe80::1%eth0', 'fe80:0:0:0::/64'],
+    [undefined, 'unknown'],
+  ])('%s counts as %s', (ip, expected) => {
+    expect(sourceAddress(ip)).toBe(expected);
+  });
+
+  it('two addresses in one IPv6 /64 share a count', async () => {
+    app.set('trust proxy', true);
+    const signup = async (ip: string, i: number) => {
+      const agent = await browser(app);
+      return agent.post('/api/auth/signup', { username: `v6writer${i}`, email: `v6writer${i}@example.com`, password: 'a strong password' },
+        { 'X-CSRF-Token': agent.csrfToken, 'X-Forwarded-For': ip });
+    };
+    for (let i = 0; i < SOURCE_LIMITS.signups.max; i++) expect((await signup(`2001:db8:1:2::${i + 1}`, i)).status).toBe(201);
+    expect((await signup('2001:db8:1:2:ffff:ffff:ffff:ffff', 99)).status).toBe(429);
+    expect((await signup('2001:db8:1:3::1', 98)).status).toBe(201); // the next /64 is another source
+  });
+});
+
+describe('the startup warning about trust proxy (T60 review)', () => {
+  it('warns in production when trust proxy is off, and not in development or once it is set', () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    expect(warnIfNoTrustedProxy(app, 'production')).toBe(true);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/trust proxy is off in production/));
+    expect(warnIfNoTrustedProxy(app, 'development')).toBe(false);
+    app.set('trust proxy', 1);
+    expect(warnIfNoTrustedProxy(app, 'production')).toBe(false);
   });
 });
