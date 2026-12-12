@@ -79,4 +79,4 @@ Milestones:
 | T65 | An account cannot be deleted, or a suspended login kept, by a request caught mid-check | M5 | fix | T64 | done | both gaps were real; a delete must match the stored password, a suspension moves the password version on |
 | T66 | A delete gives way to a suspension, and a failed delete does not lock the password | M5 | fix | T65 | done | both gaps were real; a suspended account cannot be deleted, and the delete mark ends with a failed delete or after a minute |
 | T67 | Security: logins, sessions, limits and account deletion, after the fixes | M6 | security | T66 | done | 2 medium, 1 low; nothing fixed |
-| T68 | Security: logs, error messages and the two scans, after the fixes | M6 | security | T66 | todo |  |
+| T68 | Security: logs, error messages and the two scans, after the fixes | M6 | security | T66 | done | 2 medium, 4 low; nothing fixed |
