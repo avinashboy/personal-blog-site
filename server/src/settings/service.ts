@@ -5,9 +5,10 @@ import { hashPassword } from '../auth/passwords.ts';
 import { checkPasswordWithLock } from '../auth/passwordLock.ts';
 import { deleteResetTokens, retireResetTokens } from '../auth/resetTokens.ts';
 import { endSessionsOf } from '../auth/session.ts';
-import { claimDeletion, deleteUser, findUserById, setPassword } from '../users/repository.ts';
+import { claimDeletion, deleteClaimedUser, findUserById, releaseDeletion, setPassword } from '../users/repository.ts';
 import type { UserDoc } from '../users/model.ts';
 import { countAllOwnPosts, deleteAllPostsOf } from '../posts/repository.ts';
+import { errorDetail, logger } from '../lib/logger.ts';
 
 export const WRONG_PASSWORD = "That's not your current password.";
 
@@ -26,7 +27,7 @@ export async function getAccount(userId: string): Promise<Account | null> {
 export type SettingsResult =
   | { ok: true }
   | { ok: false; reason: 'invalid'; fields: FieldErrors }
-  | { ok: false; reason: 'locked' | 'gone' };
+  | { ok: false; reason: 'locked' | 'gone' | 'deleting' };
 
 type Refusal = Exclude<SettingsResult, { ok: true }>;
 const wrongPassword = (field: string): Refusal => ({ ok: false, reason: 'invalid', fields: { [field]: WRONG_PASSWORD } });
@@ -54,7 +55,10 @@ export async function changePassword(
   const confirmed = await confirmPassword(user, parsed.data.currentPassword, 'currentPassword', now);
   if (!confirmed.ok) return confirmed;
   const passwordVersion = await setPassword(user._id, await hashPassword(parsed.data.newPassword), confirmed.checked.passwordHash);
-  if (passwordVersion === null) return wrongPassword('currentPassword'); // replaced by a reset, or the account suspended, while it was being checked
+  if (passwordVersion === null) {
+    if ((await findUserById(userId))?.deletingAt) return { ok: false, reason: 'deleting' };
+    return wrongPassword('currentPassword'); // replaced by a reset, or the account suspended, while it was being checked
+  }
   await retireResetTokens(user._id, now);
   await endSessionsOf(userId, keepSessionId);
   return { ok: true, passwordVersion };
@@ -70,11 +74,19 @@ export async function deleteAccount(userId: string, input: unknown, now = new Da
   if (!user) return { ok: false, reason: 'gone' };
   const confirmed = await confirmPassword(user, parsed.data.password, 'password', now);
   if (!confirmed.ok) return confirmed;
-  if (!(await claimDeletion(user._id, confirmed.checked.passwordHash))) return wrongPassword('password'); // a reset replaced it meanwhile (T65)
-  // Posts first: if a step fails part way, the account is still there to try again, and no orphaned post is left behind it.
-  await deleteAllPostsOf(user._id);
-  await deleteResetTokens(user._id);
-  await endSessionsOf(userId);
-  await deleteUser(user._id);
-  return { ok: true };
+  const claim = await claimDeletion(user._id, confirmed.checked.passwordHash);
+  if (!claim) return wrongPassword('password'); // a reset replaced it, or the account was suspended, meanwhile (T65, T66)
+  try {
+    // Posts first: if a step fails part way, the account is still there to try again, and no orphaned post is left behind it.
+    await deleteAllPostsOf(user._id);
+    await deleteResetTokens(user._id);
+    await endSessionsOf(userId);
+    if (await deleteClaimedUser(user._id)) return { ok: true };
+  } catch (err) {
+    // If this fails too, or the API stops before it, the mark runs out by itself.
+    await releaseDeletion(user._id, claim).catch((e) => logger.error('Failed delete left its mark', { userId, ...errorDetail(e) }));
+    throw err;
+  }
+  // Gone already: a second delete finished first. Still there: this one was so slow that a new password took over.
+  return (await findUserById(userId)) ? wrongPassword('password') : { ok: true };
 }

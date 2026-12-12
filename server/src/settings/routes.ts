@@ -9,12 +9,14 @@ export const settingsRouter = Router();
 settingsRouter.use('/settings', requireUser);
 
 const LOCKED = 'Too many wrong passwords. Try again in 15 minutes, or reset your password.';
+const DELETING = 'This account is being deleted. If it is still here in a minute, try again.';
 
 /** Answers a refusal; false when the result was a success and the caller should answer. */
 function refused<T extends SettingsResult>(res: Response, result: T): result is Extract<T, { ok: false }> {
   if (result.ok) return false;
   if (result.reason === 'invalid') res.status(400).json({ error: 'Check the fields marked below.', fields: result.fields });
   else if (result.reason === 'locked') res.status(429).json({ error: LOCKED });
+  else if (result.reason === 'deleting') res.status(409).json({ error: DELETING });
   else res.status(401).json({ error: 'Please log in to continue.' });
   return true;
 }

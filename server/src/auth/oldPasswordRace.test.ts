@@ -1,5 +1,6 @@
-// T64, T65: a request caught mid-check cannot act on what it checked once a reset, password change or suspension has finished.
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+// T64, T65, T66: a request caught mid-check cannot act on what it checked once a reset, password change or suspension has
+// finished, and a delete that stops part way does not lock the account.
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browser, clearDb, outbox, startTestApp, stopTestApp } from '../test/setup.ts';
 import { Post } from '../posts/model.ts';
 import { User } from '../users/model.ts';
@@ -40,6 +41,10 @@ beforeAll(async () => {
   app = await startTestApp();
 });
 afterAll(stopTestApp);
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 beforeEach(async () => {
   hold.next = null;
   await clearDb();
@@ -92,6 +97,17 @@ async function resetPasswordIn(agent: Client) {
 
 async function changePasswordIn(agent: Client) {
   expect((await agent.post('/api/settings/password', { currentPassword: OLD, newPassword: NEW })).status).toBe(200);
+}
+
+/** Logs a new admin in and returns what they can do to Sara's account. */
+async function staff() {
+  await signUp({ username: 'boss', email: 'boss@example.com', password: OLD });
+  await User.updateOne({ username: 'boss' }, { role: 'admin' });
+  const agent = await browser(app);
+  agent.csrfToken = (await agent.post('/api/auth/login', { email: 'boss@example.com', password: OLD })).body.csrfToken;
+  const id = (await User.findOne({ email: EMAIL }).lean())!._id.toString();
+  return async (action: 'suspend' | 'unsuspend') =>
+    expect((await agent.post(`/api/admin/accounts/${id}/${action}`)).status).toBe(204);
 }
 
 describe.each([
@@ -170,19 +186,75 @@ describe('Delete account', () => {
     expect((await deleteIn(owner, NEW)).status).toBe(204);
     expect(await left()).toEqual([0, 0]);
   });
+
+  it('held mid-check during a suspension, leaves the account suspended and its posts in place', async () => {
+    const act = await staff();
+    const writer = await loggedIn(OLD);
+    await writePost(writer);
+    const res = await heldDuring(() => deleteIn(writer, OLD), () => act('suspend'));
+    expect(await left()).toEqual([2, 1]); // Sara and the admin
+    expect(res.status).toBe(400);
+    expect(res.body.fields).toEqual({ password: "That's not your current password." });
+    expect((await User.findOne({ email: EMAIL }).lean())!.suspended).toBe(true);
+    await act('unsuspend');
+    expect((await deleteIn(await loggedIn(OLD), OLD)).status).toBe(204);
+  });
+
+  const recoveries: [string, (owner: Client) => Promise<void>, password: string | null][] = [
+    ['change the password in Settings', changePasswordIn, NEW],
+    ['reset it by email', async () => resetPasswordIn(await browser(app)), NEW],
+    ['delete the account again', async (owner) => {
+      expect((await deleteIn(owner, OLD)).status).toBe(204);
+      expect(await left()).toEqual([0, 0]);
+    }, null],
+  ];
+
+  it.each(recoveries)('that fails part way lets the owner %s at once', async (_, recover, password) => {
+    const owner = await loggedIn(OLD);
+    await writePost(owner);
+    hold.next = { step: 'delete posts', wait: () => Promise.reject(new Error('the database went away')) };
+    const res = await deleteIn(owner, OLD);
+    expect(res.status).toBe(500);
+    expect(res.text).not.toContain('went away');
+    expect(await User.countDocuments()).toBe(1);
+    await recover(owner);
+    if (password) expect((await deleteIn(await loggedIn(password), password)).status).toBe(204);
+    expect(await left()).toEqual([0, 0]);
+  });
+
+  // The held delete runs no more code while the owner recovers, exactly what the API stopping part way leaves behind.
+  // It is let go afterwards, to show that a delete that was only slow cannot remove an account that has moved on.
+  it.each(recoveries)('that stops part way with no clean-up lets the owner %s a minute later', async (_, recover, password) => {
+    const owner = await loggedIn(OLD);
+    await writePost(owner);
+    const late = await heldDuring(() => deleteIn(owner, OLD), async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 61_000 });
+      await recover(owner);
+    }, 'delete posts');
+    expect(late.status).toBe(password ? 400 : 204);
+    if (password) expect((await deleteIn(await loggedIn(password), password)).status).toBe(204);
+    expect(await left()).toEqual([0, 0]);
+  });
+
+  it('still under way refuses a password change in Settings and says why', async () => {
+    const owner = await loggedIn(OLD);
+    const res = await heldDuring(() => deleteIn(owner, OLD), async () => {
+      const refusal = await owner.post('/api/settings/password', { currentPassword: OLD, newPassword: NEW });
+      expect(refusal.status).toBe(409);
+      expect(refusal.body).toEqual({ error: 'This account is being deleted. If it is still here in a minute, try again.' });
+    }, 'delete posts');
+    expect(res.status).toBe(204);
+    expect(await left()).toEqual([0, 0]);
+  });
+
+  it('has the database give up on removing the posts well before a new password is allowed again', async () => {
+    const removePosts = vi.spyOn(Post.collection, 'deleteMany');
+    expect((await deleteIn(await loggedIn(OLD), OLD)).status).toBe(204);
+    expect(removePosts.mock.calls[0]![1]).toMatchObject({ maxTimeMS: 30_000 });
+  });
 });
 
 describe('a suspension, later lifted', () => {
-  async function staff() {
-    await signUp({ username: 'boss', email: 'boss@example.com', password: OLD });
-    await User.updateOne({ username: 'boss' }, { role: 'admin' });
-    const agent = await browser(app);
-    agent.csrfToken = (await agent.post('/api/auth/login', { email: 'boss@example.com', password: OLD })).body.csrfToken;
-    const id = (await User.findOne({ email: EMAIL }).lean())!._id.toString();
-    return async (action: 'suspend' | 'unsuspend') =>
-      expect((await agent.post(`/api/admin/accounts/${id}/${action}`)).status).toBe(204);
-  }
-
   it.each<[string, () => Promise<Client>, (agent: Client) => Promise<unknown>, Step]>([
     ['a log in', () => browser(app), (agent) => logIn(agent, OLD), 'check'],
     ['a reset', () => browser(app), useResetLink, 'hash'],

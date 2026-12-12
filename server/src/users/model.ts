@@ -12,8 +12,8 @@ const userSchema = new mongoose.Schema(
     passwordVersion: { type: Number, default: 0, required: true },
     role: { type: String, enum: ROLES, default: 'writer', required: true },
     suspended: { type: Boolean, default: false, required: true },
-    // Set once a confirmed Delete account has begun, so no new password can be set on an account that is going away.
-    deleting: { type: Boolean, default: false, required: true },
+    // When a confirmed Delete account began, null otherwise. No new password can be set until it ends or DELETION_CLAIM_MS pass.
+    deletingAt: { type: Date, default: null },
     failedLogins: { type: Number, default: 0, required: true },
     failedLoginsSince: { type: Date, default: null },
     lockUntil: { type: Date, default: null },

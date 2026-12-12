@@ -79,26 +79,48 @@ export async function findUserByUsername(username: string): Promise<UserDoc | nu
 }
 
 /**
+ * How long a delete keeps new passwords out if it never ends (the API stopped). Must stay well above the time the database
+ * has to remove the posts (DELETE_POSTS_MAX_MS) plus the 10 seconds a command may wait for a server.
+ */
+const DELETION_CLAIM_MS = 60_000;
+
+/**
  * Stores a new password hash and clears any login lock. Returns the new password version, which every older session lacks.
  * In one atomic step, null when the account is gone, being deleted or suspended, or when `replacing` is given and is no longer
- * the stored hash.
+ * the stored hash. It also takes over from a delete that stopped part way, which can then no longer remove the account (T66).
  */
 export async function setPassword(id: mongoose.Types.ObjectId, passwordHash: string, replacing?: string): Promise<number | null> {
   const updated = await User.findOneAndUpdate(
-    { _id: id, deleting: { $ne: true }, suspended: { $ne: true }, ...(replacing && { passwordHash: replacing }) },
-    { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null }, $inc: { passwordVersion: 1 } },
+    {
+      _id: id,
+      $or: [{ deletingAt: null }, { deletingAt: { $lte: new Date(Date.now() - DELETION_CLAIM_MS) } }],
+      suspended: { $ne: true },
+      ...(replacing && { passwordHash: replacing }),
+    },
+    { $set: { passwordHash, failedLogins: 0, failedLoginsSince: null, lockUntil: null, deletingAt: null }, $inc: { passwordVersion: 1 } },
     { returnDocument: 'after' },
   ).lean<UserDoc>();
   return updated && updated.passwordVersion;
 }
 
-/** Marks the account as being deleted if `passwordHash` is still the stored one, in one atomic step. False when it is not. */
-export async function claimDeletion(id: mongoose.Types.ObjectId, passwordHash: string): Promise<boolean> {
-  return (await User.updateOne({ _id: id, passwordHash }, { $set: { deleting: true } })).matchedCount > 0;
+/**
+ * Marks the account as being deleted if `passwordHash` is still the stored one and it is not suspended, in one atomic step.
+ * Returns the mark, or null when refused.
+ */
+export async function claimDeletion(id: mongoose.Types.ObjectId, passwordHash: string): Promise<Date | null> {
+  const deletingAt = new Date();
+  const { matchedCount } = await User.updateOne({ _id: id, passwordHash, suspended: { $ne: true } }, { $set: { deletingAt } });
+  return matchedCount > 0 ? deletingAt : null;
 }
 
-export async function deleteUser(id: mongoose.Types.ObjectId): Promise<void> {
-  await User.deleteOne({ _id: id });
+/** Takes back the mark of a delete that failed, unless another delete has put its own there since. */
+export async function releaseDeletion(id: mongoose.Types.ObjectId, deletingAt: Date): Promise<void> {
+  await User.updateOne({ _id: id, deletingAt }, { $set: { deletingAt: null } });
+}
+
+/** Removes an account marked as being deleted. False when it is gone, or no longer marked because a new password took over. */
+export async function deleteClaimedUser(id: mongoose.Types.ObjectId): Promise<boolean> {
+  return (await User.deleteOne({ _id: id, deletingAt: { $ne: null } })).deletedCount > 0;
 }
 
 /** Gives the account with this email the admin role (admins are never suspended). Returns it as it was before; null when none. */

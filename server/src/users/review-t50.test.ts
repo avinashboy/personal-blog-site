@@ -14,7 +14,7 @@ beforeEach(clearDb);
 
 const PASSWORD = 'sara secret words';
 const NEW_PASSWORD = 'sara newer secret';
-const PRIVATE_FIELDS = ['passwordHash', 'passwordVersion', 'deleting', 'failedLogins', 'failedLoginsSince', 'lockUntil', 'resetEmailsAt', '__v', '$2'];
+const PRIVATE_FIELDS = ['passwordHash', 'passwordVersion', 'deletingAt', 'failedLogins', 'failedLoginsSince', 'lockUntil', 'resetEmailsAt', '__v', '$2'];
 
 let logs: string[] = [];
 afterEach(() => vi.restoreAllMocks());

@@ -201,7 +201,10 @@ export async function countAllOwnPosts(userId: string): Promise<{ total: number;
   return { total, trashed };
 }
 
-/** Deletes every post of the writer for good, trash included (account deletion). */
+/** Below DELETION_CLAIM_MS (users/repository.ts), so no post removal is still running when a new password is allowed again. */
+const DELETE_POSTS_MAX_MS = 30_000;
+
+/** Deletes every post of the writer for good, trash included (account deletion). Fails if the database needs too long. */
 export async function deleteAllPostsOf(userId: mongoose.Types.ObjectId): Promise<void> {
-  await Post.deleteMany({ userId });
+  await Post.deleteMany({ userId }, { maxTimeMS: DELETE_POSTS_MAX_MS });
 }
