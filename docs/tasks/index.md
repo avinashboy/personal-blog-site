@@ -63,7 +63,7 @@ Milestones:
 | T50 | Security: private data in storage, logs and errors | M5 | security | T21 | done |  |
 | T51 | Security: secrets in the code and git history | M5 | security | T21 | done |  |
 | T52 | Security: dependencies | M5 | security | T21 | done |  |
-| T53 | A login session ends at a fixed total age, however often it is used | M5 | fix | T47 | todo | from T47, low (report #5) |
+| T53 | A login session ends at a fixed total age, however often it is used | M5 | fix | T47 | done | from T47, low (report #5) |
 | T54 | One source cannot keep another person's account locked | M5 | fix | T47 | todo | from T47, low (report #6) |
 | T55 | A visit without a cookie does not store a new session each time | M5 | fix | T47 | todo | from T47, low (report #7) |
 | T56 | A page that fails while drawing shows a plain message, not the error and stack | M5 | fix | T50 | todo | from T50, low (report #8) |

@@ -2,22 +2,40 @@
 import session, { type Session, type SessionData } from 'express-session';
 import { MongoStore } from 'connect-mongo';
 import mongoose from 'mongoose';
+import { logger } from '../lib/logger.ts';
 
 declare module 'express-session' {
   interface SessionData {
     userId?: string;
     csrfToken?: string;
+    /** When this login started (ms since epoch); the session ends SESSION_MAX_AGE_MS later however often it is used. */
+    loginAt?: number;
   }
 }
 
 export const SESSION_COOKIE = 'plainpost.sid';
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+/** A login's total lifetime from log in, so a stolen cookie cannot be kept alive forever by rolling renewal. */
+export const SESSION_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
 /**
  * A session ended (password change, reset, suspension, account deletion) while one of its requests was in flight has
  * nothing left to keep alive: that touch is a no-op, and the browser's next request gets 401. Other store errors still fail.
  */
 class SessionStore extends MongoStore {
+  /**
+   * A login past its total age (or from before ages were kept) is removed and read as no session, so the request goes
+   * on as a fresh visitor's and nothing new is stored for it.
+   */
+  override get(sid: string, callback: (err: unknown, session?: SessionData | null) => void): void {
+    super.get(sid, (err, sess) => {
+      const aged = sess?.userId && !(sess.loginAt && Date.now() - sess.loginAt <= SESSION_MAX_AGE_MS);
+      if (err || !aged) return callback(err, sess);
+      logger.info('Login ended at its total age', { userId: sess.userId });
+      this.destroy(sid, (destroyErr) => callback(destroyErr, null));
+    });
+  }
+
   override touch(sid: string, sess: Parameters<MongoStore['touch']>[1], callback?: (err: unknown) => void): void {
     // shortcut: matches connect-mongo's message text; the T37 test in settings/review-m3.test.ts fails if it changes.
     super.touch(sid, sess, (err) => callback?.(err?.message === 'Unable to find the session to touch' ? null : err));
@@ -28,7 +46,7 @@ class SessionStore extends MongoStore {
 export async function sessionMiddleware(secret: string) {
   const store = new SessionStore({ client: mongoose.connection.getClient(), ttl: THIRTY_DAYS_MS / 1000 });
   await store.collectionP;
-  return session({
+  const handler = session({
     name: SESSION_COOKIE,
     secret,
     store,
@@ -39,13 +57,21 @@ export async function sessionMiddleware(secret: string) {
     proxy: true,
     cookie: { httpOnly: true, secure: true, sameSite: 'lax', maxAge: THIRTY_DAYS_MS },
   });
+  return handler;
 }
 
 type ReqSession = Session & Partial<SessionData>;
 
 /** A fresh session id on login, so an id planted before login is worthless afterwards. */
-export function regenerate(req: { session: ReqSession }): Promise<void> {
+function regenerate(req: { session: ReqSession }): Promise<void> {
   return new Promise((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())));
+}
+
+/** Logs `userId` in on a fresh session id with a fresh start time (log in, sign up, reset). */
+export async function startLogin(req: { session: ReqSession }, userId: string): Promise<void> {
+  await regenerate(req);
+  req.session.userId = userId;
+  req.session.loginAt = Date.now();
 }
 
 export function destroy(req: { session: ReqSession }): Promise<void> {

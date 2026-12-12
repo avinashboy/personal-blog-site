@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { logIn, signUp } from './service.ts';
 import { issueCsrfToken } from './csrf.ts';
-import { destroy, regenerate, SESSION_COOKIE } from './session.ts';
+import { destroy, startLogin, SESSION_COOKIE } from './session.ts';
 import { findUserById, toPublicUser } from '../users/repository.ts';
 import { logger } from '../lib/logger.ts';
 
@@ -28,8 +28,7 @@ authRouter.post('/auth/signup', async (req, res) => {
     res.status(status).json({ error: 'Check the fields marked below.', fields: result.fields });
     return;
   }
-  await regenerate(req);
-  req.session.userId = result.user.id;
+  await startLogin(req, result.user.id);
   logger.info('Account created', { userId: result.user.id });
   res.status(201).json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
 });
@@ -42,8 +41,7 @@ authRouter.post('/auth/login', async (req, res) => {
     res.status(status).json({ error, reason: result.reason });
     return;
   }
-  await regenerate(req);
-  req.session.userId = result.user.id;
+  await startLogin(req, result.user.id);
   logger.info('Logged in', { userId: result.user.id });
   res.json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
 });

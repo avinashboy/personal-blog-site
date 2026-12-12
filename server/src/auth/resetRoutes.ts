@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { forgotSchema, requestReset, resetPassword } from './reset.ts';
 import { fieldErrors } from './validation.ts';
 import { issueCsrfToken } from './csrf.ts';
-import { endSessionsOf, regenerate } from './session.ts';
+import { endSessionsOf, startLogin } from './session.ts';
 import type { EmailSender } from '../email/sender.ts';
 import { logger, errorDetail } from '../lib/logger.ts';
 
@@ -31,8 +31,7 @@ export function resetRouter(deps: { mailer: EmailSender; appUrl: string }) {
       return;
     }
     await endSessionsOf(result.user.id);
-    await regenerate(req);
-    req.session.userId = result.user.id;
+    await startLogin(req, result.user.id);
     logger.info('Password reset', { userId: result.user.id });
     res.json({ user: result.user, csrfToken: issueCsrfToken(req.session) });
   });

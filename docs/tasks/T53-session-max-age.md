@@ -7,10 +7,10 @@ The session renews 30 days from each use (`rolling: true` in server/src/auth/ses
 Once fixed, every session also has a fixed total lifetime counted from log in; past it, the session ends and the writer logs in again, however often it was used.
 
 ## Done when
-- [ ] A session records when the login started, and a request on a session older than the cap (a named constant, for example 90 days) gets 401 like any ended login, and the stored session is removed
-- [ ] Within the cap, the 30-day rolling renewal from the last visit still works as the plan says
-- [ ] Log in, sign up and reset still start a new session id with a fresh start time
-- [ ] The screens treat the ended session like any expired login (the plain "log in again" message), with no raw error
+- [x] A session records when the login started, and a request on a session older than the cap (a named constant, for example 90 days) gets 401 like any ended login, and the stored session is removed
+- [x] Within the cap, the 30-day rolling renewal from the last visit still works as the plan says
+- [x] Log in, sign up and reset still start a new session id with a fresh start time
+- [x] The screens treat the ended session like any expired login (the plain "log in again" message), with no raw error
 
 ## How to test
 - Write the test first and see it fail: a session whose login started past the cap, used every day, is refused with 401.
