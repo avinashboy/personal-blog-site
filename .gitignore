@@ -10,3 +10,5 @@ test-results/
 playwright-report/
 coverage/
 *.tsbuildinfo
+docs/*
+e2e/*
